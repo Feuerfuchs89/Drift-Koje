@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Driftkoje · Cospudener See</title>
 <meta name="theme-color" content="#0d4f6e">
-<meta name="description" content="Treibgut, Strömung, Schichtung und Fische im Cospudener See bei Leipzig">
+<meta name="description" content="Treibgut, Strömung, Schichtung, Plankton und Fische im Cospudener See bei Leipzig">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -125,7 +125,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
 </style>
 </head>
 <body>
-<header><h1>Driftkoje</h1><small>Treibgut, Strömung &amp; Fische · Cospudener See</small><span class="sp"></span><small id="hstat"></small></header>
+<header><h1>Driftkoje</h1><small>Treibgut, Strömung, Plankton &amp; Fische · Cospudener See</small><span class="sp"></span><small id="hstat"></small></header>
 <div id="app">
  <div id="mapw">
   <canvas id="map"></canvas><canvas id="fx"></canvas>
@@ -137,6 +137,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
     <label><input type="checkbox" id="lyDepth" checked> Wassertiefe</label>
     <label><input type="checkbox" id="lyLines" checked> Tiefenlinien</label>
     <label><input type="checkbox" id="lyFish"> Fische</label>
+    <label><input type="checkbox" id="lyPl"> Plankton</label>
     <label><input type="checkbox" id="lyShade"> Windschatten</label>
     <label><input type="checkbox" id="lyObs" checked> Beobachtungen</label>
     <label><input type="checkbox" id="lyNetz" checked> Messstellen</label>
@@ -144,7 +145,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
    </div>
   </div>
   <button id="fishBtn" class="pill" aria-label="Fische auf der Karte zeigen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 12c3-5 8-7 12-5l3 2 5-3-1 6 1 6-5-3-3 2c-4 2-9 0-12-5zm13-1.2a1 1 0 100 2 1 1 0 000-2z"/></svg><span>Fische</span></button>
-  <div id="introFi"><b>Neu: Fische</b><br>Wo steht welche Art in welcher Größe? Tippe auf „Fische“.<button id="introOk">Verstanden</button></div>
+  <div id="introFi"><b>Neu: Plankton</b><br>Wo sammeln sich Algen, Zooplankton und Fische bei welchem Wind? Reiter „Plankton“.<button id="introOk">Verstanden</button></div>
   <div id="fishcard"><button id="fcX" aria-label="Schließen">×</button><div id="fcBody"></div></div>
   <div id="tip" role="status"></div>
   <div id="modebar"></div>
@@ -152,7 +153,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
  </div>
  <aside id="side">
   <nav class="tabs" role="tablist" aria-label="Bereiche">
-   <button class="on" data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="erg">Ergebnis</button><button data-p="str">Strömung</button><button data-p="sch">Schichtung</button><button data-p="mes">Messnetz</button><button data-p="beo">Beobachtung</button><button data-p="met">Methode</button>
+   <button class="on" data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="pla">Plankton</button><button data-p="erg">Ergebnis</button><button data-p="str">Strömung</button><button data-p="sch">Schichtung</button><button data-p="mes">Messnetz</button><button data-p="beo">Beobachtung</button><button data-p="met">Methode</button>
   </nav>
   <section class="pg on" id="p-sim">
    <h2>Was treibt?</h2>
@@ -193,7 +194,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
   </section>
   <section class="pg" id="p-fis">
    <h2>Welche Fische, wo und wie groß?</h2>
-   <p class="hint">Wähle Art, Größe und Zeit und tippe auf den grünen Knopf. Die Karte zeigt dann, wo die Art in dieser Größe am wahrscheinlichsten steht. Tippe danach auf eine Stelle im See, dann siehst du, welche Fische dort passen. Das ist eine Modellschätzung aus Wassertiefe, Temperatur und Sauerstoff, keine Zählung.</p>
+   <p class="hint">Wähle Art, Größe und Zeit und tippe auf den grünen Knopf. Die Karte zeigt dann, wo die Art in dieser Größe am wahrscheinlichsten steht. Tippe danach auf eine Stelle im See, dann siehst du, welche Fische dort passen. Das ist eine Modellschätzung aus Wassertiefe, Temperatur, Sauerstoff und Nahrung (Plankton und Futterfische, je nach Wind), keine Zählung.</p>
    <div class="step"><b>1</b>Fischart</div>
    <div class="chips" id="fiArt" role="group" aria-label="Fischart"></div>
    <p class="hint" id="fiArtInfo"></p>
@@ -213,10 +214,11 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
    <p class="hint">Tippe auf eine Zeile, um die Art zu wählen. „Nachweis“ sagt, wie viele Quellen die Art für diesen See nennen.</p>
    <table><thead><tr><th>Art</th><th>Größenklassen</th><th>Nachweis</th></tr></thead><tbody id="fiTab"></tbody></table>
    <details><summary>Quellen und Grenzen</summary>
-    <p class="hint"><b>Arten:</b> Aal, Barsch, Hecht, Große Maräne, Schleie und Weißfische (Anglerverband Leipzig); zusätzlich Brassen, Döbel, Kleine Maräne, Rotauge, Rotfeder, Zander (Bestandsmeldung 2014); Kaulbarsch (Anglerforum 2011). Karpfen, Wels, Ukelei, Güster und Giebel stehen nur in Nutzerlisten oder widersprechen sich (das Forum 2011 nennt „keine Karpfen“). Sie sind deshalb nicht dabei.</p>
+    <p class="hint"><b>Arten:</b> Aal, Barsch, Hecht, Große Maräne, Schleie und Weißfische (Anglerverband Leipzig); zusätzlich Brassen, Döbel, Kleine Maräne, Rotauge, Rotfeder, Zander (Bestandsmeldung 2014); Sonnenbarsch (vor Ort beobachtet). Den Kaulbarsch aus einem Anglerforum von 2011 gibt es laut Beobachtung vor Ort nicht, er ist deshalb nicht mehr dabei. Karpfen, Wels, Ukelei, Güster und Giebel stehen nur in Nutzerlisten oder widersprechen sich (das Forum 2011 nennt „keine Karpfen“). Sie sind deshalb nicht dabei.</p>
     <p class="hint"><b>Größen:</b> Die Klassen sind übliche Richtwerte je Art. Für diesen See belegt sind nur einzelne Fangmeldungen (Hecht bis 125 cm, Rotfeder 38 cm).</p>
-    <p class="hint"><b>Wo die Fische stehen:</b> Jede Art hat Wohlfühlbereiche für Temperatur (Literaturwerte, u. a. LfU Bayern), Mindest-Sauerstoff, bevorzugte Wassertiefe und Lieblingszonen (Ufer, Kanten und Hänge, Freiwasser, Halden). Temperatur und Sauerstoff je Tiefe kommen aus dem Schichtungsmodell. Deshalb weichen Maränen im Sommer unter die Sprungschicht aus, Zander stehen tagsüber im klaren Wasser tief, und in der Laichzeit kommen große Fische ans Ufer.</p>
-    <p class="hint"><b>Was fehlt:</b> Pflanzen, Totholz, Steinschüttungen und die Unterwasserwälder in 15–25 m (Forum 2011) sind nicht kartiert. Das Modell kennt nur Tiefe, Hangneigung und Abstand zum Ufer. Es ersetzt keine Echolotung und keine Befischung.</p>
+    <p class="hint"><b>Wo die Fische stehen:</b> Jede Art hat Wohlfühlbereiche für Temperatur (Literaturwerte, u. a. LfU Bayern), Mindest-Sauerstoff, bevorzugte Wassertiefe und Lieblingszonen (Ufer, Kanten und Hänge, Freiwasser, Halden). Temperatur und Sauerstoff je Tiefe kommen aus dem Schichtungsmodell. Deshalb weichen Maränen im Sommer unter die Sprungschicht aus, Zander stehen tagsüber im klaren Wasser tief, und in der Laichzeit kommen große Fische ans Ufer (Maränen nur nachts). Im Winter ziehen die meisten Arten vom Ufer in tieferes Wasser.</p>
+    <p class="hint"><b>Nahrung:</b> Planktonfresser folgen dem Zooplankton, Raubfische ihren Futterfischen, Bodenfische den Ablagerungen. Wie sich das je nach Wind verteilt, siehst du im Reiter Plankton.</p>
+    <p class="hint"><b>Was fehlt:</b> Pflanzen, Totholz, Steinschüttungen und die Unterwasserwälder in 15–25 m (Forum 2011) sind nicht kartiert. Das Modell kennt Tiefe, Hangneigung, Abstand zum Ufer und die berechnete Planktonverteilung. Es ersetzt keine Echolotung und keine Befischung.</p>
     <p class="hint"><b>Angeln:</b> Verbandsgewässer des Anglerverbands Leipzig mit Erlaubnisschein. Am Hafen Pier 1 (rote Linie) ist Angeln verboten, an den Badestellen im Norden und Osten haben Badegäste Vorrang. Es gelten die Regeln auf dem Erlaubnisschein.</p>
    </details>
   </section>
@@ -320,7 +322,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
    <div class="row" style="margin-top:8px"><select id="netzImpSt"></select><label class="btn" style="color:var(--ink);margin:0">Einlesen<input type="file" id="netzImp" accept=".json,.csv,.txt" hidden></label></div>
    <p class="hint">JSON stellt ein gesichertes Messnetz wieder her. CSV braucht eine Kopfzeile mit „Datum“ und Spalten wie Tiefe, Temperatur, pH, Sauerstoff, Leitfähigkeit, Sichttiefe, Abfluss. Wähl vorher die Messstelle.</p>
    <h2>Tiefenlotungen</h2>
-   <p class="hint">Das Tiefenmodell ist eine Schätzung. Es stimmt mit Fläche, mittlerer Tiefe und Volumen aus der Literatur überein, ist aber nicht die Echolot-Karte. Wenn du eigene Lotungen hast (Echolot, Angelkarte, abgelesene Tiefenlinien), lade sie als CSV: Breite;Länge;Tiefe in m. Das Modell wird dort und im Umkreis von etwa 300 m korrigiert, Strömung, Schichtung und Fische rechnen damit weiter.</p>
+   <p class="hint">Die Tiefen stammen aus der C-MAP Genesis Social Map (Echolot-Fahrten von Nutzern). Wo dort Lücken sind (schwarze Flächen), sind sie ergänzt. Wenn du eigene Lotungen hast (Echolot, Angelkarte, abgelesene Tiefenlinien), lade sie als CSV: Breite;Länge;Tiefe in m. Das Modell wird dort und im Umkreis von etwa 300 m korrigiert, Strömung, Schichtung und Fische rechnen damit weiter.</p>
    <div id="tiefenCheck"></div>
    <div class="row" style="margin-top:8px"><label class="btn" style="color:var(--ink);margin:0">Lotungen laden<input type="file" id="lotFile" accept=".csv,.txt" hidden></label><button class="btn" id="lotClr">Zurücksetzen</button></div>
    <p class="hint" id="lotInfo"></p>
@@ -333,6 +335,37 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
      <li><b>Gleiche Stellen, gleiche Uhrzeit, regelmäßig</b>, z. B. alle 2 Wochen. Wenige, aber vergleichbare Werte schlagen viele zufällige.</li>
      <li><b>Fotos und Wetter</b> zur Messung in der Notiz: Algen, Trübung, Wind.</li>
     </ul>
+   </details>
+  </section>
+  <section class="pg" id="p-pla">
+   <h2>Wo sammeln sich Plankton, Schwebstoffe und Fische?</h2>
+   <p class="hint">Der Wind schiebt das Oberflächenwasser, darunter fließt es zurück. Algen, Zooplankton und Schwebstoffe halten sich in verschiedenen Tiefen auf und landen deshalb an verschiedenen Stellen. Die Fische folgen ihrer Nahrung. Kräftige Farbe heißt: mehr als im Seemittel, blasse Flächen: weniger.</p>
+   <div class="step"><b>1</b>Was zeigen?</div>
+   <div class="seg" id="plLay" role="group" aria-label="Ebene"><button data-l="phy">Phytoplankton<small>Algen</small></button><button data-l="zoo">Zooplankton<small>Fischfutter</small></button><button data-l="sed">Schwebstoffe<small>Trübung</small></button><button data-l="fis">Fische<small>alle Arten</small></button></div>
+   <div class="step"><b>2</b>Welcher Wind?</div>
+   <div class="seg" id="plWind" role="group" aria-label="Wind"><button data-w="tag">Wetter des Tages</button><button data-w="hand">Von Hand</button></div>
+   <div id="plHand" style="display:none">
+    <label for="plDir">Wind aus <output id="plDirO"></output></label><input type="range" id="plDir" min="0" max="355" step="5">
+    <label for="plKn">Windstärke <b id="plKnN"></b></label><input type="range" id="plKn" min="1" max="35" step="1">
+   </div>
+   <div class="step"><b>3</b>Wann?</div>
+   <div class="seg" id="plPer" role="group" aria-label="Tageszeit"></div>
+   <div class="play" id="plTagRow" style="display:none"><input type="range" id="plTag" min="0" max="0" value="0" aria-label="Tag im Jahr"><span id="plTagL" style="font-size:13px;color:var(--mut);white-space:nowrap"></span><button class="btn" id="plHeute" style="min-width:70px;font-size:13px">Heute</button></div>
+   <div class="stick"><button class="btn pri" id="plShow">Auf der Karte zeigen</button></div>
+   <div class="msg" id="plMsg"></div>
+   <div class="leg" id="plLeg"></div>
+   <button class="btn" id="plPlay" style="width:100%;display:none;background:var(--see);color:#fff;border-color:var(--see)">▶ Teilchen treiben lassen</button>
+   <p class="hint" id="plZeit"></p>
+   <div id="plOut"></div>
+   <div class="cap">Wassersäule: Wo Algen, Zooplankton und Maränen in der Tiefe stehen. Gestrichelt: Sprungschicht.</div>
+   <div class="pf" style="height:240px"><canvas id="plProf"></canvas></div>
+   <details><summary>Wie das gerechnet wird</summary>
+    <p class="hint"><b>Strömung in zwei Schichten:</b> An der Oberfläche treibt das Wasser mit etwa 2,5 % der Windgeschwindigkeit mit dem Wind, darunter strömt es bis zur Sprungschicht (oder bis zum Grund) zurück. Dazu kommt die Zirkulation aus dem Reiter Strömung.</p>
+    <p class="hint"><b>Phytoplankton</b> treibt überwiegend passiv mit dem Wasser und sinkt am Ufer, auf das der Wind zuweht, mit ihm ab. Nur ein kleiner Teil reichert sich dort an. Bei Schichtung und Wind quillt am anderen Ufer Tiefenwasser auf, dort wachsen Algen etwas besser.</p>
+    <p class="hint"><b>Zooplankton</b> (Wasserflöhe, Hüpferlinge) wandert täglich: tagsüber in die dunkle Tiefe (Schutz vor Fischen, die mit den Augen jagen), nachts nach oben zum Fressen. Nachts treibt es mit dem Wind, tagsüber mit dem Rückstrom zurück. Es vermehrt sich, wo viele Algen sind, und meidet tagsüber die flache Uferzone.</p>
+    <p class="hint"><b>Schwebstoffe:</b> Aus Windstärke, Wirklänge (freie Wasserfläche gegen den Wind) und Wassertiefe ergeben sich Wellenhöhe und Strömung am Grund. Über etwa 4 cm/s wird Feinmaterial aufgewirbelt, es sinkt in einigen Stunden wieder ab.</p>
+    <p class="hint"><b>Fische:</b> Maränen, Kleine Maränen, Rotaugen und kleine Barsche fressen Zooplankton und stehen dort, wo es sich sammelt, solange Temperatur und Sauerstoff passen. Hecht, Zander und große Barsche folgen diesen Futterfischen. Brassen, Aal und Schleie folgen den Ablagerungen am Grund, Uferfische dem, was der Wind ans Ufer treibt.</p>
+    <p class="hint"><b>Grenzen:</b> Das ist ein Gleichgewichtsbild für einen anhaltenden Wind, keine Zählung. Echte Planktonwolken sind fleckig und wechseln mit Böen. Mit eigenen Planktonzügen, Sichttiefen oder Echolotbildern kannst du es überprüfen.</p>
    </details>
   </section>
   <section class="pg" id="p-erg">
@@ -370,9 +403,11 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
    <p>Ein eindimensionales Seemodell (Schichten à 0,5 m, Seeform aus dem Tiefenmodell) rechnet stündlich die Wärmebilanz: Sonnenstrahlung (dringt je nach Sichttiefe ein), Wärmestrahlung von Himmel und See, Wärmeleitung und Verdunstung. Wind liefert Mischenergie, die die warme Deckschicht gegen den Dichteunterschied vertieft; nächtliche Abkühlung mischt durch Konvektion. Im Herbst kippt so der See und mischt sich ganz durch.</p>
    <p>Sauerstoff kommt über die Oberfläche (windabhängiger Gasaustausch) und durch Algen im Licht hinein; Abbau im Wasser und am Seegrund zehrt ihn, je wärmer, desto schneller. Unter der Sprungschicht kommt kein Nachschub, deshalb sinkt dort der Sauerstoff bis zur Herbstvollzirkulation. Die Wedderburn-Zahl vergleicht Windschub mit der Stabilität der Schichtung: unter etwa 0,5 kann am Luv-Ufer kaltes Tiefenwasser aufsteigen.</p>
    <h2>Fische</h2>
-   <p>Aus Bestandsmeldungen und Fangberichten ergeben sich zwölf Arten. Wo sie stehen, schätzt die Driftkoje je Art, Größe, Tageszeit und Jahreszeit: Jede Art hat einen Temperaturbereich, einen Mindest-Sauerstoffwert, eine bevorzugte Tiefe und Lieblingszonen. Temperatur und Sauerstoff je Tiefe kommen aus dem Schichtungsmodell. So weichen Maränen im Sommer unter die Sprungschicht aus, Zander stehen tagsüber tief, und in der Laichzeit kommen große Fische ans Ufer. Das zeigt, wo die Bedingungen am besten passen, nicht wo sicher Fische sind.</p>
+   <p>Aus Bestandsmeldungen, Fangberichten und Beobachtung vor Ort ergeben sich zwölf Arten. Wo sie stehen, schätzt die Driftkoje je Art, Größe, Tageszeit und Jahreszeit: Jede Art hat einen Temperaturbereich, einen Mindest-Sauerstoffwert, eine bevorzugte Tiefe und Lieblingszonen. Temperatur und Sauerstoff je Tiefe kommen aus dem Schichtungsmodell. So weichen Maränen im Sommer unter die Sprungschicht aus, Zander stehen tagsüber tief, und in der Laichzeit kommen große Fische ans Ufer. Dazu kommt die Nahrung: Planktonfresser werden zum Zooplankton gezogen, Raubfische zu den Futterfischen, Bodenfische zu den Ablagerungen. Das zeigt, wo die Bedingungen am besten passen, nicht wo sicher Fische sind.</p>
+   <h2>Plankton und Schwebstoffe</h2>
+   <p>Zwei Wasserschichten: oben treibt das Wasser mit dem Wind, darunter fließt es zurück. Jede Teilchenart verbringt je nach Verhalten unterschiedlich viel Zeit in diesen Schichten. Die Driftkoje rechnet daraus eine ausgeglichene Verteilung (Transport, Vermischung, Wachstum und Abbau auf dem 20-m-Raster). Algen treiben überwiegend passiv, Zooplankton wandert täglich zwischen Tiefe und Oberfläche, Schwebstoffe entstehen, wo Wellen den Grund erreichen (Wellenformel nach Bretschneider aus Wind, Wirklänge und Tiefe).</p>
    <h2>Tiefenmodell</h2>
-   <p>Die Wassertiefen sind modelliert. Zum Vergleich: Fläche 4,36 km², größte Tiefe 49–55 m (je nach Quelle), mittlere Tiefe 25 m, Volumen 109 Mio. m³. Die Echolot-Karte der LMBV von 2014 (Tiefenlinien im 5-m-Abstand) liegt nicht digital vor; eigene Lotungen kannst du im Reiter Messnetz einspielen. Tiefenlinien und Hangneigung der Fischkarte stammen aus dem geglätteten Modell.</p>
+   <p>Die Wassertiefen stammen aus der C-MAP Genesis Social Map, also aus Echolot-Fahrten von Bootsfahrern. Die Driftkoje hat die Bildschirmfotos über die Uferlinie auf ihr Raster gelegt, 147 Tiefenzahlen abgelesen und die Farbstufen der Karte daran geeicht (mittlere Abweichung 0,5 m). Schwarze Flächen ohne Lotung sind aus der Umgebung ergänzt, im tiefen Becken mit einem leichten Zuschlag. Zum Vergleich: Fläche 4,36 km², größte Tiefe 49–55 m (je nach Quelle), mittlere Tiefe 25 m, Volumen 109 Mio. m³. Eigene Lotungen kannst du im Reiter Messnetz einspielen. Tiefenlinien und Hangneigung der Fischkarte stammen aus dem geglätteten Modell.</p>
    <h2>Grenzen</h2>
    <p>Das ist ein Lernmodell, kein amtliches Warnsystem. Das Schichtungsmodell kennt kein Eis; Zuflüsse und Grundwasser rechnet es nur mit, wenn du sie im Messnetz anlegst. Die Standardwerte (nährstoffarm, Sichttiefe 6 m) passen zu den Messungen im Oktober 2011 (Deckschicht um 15 m, 11,7 °C, am Grund 50–80 % Sauerstoffsättigung); mit eigenen Messwerten kannst du sie anpassen. Die Strömung ist eine Gleichgewichtsrechnung ohne Erdrotation, bei Schichtung nur für die Deckschicht. Die Driftrechnung kennt keine Wellenbrechung an Stegen und keine Böenstreifen. Das amtliche Badegewässerprofil stuft den See als nährstoffarm ein und sieht keine Gefahr durch Cyanobakterien; Algenteppiche sind hier selten. Deine Beobachtungen zeigen dir, wie weit du dem Modell an welchem Ufer trauen kannst.</p>
    <h2>Quellen</h2>
@@ -383,7 +418,8 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
     <li>Seedaten: <a href="https://en.wikipedia.org/wiki/Cospudener_See" target="_blank" rel="noopener">Wikipedia</a> (Fläche, Tiefe, Volumen), <a href="https://www.gesunde.sachsen.de/lua/badegewaesser/download/Cospudener_See.pdf" target="_blank" rel="noopener">Badegewässerprofil Sachsen</a> (nährstoffarm, 49 m, keine Zuflüsse), <a href="https://www.lmbv.de/wp-content/uploads/2021/04/doku-25_Sonderheft-Zwenkau_Cospuden.pdf" target="_blank" rel="noopener">LMBV Doku 25</a> (Pegel +110 m NHN, Tiefenkarte 2014)</li>
     <li>Wasserwerte 2011: <a href="https://static.leipzig.de/fileadmin/mediendatenbank/leipzig-de/Stadt/02.3_Dez3_Umwelt_Ordnung_Sport/67_Amt_fuer_Stadtgruen_und_Gewaesser/Gewaessertourismus/Gewaesseroekologie/Gewaesseroekologisches_Monitoring_2011.pdf" target="_blank" rel="noopener">Gewässerökologisches Monitoring 2011, Stadt Leipzig</a></li>
     <li>Fischarten: <a href="https://www.leipzigseen.de/sport-freizeit/angeln/beitrag-zum-thema-angeln/angeln-am-cospudener-see" target="_blank" rel="noopener">Leipzigseen/AVL</a>, <a href="https://www.anglermap.de/angeln/steckbrief-gewaesser.php?id=cospudener-see-markkleeberg" target="_blank" rel="noopener">Anglermap</a>, <a href="https://www.anglerboard.de/threads/cospudener-see.217364/" target="_blank" rel="noopener">Anglerboard</a>, <a href="https://www.alleangeln.de/gewaesser/cospudener-see" target="_blank" rel="noopener">Alleangeln</a></li>
-    <li>Temperaturbereiche der Arten: <a href="https://www.nid.bayern.de/doc/Auswirkungen%20der%20Gew%C3%A4sserw%C3%A4rmung-Literaturstudie%20LFU%20Bayern_Datum.pdf" target="_blank" rel="noopener">Literaturstudie LfU Bayern zur Gewässererwärmung</a>; Maränen, Kaulbarsch und Tiefenangaben: Richtwerte aus der Fischereikunde</li>
+    <li>Temperaturbereiche der Arten: <a href="https://www.nid.bayern.de/doc/Auswirkungen%20der%20Gew%C3%A4sserw%C3%A4rmung-Literaturstudie%20LFU%20Bayern_Datum.pdf" target="_blank" rel="noopener">Literaturstudie LfU Bayern zur Gewässererwärmung</a>; Maränen, Sonnenbarsch und Tiefenangaben: Richtwerte aus der Fischereikunde</li>
+    <li>Seetiefen: <a href="https://genesismaps.com/" target="_blank" rel="noopener">C-MAP Genesis Social Map</a> (Echolot-Fahrten von Nutzern), ausgewertet aus Bildschirmfotos (Tiefenzahlen und Farbstufen), Stand Dezember 2026</li>
     <li>Koordinaten: ETRS89 / UTM 33N (EPSG:25833), wie im See-Editor</li>
    </ul>
   </section>
@@ -580,11 +616,12 @@ let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;dra
 function drawNow(){
  if(!base)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#d6dbc8';cx.fillRect(0,0,VW,VH);
  const sc=view.s*2.5,o=w2s(X0,Y0+NY*CS);cx.imageSmoothingEnabled=view.s<0.4;
- cx.drawImage($('lyDepth').checked?base:base.flach,o[0],o[1],base.width*sc,base.height*sc);
+ cx.drawImage($('lyDepth').checked&&!(PL.on&&PLIMG&&$('lyPl').checked&&activeTab==='pla')?base:base.flach,o[0],o[1],base.width*sc,base.height*sc);
  if($('lyLines').checked)zeichneKontur();
+ zeichnePlankton();
  zeichneFische();
- const vStr=activeTab==='str',S=sim&&(activeTab==='sim'||activeTab==='erg')?sim.snaps[curSnap]:null;fxClear();
- const W=vStr?{u:FL.kn/1.943844,d:FL.dir}:S?windAt(sim.w,S.t):wind?windAt(wind,wind.t[Math.min(wind.t.length-1,1)]):null;
+ const vStr=activeTab==='str',S=sim&&(activeTab==='sim'||activeTab==='erg')?sim.snaps[curSnap]:null;if(!(activeTab==='pla'&&ptRun))fxClear();
+ const W=vStr?{u:FL.kn/1.943844,d:FL.dir}:activeTab==='pla'&&PLR?PLR.W:S?windAt(sim.w,S.t):wind?windAt(wind,wind.t[Math.min(wind.t.length-1,1)]):null;
  if($('lyShade').checked){const b=Math.round(((W?W.d:ST.hDir)%360)/5)%72,img=shadeBild(b);cx.save();lakePath();cx.clip();cx.imageSmoothingEnabled=true;const o2=w2s(X0,Y0+NY*CS);cx.drawImage(img,o2[0],o2[1],NX*CS*view.s,NY*CS*view.s);cx.restore()}
  // Ufer-Sammelstellen
  if(S){let mx=1;for(const v of sim.snaps[sim.snaps.length-1].seg)mx=Math.max(mx,v);
@@ -638,6 +675,7 @@ function setTapMode(m,txt){tapMode=m;const b=$('modebar');b.style.display=m?'blo
 function tap(x,y){
  if(!tapMode&&activeTab==='fis'&&$('lyFish').checked&&FI.res&&!(NETZ.st.some(s=>{const p=w2s(s.x,s.y),q=w2s(x,y);return $('lyNetz').checked&&Math.hypot(p[0]-q[0],p[1]-q[1])<14}))){if(isWater(x,y))fiTapp(x,y);return}
  if(!tapMode&&$('lyNetz').checked){for(const s of NETZ.st){const p=w2s(s.x,s.y),q=w2s(x,y);if(Math.hypot(p[0]-q[0],p[1]-q[1])<14){document.querySelector('.tabs button[data-p=mes]').click();verlaufSt=s.id;zeigeVerlauf();setTimeout(()=>$('vlBox').scrollIntoView({behavior:'smooth',block:'nearest'}),50);return}}}
+ if(!tapMode&&activeTab==='pla'&&PL.on&&PLR){if(isWater(x,y))plTapp(x,y);return}
  if(activeTab==='str'&&!tapMode){if(isWater(x,y)){farbwolke(x,y);if(!flRun)flStart()}return}
  if(tapMode==='pkt'||(!tapMode&&ST.seed==='pkt'&&activeTab==='sim')){if(!isWater(x,y)){zeigeMsg('Der Startpunkt muss auf dem Wasser liegen.',true);return}ST.pkt=[x,y];save();setTapMode(null);$('pktHint').textContent='Startpunkt gesetzt. Tippe erneut auf die Karte, um ihn zu verschieben.';draw();return}
  if(tapMode==='obs'){setTapMode(null);neueObs(x,y,'Karte');return}
@@ -670,7 +708,7 @@ function drawChart(){
 }
 // ---------- Bedienung ----------
 let activeTab='sim';
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
 function save(){LS.set('st',ST)}
 function zeigeMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
 $('matSeg').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
@@ -810,8 +848,8 @@ function wetIndex(){
  for(let i=0;i<n;i++)if(cls[i]===8){id[i]=list.length;list.push(i)}
  return wetIndex.c={id,list:Int32Array.from(list)};
 }
-function flowField(dir,knv){
- const hE=flHeff(),key=Math.round(dir)+'_'+Math.round(knv*10)+'_'+(hE?Math.round(hE*2):0);if(flow&&flow.key===key)return flow;
+function flowField(dir,knv,hOv){
+ const hE=hOv!==undefined?hOv:flHeff(),key=Math.round(dir)+'_'+Math.round(knv*10)+'_'+(hE?Math.round(hE*2):0);if(flow&&flow.key===key)return flow;
  const {id,list}=wetIndex(),m=list.length,W=knv/1.943844,F=shelter(Math.round(dir/5)%72);
  const H=new Float32Array(m);for(let k=0;k<m;k++)H[k]=Math.max(1,hE?Math.min(dep[list[k]],hE):dep[list[k]]);
  const ang=(dir+180)*DEG,ex=Math.sin(ang),ey=Math.cos(ang);
@@ -1271,7 +1309,7 @@ function tiefenKenn(){const {list}=wetIndex();let s=0,mx=0;for(const i of list){
 function zeigeTiefenCheck(){
  const k=tiefenKenn(),f=(v,n)=>v.toLocaleString('de-DE',{maximumFractionDigits:n});
  $('tiefenCheck').innerHTML=`<table><tr><th></th><th>Modell</th><th>Literatur</th></tr><tr><td>Fläche</td><td>${f(k.A,2)} km²</td><td>4,36 km²</td></tr><tr><td>größte Tiefe</td><td>${f(k.zmax,0)} m</td><td>49–55 m</td></tr><tr><td>mittlere Tiefe</td><td>${f(k.zmean,1)} m</td><td>25 m</td></tr><tr><td>Volumen</td><td>${f(k.V,1)} Mio. m³</td><td>109 Mio. m³</td></tr></table>`;
- $('lotInfo').textContent=LOT.length?`${LOT.length} eigene Lotungen korrigieren das Modell in ihrer Umgebung (rund 300 m).`:'Noch keine eigenen Lotungen. Das Tiefenmodell ist eine Schätzung und stimmt mit den Gesamtwerten überein, nicht mit der Echolot-Karte.';
+ $('lotInfo').textContent=LOT.length?`${LOT.length} eigene Lotungen korrigieren das Modell in ihrer Umgebung (rund 300 m).`:'Noch keine eigenen Lotungen. Die Tiefen stammen aus der C-MAP Genesis Social Map (Echolot-Fahrten von Nutzern), Lücken sind ergänzt.';
 }
 function wendeLotungAn(){
  if(!depBase)depBase=Uint8Array.from(dep);dep.set(depBase);
@@ -1281,7 +1319,7 @@ function wendeLotungAn(){
   for(const i of list){const x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,bx=Math.floor(x/R),by=Math.floor(y/R);let sw=0,sr=0;
    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const q=B.get((bx+a)+','+(by+b));if(!q)continue;for(const k of q){if(res[k]==null)continue;const dx=LOT[k][0]-x,dy=LOT[k][1]-y,w=Math.exp(-(dx*dx+dy*dy)*s2);sw+=w;sr+=w*res[k]}}
    if(sw>0)dep[i]=clamp(Math.round(depBase[i]+sr/(sw+0.25)),0,80)}}
- hypso.c=null;flow=null;FCELL=null;FKONT=null;fiReset();lake1=null;
+ hypso.c=null;flow=null;FCELL=null;FKONT=null;fiReset();lake1=null;plFetch.c=null;
  if(base){baueBasis();}
  $('scOut').style.display='none';
  zeigeTiefenCheck();draw();
@@ -1355,50 +1393,57 @@ function zeichneKontur(){
 // ls: Lichtscheu (m Mindesttiefe je m Sichttiefe, tagsüber) · ws: Verschiebung in die Tiefe bei kaltem Wasser (m) · laich: [Monat von, bis, Tiefe m] für mittlere und große Fische · ev: Zahl der Quellen, die die Art nennen
 const FZ=[
  {id:'hecht',n:'Hecht',ev:4,mode:'col',T:[12,25],Tl:[1,31],o:[3,6],ws:0,laich:[2,4,[.3,2.5]],hint:'Lauerjäger an Kanten, Hängen und Unterwasserbäumen. Größte Fangmeldung: 125 cm.',
-  cl:[{n:'klein',cm:'< 35 cm',z:[.3,3],w:[1,.4,0],T:[16,26]},{n:'mittel',cm:'35–70 cm',z:[1,8],zn:[1,6],w:[.6,1,.2]},{n:'groß',cm:'> 70 cm',z:[3,14],zn:[1,8],w:[.3,1,.6],T:[10,23]}]},
+  cl:[{n:'klein',cm:'< 35 cm',z:[.3,3],w:[1,.4,0],T:[16,26],f:['lit',.5]},{n:'mittel',cm:'35–70 cm',z:[1,8],zn:[1,6],w:[.6,1,.2],f:['fut',.5]},{n:'groß',cm:'> 70 cm',z:[3,14],zn:[1,8],w:[.3,1,.6],T:[10,23],f:['fut',.7]}]},
  {id:'zander',n:'Zander',ev:3,mode:'col',T:[16,26],Tl:[2,33],o:[3,5],ws:3,laich:[4,5,[1,4]],hint:'Dämmerungsjäger. Meidet helles Licht und steht im klaren Wasser tagsüber tief.',
-  cl:[{n:'klein',cm:'< 25 cm',z:[1,6],w:[.8,.6,.2],ls:.4,T:[20,28]},{n:'mittel',cm:'25–55 cm',z:[6,16],zn:[1,8],w:[.4,1,.5],ls:1},{n:'groß',cm:'> 55 cm',z:[8,22],zn:[2,12],w:[.2,1,.7],ls:1,T:[14,24]}]},
+  cl:[{n:'klein',cm:'< 25 cm',z:[1,6],w:[.8,.6,.2],ls:.4,T:[20,28],f:['zoo',.4]},{n:'mittel',cm:'25–55 cm',z:[6,16],zn:[1,8],w:[.4,1,.5],ls:1,f:['fut',.6]},{n:'groß',cm:'> 55 cm',z:[8,22],zn:[2,12],w:[.2,1,.7],ls:1,T:[14,24],f:['fut',.7]}]},
  {id:'barsch',n:'Flussbarsch',ev:4,mode:'col',T:[18,26],Tl:[2,32],o:[3,5],ws:3,laich:[4,5,[.5,4]],hint:'Junge Barsche stehen im Schwarm am Ufer, große jagen an Kanten und an der Sprungschicht.',
-  cl:[{n:'klein',cm:'< 12 cm',z:[.5,5],w:[1,.4,0]},{n:'mittel',cm:'12–25 cm',z:[3,12],zn:[2,8],w:[.5,1,.3]},{n:'groß',cm:'> 25 cm',z:[6,20],zn:[3,12],w:[.2,1,.6]}]},
+  cl:[{n:'klein',cm:'< 12 cm',z:[.5,5],w:[1,.4,0],f:['zoo',.5]},{n:'mittel',cm:'12–25 cm',z:[3,12],zn:[2,8],w:[.5,1,.3],f:['fut',.5]},{n:'groß',cm:'> 25 cm',z:[6,20],zn:[3,12],w:[.2,1,.6],f:['fut',.6]}]},
  {id:'aal',n:'Aal',ev:3,mode:'bot',T:[16,26],Tl:[3,34],o:[2,4],ws:6,hint:'Bodenfisch, nachts aktiv. Tagsüber in Spalten, Wurzeln und tieferen Hängen.',
-  cl:[{n:'klein',cm:'< 40 cm',z:[1,10],zn:[.5,6],w:[.8,.8,.1]},{n:'mittel',cm:'40–70 cm',z:[3,20],zn:[1,12],w:[.4,1,.5]},{n:'groß',cm:'> 70 cm',z:[5,30],zn:[2,16],w:[.3,.8,.7]}]},
- {id:'maraene',n:'Große Maräne',ev:3,mode:'col',T:[8,16],Tl:[0,22],o:[5,8],ws:0,laich:[11,12,[1,10]],hint:'Freiwasserfisch des kalten Wassers, im See als Maränensee bewirtschaftet. Im Sommer unter der Sprungschicht, sofern dort genug Sauerstoff ist.',
-  cl:[{n:'klein',cm:'< 30 cm',z:[4,25],w:[0,.3,1]},{n:'mittel',cm:'30–45 cm',z:[6,30],zn:[3,25],w:[0,.3,1]},{n:'groß',cm:'> 45 cm',z:[6,35],zn:[3,28],w:[0,.3,1]}]},
- {id:'kmaraene',n:'Kleine Maräne',ev:2,mode:'col',T:[6,14],Tl:[0,20],o:[5,8],ws:0,laich:[11,12,[1,12]],hint:'Planktonfresser im kalten Freiwasser, bildet Schwärme.',
-  cl:[{n:'klein',cm:'< 12 cm',z:[3,20],w:[0,.2,1]},{n:'mittel',cm:'12–20 cm',z:[5,25],zn:[3,20],w:[0,.2,1]},{n:'groß',cm:'> 20 cm',z:[6,30],zn:[3,25],w:[0,.2,1]}]},
+  cl:[{n:'klein',cm:'< 40 cm',z:[1,10],zn:[.5,6],w:[.8,.8,.1],f:['ben',.5]},{n:'mittel',cm:'40–70 cm',z:[3,20],zn:[1,12],w:[.4,1,.5],f:['ben',.5]},{n:'groß',cm:'> 70 cm',z:[5,30],zn:[2,16],w:[.3,.8,.7],f:['ben',.5]}]},
+ {id:'maraene',n:'Große Maräne',ev:3,mode:'col',T:[8,16],Tl:[0,22],o:[5,8],ws:0,pel:1,laich:[11,12,[1,10]],lw:[.6,.6,.5],lnacht:1,hint:'Freiwasserfisch des kalten Wassers, im See als Maränensee bewirtschaftet. Frisst Zooplankton und zieht ihm hinterher: tagsüber tiefer, nachts höher, im Sommer unter der Sprungschicht, sofern dort genug Sauerstoff ist. Ans Ufer kommt sie fast nur nachts zum Laichen (November/Dezember).',
+  cl:[{n:'klein',cm:'< 30 cm',z:[4,25],w:[0,.3,1],f:['zoo',.8]},{n:'mittel',cm:'30–45 cm',z:[6,30],zn:[3,25],w:[0,.3,1],f:['zoo',.8]},{n:'groß',cm:'> 45 cm',z:[6,35],zn:[3,28],w:[0,.3,1],f:['zoo',.6]}]},
+ {id:'kmaraene',n:'Kleine Maräne',ev:2,mode:'col',T:[6,14],Tl:[0,20],o:[5,8],ws:0,pel:1,laich:[11,12,[1,12]],lw:[.5,.6,.6],lnacht:1,hint:'Reiner Planktonfresser im kalten Freiwasser, bildet Schwärme und folgt dem Zooplankton. Laicht im Spätherbst nachts über Sand und Kies.',
+  cl:[{n:'klein',cm:'< 12 cm',z:[3,20],w:[0,.2,1],f:['zoo',.9]},{n:'mittel',cm:'12–20 cm',z:[5,25],zn:[3,20],w:[0,.2,1],f:['zoo',.9]},{n:'groß',cm:'> 20 cm',z:[6,30],zn:[3,25],w:[0,.2,1],f:['zoo',.9]}]},
  {id:'rotauge',n:'Rotauge',ev:3,mode:'col',T:[18,25],Tl:[2,30],o:[2.5,5],ws:4,laich:[4,5,[.3,2]],hint:'Schwarmfisch. Zählt zu den „Weißfischen“ der Bestandslisten.',
-  cl:[{n:'klein',cm:'< 12 cm',z:[.3,3],w:[1,.3,0]},{n:'mittel',cm:'12–25 cm',z:[1,8],zn:[.5,5],w:[.7,.8,.2]},{n:'groß',cm:'> 25 cm',z:[3,14],zn:[2,8],w:[.4,1,.3]}]},
+  cl:[{n:'klein',cm:'< 12 cm',z:[.3,3],w:[1,.3,0],f:['zoo',.4]},{n:'mittel',cm:'12–25 cm',z:[1,8],zn:[.5,5],w:[.7,.8,.2],f:['zoo',.5]},{n:'groß',cm:'> 25 cm',z:[3,14],zn:[2,8],w:[.4,1,.3],f:['ben',.4]}]},
  {id:'brassen',n:'Brassen',ev:1,mode:'bot',T:[18,26],Tl:[3,32],o:[2.5,5],ws:6,laich:[5,6,[.3,2.5]],hint:'Bodenwühler über weichem Grund. Nur in einer Bestandsmeldung genannt.',
-  cl:[{n:'klein',cm:'< 20 cm',z:[1,6],w:[.8,.5,.2]},{n:'mittel',cm:'20–45 cm',z:[3,12],zn:[2,8],w:[.4,.9,.7]},{n:'groß',cm:'> 45 cm',z:[5,20],zn:[3,14],w:[.2,.9,.9]}]},
+  cl:[{n:'klein',cm:'< 20 cm',z:[1,6],w:[.8,.5,.2],f:['zoo',.5]},{n:'mittel',cm:'20–45 cm',z:[3,12],zn:[2,8],w:[.4,.9,.7],f:['ben',.6]},{n:'groß',cm:'> 45 cm',z:[5,20],zn:[3,14],w:[.2,.9,.9],f:['ben',.6]}]},
  {id:'doebel',n:'Döbel',ev:3,mode:'col',T:[12,25],Tl:[1,30],o:[3,5],ws:3,laich:[4,5,[.3,2]],hint:'Oberflächennah am Ufer, an Stegen und Hafenmauern.',
-  cl:[{n:'klein',cm:'< 15 cm',z:[0,2],w:[1,.2,0]},{n:'mittel',cm:'15–35 cm',z:[0,3],w:[1,.4,.1]},{n:'groß',cm:'> 35 cm',z:[0,5],zn:[0,4],w:[.8,.6,.2]}]},
+  cl:[{n:'klein',cm:'< 15 cm',z:[0,2],w:[1,.2,0],f:['lit',.5]},{n:'mittel',cm:'15–35 cm',z:[0,3],w:[1,.4,.1],f:['lit',.5]},{n:'groß',cm:'> 35 cm',z:[0,5],zn:[0,4],w:[.8,.6,.2],f:['lit',.5]}]},
  {id:'schleie',n:'Schleie',ev:2,mode:'bot',T:[20,26],Tl:[6,32],o:[2,4],ws:4,laich:[6,7,[.3,2]],hint:'Braucht Pflanzen und weichen Grund. Davon hat der See wenig, deshalb eher selten.',
-  cl:[{n:'klein',cm:'< 20 cm',z:[.3,3],w:[1,.2,0]},{n:'mittel',cm:'20–40 cm',z:[1,6],w:[1,.3,0]},{n:'groß',cm:'> 40 cm',z:[1,8],zn:[1,6],w:[.9,.4,.1]}]},
+  cl:[{n:'klein',cm:'< 20 cm',z:[.3,3],w:[1,.2,0],f:['ben',.4]},{n:'mittel',cm:'20–40 cm',z:[1,6],w:[1,.3,0],f:['ben',.4]},{n:'groß',cm:'> 40 cm',z:[1,8],zn:[1,6],w:[.9,.4,.1],f:['ben',.4]}]},
  {id:'rotfeder',n:'Rotfeder',ev:1,mode:'col',T:[14,28],Tl:[3,31],o:[2.5,4],ws:2,laich:[5,6,[.2,1.5]],hint:'Oberflächenfisch an Ufer und Pflanzen. Fangmeldung: 38 cm (Juni 2013).',
-  cl:[{n:'klein',cm:'< 10 cm',z:[0,1.5],w:[1,.1,0]},{n:'mittel',cm:'10–22 cm',z:[0,2],w:[1,.2,0]},{n:'groß',cm:'> 22 cm',z:[0,3],w:[1,.3,.05]}]},
- {id:'kaulbarsch',n:'Kaulbarsch',ev:1,mode:'bot',T:[14,22],Tl:[1,28],o:[3,6],ws:0,ls:1,laich:[4,5,[2,6]],hint:'Kleiner, lichtscheuer Bodenfisch, im klaren See vor allem in der Tiefe.',
-  cl:[{n:'klein',cm:'< 8 cm',z:[2,12],w:[.5,.6,.6]},{n:'mittel',cm:'8–14 cm',z:[4,25],w:[.2,.7,1]},{n:'groß',cm:'> 14 cm',z:[5,30],w:[.1,.6,1]}]}
+  cl:[{n:'klein',cm:'< 10 cm',z:[0,1.5],w:[1,.1,0],f:['lit',.5]},{n:'mittel',cm:'10–22 cm',z:[0,2],w:[1,.2,0],f:['lit',.5]},{n:'groß',cm:'> 22 cm',z:[0,3],w:[1,.3,.05],f:['lit',.5]}]},
+ {id:'sonnenbarsch',n:'Sonnenbarsch',ev:9,mode:'col',T:[20,28],Tl:[4,33],o:[3,5],ws:4,laich:[5,7,[.2,1.2]],hint:'Eingeschleppter Barschverwandter aus Nordamerika. Warmes, flaches Ufer mit Steinen und Pflanzen, baut im Frühsommer Laichgruben im Flachwasser und bewacht sie. Im Winter etwas tiefer und träge.',
+  cl:[{n:'klein',cm:'< 8 cm',z:[.2,2],w:[1,.3,0],f:['lit',.5]},{n:'mittel',cm:'8–14 cm',z:[.3,3],zn:[.5,4],w:[1,.4,0],f:['lit',.5]},{n:'groß',cm:'> 14 cm',z:[.5,4],zn:[.5,5],w:[1,.5,0],f:['lit',.5]}]}
 ];
 const PER={morgen:'Morgen',tag:'Tag',abend:'Abend',nacht:'Nacht'};
 const perNow=()=>{const h=new Date().getHours();return h<5||h>=21?'nacht':h<9?'morgen':h<17?'tag':'abend'};
 const FI=Object.assign({sp:'hecht',gr:1,tag:null},LS.get('fi',{}),{per:perNow()});FI.on=false;FI.res=null;
 if(!FZ.some(s=>s.id===FI.sp))FI.sp='hecht';
-const evTxt=n=>n>=3?'gut belegt':n===2?'belegt':'einzelne Meldung';
+const evTxt=n=>n===9?'vor Ort beobachtet':n>=3?'gut belegt':n===2?'belegt':'einzelne Meldung';
 const fT=(T,T1,Tl)=>T<Tl[0]||T>Tl[1]?0:T<T1[0]?Math.max(.05,(T-Tl[0])/(T1[0]-Tl[0])):T>T1[1]?Math.max(.05,(Tl[1]-T)/(Tl[1]-T1[1])):1;
 const fO=(c,o)=>c<=o[0]?0:c>=o[1]?1:(c-o[0])/(o[1]-o[0]);
 const fW=(z,a,b)=>{const s=Math.max(1.5,.4*(b-a)),d=z<a?a-z:z>b?z-b:0;return Math.exp(-(d/s)*(d/s))};
 let FC={key:'',rec:null,maps:{},gs:{}};
-function fiReset(){FC={key:'',rec:null,maps:{},gs:{}};FI.res=null;FIMG=null}
+function fiReset(){FC={key:'',rec:null,maps:{},gs:{}};FI.res=null;FIMG=null;PLR=null;PLIMG=null}
 function fiRec(){if(!lake1)return null;const n=lake1.rec.length,k=Math.min(n-1,Math.max(0,(FI.tag==null?Math.floor(lake1.now/4):FI.tag)*4+2));return lake1.rec[k]}
-function fiKey(){const r=fiRec();return r?r.t+'|'+FI.per+'|'+SC.secchi+'|'+LOT.length:''}
+function fiKey(){const r=fiRec();return r?r.t+'|'+FI.per+'|'+SC.secchi+'|'+LOT.length+'|'+plKey(r):''}
+// Nahrung für die Fischkarte (je Zelle, Seemittel = 1)
+function fiNahrung(art,rec){const R=plRechne(rec);if(art==='fut'){if(!FC.fut)FC.fut=plFutter();return FC.fut}return R[art]||null}
 function fiPar(sp,ci,rec){
  const c=sp.cl[ci],per=FI.per,f=per==='tag'?0:per==='nacht'?1:.5,z=c.z,zn=c.zn||c.z,w=c.w,wn=c.wn||c.w;
  let a=z[0]*(1-f)+zn[0]*f,b=z[1]*(1-f)+zn[1]*f,W=w.map((v,k)=>v*(1-f)+wn[k]*f);
  const ls=(c.ls??sp.ls??0)*(per==='tag'?1:per==='nacht'?0:.5);if(ls)a=Math.max(a,ls*SC.secchi);
- const wf=clamp((8-rec.T[0])/4,0,1),ws=(c.ws??sp.ws??0)*wf;a+=ws;b+=ws;
- let laich=false;if(sp.laich&&ci>0){const m=new Date(rec.t).getUTCMonth()+1,[m1,m2,lz]=sp.laich;if(m1<=m2?(m>=m1&&m<=m2):(m>=m1||m<=m2)){laich=true;a=lz[0];b=lz[1];W=[1,.3,.1]}}
+ const wf=clamp((10-rec.T[0])/5,0,1),ws=(c.ws??sp.ws??0)*wf;a+=ws;b+=ws;
+ // Winter: weg vom flachen Ufer in tieferes Wasser (Winterlager an Kanten und im Becken)
+ if(wf>0){const u=W[0];W=[u*(1-.75*wf),W[1]+.6*u*wf,W[2]+(sp.pel?.3:.05)*u*wf]}
+ const wbot=sp.pel?0:.8*wf; // im Winter in Grundnähe
+ let laich=false;if(sp.laich&&ci>0){const m=new Date(rec.t).getUTCMonth()+1,[m1,m2,lz]=sp.laich;if(m1<=m2?(m>=m1&&m<=m2):(m>=m1||m<=m2)){
+  const st=sp.lnacht?(per==='nacht'?1:per==='tag'?0:.5):1; // Maränen laichen nachts, tagsüber bleiben sie im Freiwasser
+  if(st>0){laich=true;const lw=sp.lw||[1,.3,.1];a=a*(1-st)+lz[0]*st;b=b*(1-st)+lz[1]*st;W=W.map((v,k)=>v*(1-st)+lw[k]*st)}}}
  if(b<a+1)b=a+1;
- return{a,b,W,T:c.T||sp.T,Tl:c.Tl||sp.Tl,o:c.o||sp.o,mode:sp.mode,laich};
+ return{a,b,W,T:c.T||sp.T,Tl:c.Tl||sp.Tl,o:c.o||sp.o,mode:sp.mode,laich,f:c.f||null,wbot};
 }
 function fiG(par,rec){
  const nz=rec.T.length,g=new Float32Array(nz),pm=new Float32Array(nz),pz=new Int16Array(nz),zc=(par.a+par.b)/2;
@@ -1408,13 +1453,14 @@ function fiG(par,rec){
 }
 function fiKarte(par,rec){
  const C=fiPrep(),G=fiG(par,rec),nz=G.g.length,zmax=nz*.5,P=new Float32Array(NX*NY),Z=new Float32Array(NX*NY),W=par.W,wmax=Math.max(W[0],W[1],W[2],1e-6),wM=W[3]??.4*wmax;let mx=0;
+ const FD=par.f?fiNahrung(par.f[0],rec):null,fb=par.f?par.f[1]:0;
  for(let k=0;k<C.m;k++){const i=C.list[k],d=C.d[k],iz=Math.min(nz-1,Math.floor(Math.min(d,zmax)/.5));
-  let best,zz;if(par.mode==='bot'){best=G.g[iz];zz=d}else{best=G.pm[iz];zz=(G.pz[iz]+.5)*.5}
-  const H=Math.min(1,(W[0]*C.mL[k]+W[1]*C.mK[k]+W[2]*C.mF[k]+wM*C.mM[k])/wmax),p=best*H;P[i]=p;Z[i]=Math.min(zz,d);if(p>mx)mx=p}
+  let best,zz;if(par.mode==='bot'){best=G.g[iz];zz=d}else{const wb=par.wbot||0;best=G.pm[iz]*(1-wb)+G.g[iz]*wb;zz=wb>.5?d:(G.pz[iz]+.5)*.5}
+  const H=Math.min(1,(W[0]*C.mL[k]+W[1]*C.mK[k]+W[2]*C.mF[k]+wM*C.mM[k])/wmax),p=best*H*(FD?Math.pow(clamp(FD[k],.12,5),fb):1);P[i]=p;Z[i]=Math.min(zz,d);if(p>mx)mx=p}
  return{P,Z,mx,G,par};
 }
 function fiKarteFuer(sp,ci){
- const rec=fiRec(),key=fiKey();if(FC.key!==key){FC={key,rec,maps:{},gs:{}}}
+ const rec=fiRec(),key=fiKey();if(FC.key!==key){FC={key,rec,maps:{},gs:{},fut:null}}
  const id=sp.id+ci;return FC.maps[id]||(FC.maps[id]=fiKarte(fiPar(sp,ci,rec),rec));
 }
 // Ramp für die Karte
@@ -1457,6 +1503,7 @@ function fiSatz(sp,ci,R,rec){
  let t=`${sp.n}, ${c.n} (${c.cm}), ${PER[FI.per].toLowerCase()==='nacht'?'nachts':'am '+PER[FI.per]}: am wahrscheinlichsten an ${S.zone} bei ${f(S.d10)}–${f(S.d90)} m Wassertiefe. Der Fisch selbst steht dort meist in etwa ${f(S.z)} m (${f(T)} °C, ${f(O)} mg/l Sauerstoff). Etwa ${Math.round(S.anteil)} % der Seefläche kommen dafür in Frage.`;
  if(S.names.length&&par.W[0]+par.W[1]>.5)t+=` Am Ufer vor allem: ${S.names.join(', ')}.`;
  if(par.laich)t+=' Laichzeit: die Tiere kommen in die flachen Uferbereiche.';
+ if(par.f){const W=plWind(rec),nm={zoo:'dem Zooplankton',fut:'den Futterfischen',ben:'den Ablagerungen am Grund',lit:'dem, was der Wind ans Ufer treibt'}[par.f[0]];t+=` Folgt ${nm} (Wind ${Math.round(kn(W.u))} kn aus ${rname(W.d)}).`}
  t+=` Aktivität: ${act>=.8?'hoch':act>=.4?'mittel':'gering'} (${f(rec.T[0])} °C an der Oberfläche).`;
  return t;
 }
@@ -1519,7 +1566,7 @@ async function fiSorgeLake(){
 async function fiAnzeigen(){
  fiMsg('');if(!(await fiSorgeLake())){fiMsg('Das Wassermodell konnte nicht gerechnet werden.',true);return}
  $('lyFish').checked=true;fiBerechne();LS.set('fi',{sp:FI.sp,gr:FI.gr});
- const ob=$('introFi');if(ob){ob.style.display='none';LS.set('introFi',1)}
+ const ob=$('introFi');if(ob){ob.style.display='none';LS.set('introFi2',1)}
 }
 function fiAus(){$('lyFish').checked=false;$('fishcard').style.display='none';fiSync();draw()}
 function fiToggle(){($('lyFish').checked&&FI.res)?fiAus():fiAnzeigen()}
@@ -1545,17 +1592,243 @@ function fiTapp(x,y){
 }
 function tiefenTipp(x,y){
  const gi=gIdx(x,y);if(gi<0||cls[gi]!==8)return;const C=fiPrep(),k=C.kOf[gi],t=$('tip');
- t.textContent=`Wassertiefe hier etwa ${fmt1(C.d[k])} m · ${Math.round(C.dsh[k])} m vom Ufer`+(LOT.length?'':' (Modell)');t.style.display='block';clearTimeout(tiefenTipp.t);tiefenTipp.t=setTimeout(()=>t.style.display='none',3800);
+ t.textContent=`Wassertiefe hier etwa ${fmt1(C.d[k])} m · ${Math.round(C.dsh[k])} m vom Ufer`+(LOT.length?'':' (C-MAP)');t.style.display='block';clearTimeout(tiefenTipp.t);tiefenTipp.t=setTimeout(()=>t.style.display='none',3800);
 }
-function fiNachLake(){flow=null;FIMG=null;FI.res=null;fiReset();if($('lyFish').checked&&activeTab!=='sch')fiBerechne();else fiSync()}
+function fiNachLake(){flow=null;FIMG=null;FI.res=null;fiReset();if($('lyFish').checked&&activeTab!=='sch')fiBerechne();else fiSync();if(PL.on)plBerechne();else plSync()}
+
+// ---------- Plankton, Schwebstoffe und Nahrungskette ----------
+// Zwei Wasserschichten mit eigener Strömung: Oberfläche (Winddrift, mit dem Wind) und Rückstrom darunter (gegen den Wind).
+// Jede Teilchenart verbringt je nach Verhalten unterschiedlich viel Zeit in den Schichten und sammelt sich deshalb an anderer Stelle.
+const PL=Object.assign({lay:'zoo',wind:'tag',dir:240,kn:10},LS.get('pl',{}));PL.on=false;
+const PLLAY={phy:{n:'Phytoplankton',kurz:'Algen',col:[60,160,40]},zoo:{n:'Zooplankton',kurz:'Wasserflöhe, Hüpferlinge',col:[230,110,20]},sed:{n:'Schwebstoffe',kurz:'aufgewirbelt',col:[150,95,40]},fis:{n:'Fische gesamt',kurz:'alle Arten',col:[170,30,120]}};
+let PLR=null,PLIMG=null,PLNB=null;
+const plDayLen=t=>{const d=new Date(t),doy=(t-Date.UTC(d.getUTCFullYear(),0,1))/864e5,de=23.44*Math.sin(2*Math.PI*(doy-81)/365)*DEG,la=51.27*DEG;return 24/Math.PI*Math.acos(clamp(-Math.tan(la)*Math.tan(de),-1,1))};
+function plNB(){
+ if(PLNB)return PLNB;const {id,list}=wetIndex(),m=list.length,NB=new Int32Array(m*4);
+ for(let k=0;k<m;k++){const i=list[k],c=i%NX,r=i/NX|0;const f=(dc,dr)=>{const cc=c+dc,rr=r+dr;return cc<0||rr<0||cc>=NX||rr>=NY?-1:id[rr*NX+cc]};NB[k*4]=f(1,0);NB[k*4+1]=f(-1,0);NB[k*4+2]=f(0,1);NB[k*4+3]=f(0,-1)}
+ return PLNB=NB;
+}
+// Wind für den gewählten Tag: gewichtetes Mittel der letzten 24 h aus dem Schichtungsmodell (oder von Hand)
+function plWind(rec){
+ if(PL.wind==='hand'||!lake1)return{u:PL.kn/1.943844,d:PL.dir,quelle:'von Hand'};
+ const R=lake1.rec,k=R.indexOf(rec);let sx=0,sy=0,s2=0,sw=0;
+ for(let j=Math.max(0,k-4);j<=k;j++){const r=R[j],w=Math.exp(-(k-j)/2.5),a=(r.Wd==null?240:r.Wd)*DEG;sx+=w*r.U*Math.sin(a);sy+=w*r.U*Math.cos(a);s2+=w*r.U*r.U;sw+=w}
+ const d=((Math.atan2(sx,sy)/DEG)+360)%360,u=Math.sqrt(s2/sw);return{u,d,quelle:lake1.beispiel?'Beispielwetter':'Wetter der letzten 24 h'};
+}
+// Wirklänge (Fetch) je Zelle gegen den Wind
+function plFetch(dir){
+ const key=Math.round(dir/5)%72;plFetch.c=plFetch.c||{};if(plFetch.c[key])return plFetch.c[key];
+ const {list}=wetIndex(),m=list.length,L=new Float32Array(m),a=key*5*DEG,ex=Math.sin(a),ey=Math.cos(a);
+ for(let k=0;k<m;k++){const i=list[k];let x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,s=0;
+  while(s<6000){x+=ex*CS;y+=ey*CS;s+=CS;const g=gIdx(x,y);if(g<0||cls[g]!==8)break}L[k]=s}
+ return plFetch.c[key]=L;
+}
+// Wellen (Bretschneider/CEM) und Orbitalgeschwindigkeit am Grund
+function plWelle(U,F,d){
+ if(U<0.5)return{H:0,T:0,ub:0};const g=9.81,U2=U*U,a=Math.tanh(0.53*Math.pow(g*d/U2,0.75)),b=Math.tanh(0.833*Math.pow(g*d/U2,0.375));
+ const H=0.283*U2/g*a*Math.tanh(0.0125*Math.pow(g*F/U2,0.42)/a),T=2*Math.PI*1.2*U/g*b*Math.tanh(0.077*Math.pow(g*F/U2,0.25)/b);
+ if(T<=0)return{H,T,ub:0};const w=2*Math.PI/T,y=w*w*d/g,kh=y*Math.pow(1-Math.exp(-Math.pow(y,1.25)),-0.4);
+ return{H,T,ub:Math.PI*H/(T*Math.sinh(Math.max(kh,1e-3)))};
+}
+// Stationäre Verteilung: Transport (Upwind) + Vermischung + Quelle/Abbau, Gauß-Seidel mit wechselnder Richtung
+function plLoese(U,V,b,tau,K,H){ // H: Schichtdicke je Zelle (volumentreuer Transport)
+ const {list}=wetIndex(),m=list.length,NB=plNB(),co=new Float32Array(m*4),dg=new Float64Array(m),D=K/(CS*CS),bb=new Float64Array(m);
+ const ta=k=>typeof tau==='number'?tau:tau[k];
+ for(let k=0;k<m;k++){dg[k]=H[k]/ta(k);bb[k]=b[k]*H[k];
+  for(let q=0;q<4;q++){const j=NB[k*4+q];if(j<0)continue;const hf=(H[k]+H[j])/2,u=(q<2?(U[k]+U[j])/2:(V[k]+V[j])/2)*hf,un=q%2===0?u:-u;dg[k]+=Math.max(un,0)/CS+D*hf;co[k*4+q]=Math.max(-un,0)/CS+D*hf}}
+ const c=new Float64Array(m);for(let k=0;k<m;k++)c[k]=b[k]*ta(k);
+ for(let it=0;it<260;it++){const fw=it%2===0;
+  for(let n=0;n<m;n++){const k=fw?n:m-1-n;let s=bb[k];for(let q=0;q<4;q++){const j=NB[k*4+q];if(j>=0)s+=co[k*4+q]*c[j]}c[k]=s/dg[k]}}
+ return Float32Array.from(c);
+}
+const plNorm=a=>{let s=0;for(const v of a)s+=v;const mu=s/a.length||1;const o=new Float32Array(a.length);for(let k=0;k<a.length;k++)o[k]=a[k]/mu;return o};
+function plGlatt(a,n){const NB=plNB(),m=a.length;let c=Float32Array.from(a);for(let p=0;p<n;p++){const o=new Float32Array(m);for(let k=0;k<m;k++){let s=2*c[k],w=2;for(let q=0;q<4;q++){const j=NB[k*4+q];if(j>=0){s+=c[j];w++}}o[k]=s/w}c=o}return c}
+// Senkrechte Verteilung (0,5-m-Schritte) für Phyto- und Zooplankton
+function plVert(rec,per){
+ const nz=rec.T.length,sec=SC.secchi,kd=1.7/sec,zeu=Math.min(nz*.5,2.5*sec),SCH=plSchicht(rec),th=SCH.th,mix=SCH.mix,phy=new Float32Array(nz),zoo=new Float32Array(nz);
+ for(let i=0;i<nz;i++){const z=(i+.5)*.5,I=Math.exp(-kd*z);
+  let p=th!=null?(z<=mix?0.6+0.4*I:I*1.2):Math.max(I,z<zeu?0.5:0);
+  if(th!=null&&sec>=3&&th<zeu+2)p+=0.9*Math.exp(-(((z-th-1)/2.2)**2)); // Tiefen-Chlorophyll-Maximum an der Sprungschicht
+  phy[i]=p*(rec.C[i]>1?1:0.3)}
+ // Zooplankton: tagsüber tief und dunkel (Schutz vor Fischen), nachts oben beim Futter
+ const zd=clamp(Math.max(1.6*sec,th!=null?th+2:0),5,22),f=per==='tag'?0:per==='nacht'?1:.5;
+ for(let i=0;i<nz;i++){const z=(i+.5)*.5,ok=rec.C[i]>=2?1:rec.C[i]/2;
+  const tag=Math.exp(-(((z-zd)/4)**2)),nacht=Math.exp(-(((z-2.5)/3)**2))+0.35*phy[i];zoo[i]=((1-f)*tag+f*nacht)*ok}
+ return{phy,zoo,zd};
+}
+// Jahreszeitliche Sprungschicht (ohne die Tageserwärmung der obersten Meter)
+function plSchicht(rec){const T=rec.T,nz=T.length;let g=0,gi=-1;for(let i=4;i<nz-1;i++){const d=(T[i]-T[i+1])/.5;if(d>g){g=d;gi=i}}
+ if(g<0.4)return{th:null,mix:nz*.5};const th=(gi+1)*.5;let m=4;while(m<nz-1&&T[4]-T[m+1]<0.5)m++;return{th,mix:Math.min(th,(m+1)*.5)}}
+function plKey(rec){const w=plWind(rec);return rec.t+'|'+Math.round(w.d/5)+'|'+Math.round(w.u*4)+'|'+SC.secchi+'|'+LOT.length}
+function plRechne(rec){
+ const key=plKey(rec);if(PLR&&PLR.key===key)return PLR;
+ const W=plWind(rec),{list}=wetIndex(),m=list.length,C=fiPrep(),SCH=plSchicht(rec),hE=SCH.th;
+ const keep=flow;flow=null;const fl=flowField(W.d,Math.max(1,kn(W.u)),hE);flow=keep;
+ const a=(W.d+180)*DEG,ex=Math.sin(a),ey=Math.cos(a),dl=plDayLen(rec.t)/24;
+ const HL=new Float32Array(m);for(let k=0;k<m;k++){const dd=dep[list[k]];HL[k]=Math.max(1,hE?Math.min(dd,hE):dd)}
+ const uS=new Float32Array(m),vS=new Float32Array(m),uR=new Float32Array(m),vR=new Float32Array(m),uF=new Float32Array(m),vF=new Float32Array(m);
+ for(let k=0;k<m;k++){const i=list[k],d=C.d[k],hs=Math.min(1.5,d*.5),he=Math.min(d,hE||d),hr=Math.max(.5,he-hs),dr=0.025*W.u*fl.F[i];
+  uF[k]=fl.u[i];vF[k]=fl.v[i];uS[k]=uF[k]+dr*ex;vS[k]=vF[k]+dr*ey;const ret=dr*Math.min(.5,hs/hr);uR[k]=uF[k]-ret*ex;vR[k]=vF[k]-ret*ey}
+ // Phytoplankton: treibt größtenteils passiv mit (sinkt bei Konvergenz mit dem Wasser ab), ein Teil hält sich oben
+ const strat=SCH.th!=null,aP=strat?0.06:0.04,TW=86400,KH=2,upw=new Float32Array(m);
+ if(strat&&W.u>3){const f=fetchLen(W.d),mid=(f.lo+f.hi)/2;for(let k=0;k<m;k++){const i=list[k],x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,s=((x*f.ex+y*f.ey)-mid)/(f.L/2);upw[k]=clamp((-s-0.55)/0.3,0,1)*clamp((W.u-3)/4,0,1)}}
+ const bP=new Float32Array(m),UP=new Float32Array(m),VP=new Float32Array(m);
+ for(let k=0;k<m;k++){bP[k]=(1+0.6*upw[k])/TW;UP[k]=uF[k]+aP*(uS[k]-uF[k]);VP[k]=vF[k]+aP*(vS[k]-vF[k])}
+ const phy=plNorm(plLoese(UP,VP,bP,TW,KH,HL));
+ // Zooplankton: nachts aktiv an der Oberfläche (mit dem Wind), tagsüber im Rückstrom oder darunter (gegen den Wind bzw. fast ruhend)
+ const tief=strat?0.35:0.8,UZ=new Float32Array(m),VZ=new Float32Array(m),bZ=new Float32Array(m);
+ for(let k=0;k<m;k++){const n=1-dl; // nachts in den oberen Metern (spürt dort etwa 10 % der Oberflächendrift), tagsüber im Rückstrom bzw. darunter
+  UZ[k]=n*(uF[k]+0.1*(uS[k]-uF[k]))+dl*(tief*uR[k]+(1-tief)*0.15*uF[k]);VZ[k]=n*(vF[k]+0.1*(vS[k]-vF[k]))+dl*(tief*vR[k]+(1-tief)*0.15*vF[k]);
+  bZ[k]=Math.pow(phy[k],0.7)*(1-0.55*C.mL[k])/TW}
+ const zoo=plNorm(plLoese(UZ,VZ,bZ,TW,KH,HL));
+ // Schwebstoffe: Wellen wirbeln im Flachen auf, Strömung verteilt, Feinmaterial sinkt etwa 1,5 m pro Stunde
+ const Fe=plFetch(W.d),bS=new Float32Array(m),tS=new Float32Array(m),US=new Float32Array(m),VS=new Float32Array(m);let resus=0,maxub=0;
+ for(let k=0;k<m;k++){const i=list[k],w=plWelle(W.u*fl.F[i],Fe[k],Math.max(.3,C.d[k]));maxub=Math.max(maxub,w.ub);const e=Math.max(0,w.ub-0.02),sf=C.d[k]<2.5*w.H?Math.pow(w.H*8,2):0;const r=470*Math.pow(e,1.5)+sf;resus+=r;
+  tS[k]=clamp(HL[k]/1.5,1,24)*3600;bS[k]=(1+r/HL[k])/tS[k];US[k]=uF[k];VS[k]=vF[k]}
+ for(const q of quellen()){const gi=gIdx(q.s.x,q.s.y),k=gi<0?-1:C.kOf[gi];if(k>=0)bS[k]+=Math.min(40,q.Q*2)/tS[k]}
+ const sed=plLoese(US,VS,bS,tS,KH,HL); // absolut: 1 = ruhiges Klarwasser
+ const ben=plNorm(plGlatt(Float32Array.from(phy,(v,k)=>0.5*v+0.5*Math.min(4,sed[k])),3));
+ const lit=Float32Array.from(phy,(v,k)=>0.4+0.6*Math.pow(v,0.8)*(0.6+0.8*C.mL[k]));
+ return PLR={key,rec,W,fl,th:SCH.th,phy,zoo,sed,ben,lit,resus:resus/m,maxub,vel:{phy:[UP,VP],zoo:[UZ,VZ],sed:[US,VS],S:[uS,vS],R:[uR,vR]},dl,strat};
+}
+// Futterfisch-Karte: wo die Planktonfresser stehen (Beute für Hecht, Zander, großen Barsch)
+const FUTTER=[['rotauge',0,1],['rotauge',1,.8],['barsch',0,1],['kmaraene',0,.6],['kmaraene',1,.6],['maraene',0,.5],['brassen',0,.4],['sonnenbarsch',0,.3]];
+function plFutter(){
+ const C=fiPrep(),V=new Float32Array(C.m);
+ for(const [id,ci,w] of FUTTER){const sp=FZ.find(s=>s.id===id);if(!sp)continue;const R=fiKarteFuer(sp,ci);let s=0;for(let k=0;k<C.m;k++)s+=R.P[C.list[k]];if(!s)continue;for(let k=0;k<C.m;k++)V[k]+=w*R.P[C.list[k]]/s*C.m}
+ return plNorm(plGlatt(V,2));
+}
+// Häufigkeit (grob) für die Gesamt-Fischkarte
+const FAB={maraene:3,kmaraene:2,barsch:1.5,rotauge:1.2,brassen:.6,hecht:.25,zander:.25,aal:.15,doebel:.25,schleie:.1,rotfeder:.4,sonnenbarsch:.4};
+function plFischGesamt(){
+ const C=fiPrep(),V=new Float32Array(C.m),SH=[.55,.33,.12];
+ for(const sp of FZ)sp.cl.forEach((c,ci)=>{const R=fiKarteFuer(sp,ci);let s=0;for(let k=0;k<C.m;k++)s+=R.P[C.list[k]];if(!s)return;const w=(FAB[sp.id]||.3)*SH[ci]*C.m/s;for(let k=0;k<C.m;k++)V[k]+=w*R.P[C.list[k]]});
+ return plNorm(V);
+}
+// ---------- Darstellung ----------
+function plWerte(){
+ if(!PLR)return null;const L=PL.lay;if(L==='fis'){if(!PLR.fis||PLR.fisKey!==fiKey())PLR.fis=plFischGesamt(),PLR.fisKey=fiKey();return PLR.fis}
+ return L==='sed'?PLR.sed:PLR[L];
+}
+function plBild(){
+ const val=plWerte();if(!val)return;const C=fiPrep(),{idx,wt}=fiPixelMap(),W=MK.nx,H=MK.ny,full=new Float32Array(NX*NY);
+ for(let k=0;k<C.m;k++)full[C.list[k]]=val[k];
+ if(!PLIMG){PLIMG=document.createElement('canvas');PLIMG.width=W;PLIMG.height=H}
+ const g=PLIMG.getContext('2d'),im=g.createImageData(W,H),p=im.data,col=PLLAY[PL.lay].col;
+ for(let r=0;r<H;r++)for(let c=0;c<W;c++){const o=(r*W+c)*4;let s=0,sw=0;for(let k=0;k<4;k++){const gi=idx[o+k];if(gi<0)break;s+=full[gi]*wt[o+k];sw+=wt[o+k]}
+  if(!sw)continue;const v=s/sw,l=Math.log2(Math.max(1e-3,v)),po=((H-1-r)*W+c)*4;
+  if(l>=0){const t=Math.min(1,l/2);p[po]=col[0]*(1-.35*t);p[po+1]=col[1]*(1-.5*t);p[po+2]=col[2]*(1-.3*t);p[po+3]=Math.round(255*(.12+.72*t))}
+  else{const t=Math.min(1,-l/2);p[po]=235;p[po+1]=242;p[po+2]=246;p[po+3]=Math.round(255*.55*t)}}
+ g.putImageData(im,0,0);
+}
+function zeichnePlankton(){if(!PLIMG||!PL.on||!$('lyPl').checked)return;const a=w2s(MK.x0,MK.y0+MK.ny*MK.cs);cx.imageSmoothingEnabled=true;cx.drawImage(PLIMG,a[0],a[1],MK.nx*MK.cs*view.s,MK.ny*MK.cs*view.s)}
+// Teilchen, die mit ihrer Schicht treiben und sich dort sammeln, wo die Karte kräftig ist
+let PT=null,ptRun=false,ptRaf=0;
+function ptStart(){
+ if(!PLR||PL.lay==='fis')return;const L=PL.lay,n=innerWidth<820?3500:6000,R=rng(5),x=new Float32Array(n),y=new Float32Array(n);
+ for(let i=0;i<n;i++){for(;;){const px=MK.x0+R()*MK.nx*MK.cs,py=MK.y0+R()*MK.ny*MK.cs;if(isWater(px,py)){x[i]=px;y[i]=py;break}}}
+ const {list}=wetIndex(),[U,V]=PLR.vel[L],u=new Float32Array(NX*NY),v=new Float32Array(NX*NY);for(let k=0;k<list.length;k++){u[list[k]]=U[k];v[list[k]]=V[k]}
+ // Nachschub dort, wo die Teilchen entstehen (Phyto überall, Zoo beim Phyto, Schweb im aufgewirbelten Flachwasser)
+ const C=fiPrep(),src=L==='phy'?null:L==='zoo'?PLR.phy:Float32Array.from(PLR.sed,s=>Math.max(0,s-1));let cum=null;
+ if(src){cum=new Float64Array(C.m);let s=0;for(let k=0;k<C.m;k++){s+=Math.max(0,src[k]);cum[k]=s}if(s<=0)cum=null}
+ PT={x,y,u,v,R,cum,t:0,tau:L==='sed'?4*3600:86400,col:`rgb(${PLLAY[L].col})`,L};ptRun=true;fxClear();$('plPlay').textContent='❚❚ Teilchen anhalten';if(!ptRaf)ptRaf=requestAnimationFrame(ptTick);
+}
+function ptStop(){ptRun=false;$('plPlay').textContent='▶ Teilchen treiben lassen'}
+function ptVel(x,y){const fx=(x-X0)/CS-0.5,fy=(y-Y0)/CS-0.5,c=Math.floor(fx),r=Math.floor(fy),tx=fx-c,ty=fy-r;if(c<0||r<0||c>=NX-1||r>=NY-1)return[0,0];const i=r*NX+c,U=PT.u,V=PT.v;
+ return[(U[i]*(1-tx)+U[i+1]*tx)*(1-ty)+(U[i+NX]*(1-tx)+U[i+NX+1]*tx)*ty,(V[i]*(1-tx)+V[i+1]*tx)*(1-ty)+(V[i+NX]*(1-tx)+V[i+NX+1]*tx)*ty]}
+function ptNeu(i){const P=PT,C=fiPrep();if(P.cum){const s=P.R()*P.cum[P.cum.length-1];let lo=0,hi=P.cum.length-1;while(lo<hi){const md=(lo+hi)>>1;if(P.cum[md]<s)lo=md+1;else hi=md}const gi=C.list[lo];P.x[i]=X0+(gi%NX+P.R())*CS;P.y[i]=Y0+((gi/NX|0)+P.R())*CS;return}
+ for(let t=0;t<30;t++){const px=MK.x0+P.R()*MK.nx*MK.cs,py=MK.y0+P.R()*MK.ny*MK.cs;if(isWater(px,py)){P.x[i]=px;P.y[i]=py;return}}}
+function ptTick(){
+ if(!ptRun||activeTab!=='pla'||!PT){ptRaf=0;return}
+ const P=PT,dt=600,n=P.x.length,sig=Math.sqrt(2*2*dt)*Math.sqrt(3),pr=dt/P.tau;
+ fxc.setTransform(DPR,0,0,DPR,0,0);fxc.clearRect(0,0,VW,VH);fxc.fillStyle=P.col;const r=Math.max(1.4,Math.min(2.6,view.s*7));
+ for(let i=0;i<n;i++){if(P.R()<pr){ptNeu(i)}const [u,v]=ptVel(P.x[i],P.y[i]),nx=P.x[i]+u*dt+(P.R()-.5)*2*sig,ny=P.y[i]+v*dt+(P.R()-.5)*2*sig;
+  if(isWater(nx,ny)){P.x[i]=nx;P.y[i]=ny}const p=w2s(P.x[i],P.y[i]);if(p[0]<0||p[1]<0||p[0]>VW||p[1]>VH)continue;fxc.fillRect(p[0]-r/2,p[1]-r/2,r,r)}
+ P.t+=dt;$('plZeit').textContent=`${Math.floor(P.t/3600)} h simuliert (Zeitraffer, 10 min je Bild)`;
+ ptRaf=requestAnimationFrame(ptTick);
+}
+// Wo liegt ein Schwerpunkt? Name des nächsten Uferabschnitts und Abstand
+function plOrt(k){const C=fiPrep(),i=C.list[k],x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,[s,d]=naechsterSeg(x,y);return d<120?segs[s].n:Math.round(d/50)*50+' m vor '+segs[s].n}
+function plHot(val){
+ const C=fiPrep(),ix=Array.from({length:C.m},(_,k)=>k).sort((a,b)=>val[b]-val[a]),top=ix.slice(0,Math.max(5,Math.floor(C.m*.04))),out=[];
+ for(const k of top){if(out.length>=3)break;const i=C.list[k];if(out.some(o=>{const j=C.list[o];return Math.hypot((i%NX)-(j%NX),(i/NX|0)-(j/NX|0))<18}))continue;out.push(k)}
+ let ufer=0;for(const k of top)if(C.dsh[k]<80)ufer++;
+ return{orte:out.map(k=>({n:plOrt(k),v:val[k],d:C.d[k]})),ufer:ufer/top.length};
+}
+const xf=v=>v>=10?'über 10-fach':fmt1(v)+'-fach';
+function plText(){
+ const R=PLR,W=R.W,rec=R.rec,f=fmt1,V=plVert(rec,FI.per),zv=V.zd,dn=FI.per;
+ let h=`<p class="big"><b>Wind:</b> ${Math.round(kn(W.u))} kn aus ${rname(W.d)} (${esc(W.quelle)}). ${R.strat?`Sprungschicht bei ${f(R.th)} m, die Windströmung reicht nur bis dahin.`:'See durchmischt, die Strömung reicht bis zum Grund.'}</p>`;
+ const L=PL.lay,val=plWerte(),H=plHot(val);
+ const orte=H.orte.map(o=>`${esc(o.n)} (${xf(o.v)}, ${f(o.d)} m tief)`).join('; ');
+ if(L==='phy')h+=`<p class="big">Phytoplankton sammelt sich vor allem: ${orte}. Algen treiben größtenteils passiv mit dem Wasser. Wo die Oberflächenströmung aufs Ufer trifft, sinkt das Wasser ab und nimmt die Algen mit, nur ein Teil bleibt oben und reichert sich am Ufer an, auf das der Wind zuweht.${R.strat&&W.u>3?' Am Ufer, von dem der Wind wegweht, quillt nährstoffreiches Tiefenwasser auf, dort wachsen Algen etwas schneller.':''}</p><p class="hint">Senkrecht: ${R.strat&&SC.secchi>=3?'die meisten Algen in der Deckschicht, ein zweites Maximum direkt unter der Sprungschicht (typisch für klare Seen).':'gleichmäßig in der durchlichteten Schicht bis etwa '+f(Math.min(rec.T.length*.5,2.5*SC.secchi))+' m.'}</p>`;
+ if(L==='zoo')h+=`<p class="big">Zooplankton sammelt sich vor allem: ${orte}. Nachts schwimmt es zum Fressen an die Oberfläche und wird mit dem Wind getrieben, tagsüber steht es tief (um ${f(zv)} m), wo der Rückstrom es langsam zurückträgt${R.strat?' oder es unter der Sprungschicht kaum bewegt wird':''}. ${R.dl<.45?'Im Winter sind die Nächte lang, deshalb überwiegt die Drift mit dem Wind.':'Im Sommer sind die Nächte kurz, die Anreicherung bleibt mäßig.'}</p><p class="hint">${dn==='tag'?`Jetzt (Tag): Schwerpunkt in ${f(zv)} m Tiefe.`:dn==='nacht'?'Jetzt (Nacht): Schwerpunkt in den oberen 5 m.':'Jetzt (Dämmerung): auf dem Weg zwischen Tiefe und Oberfläche.'} Maränen und junge Barsche folgen dieser Wanderung.</p>`;
+ if(L==='sed'){const st=R.maxub<0.025&&R.resus<0.01?'Der Wind ist zu schwach, um Grund aufzuwirbeln. Das Wasser ist überall klar.':`Wellen erreichen in flachen Bereichen den Grund und wirbeln Feinmaterial auf (bis ${f(R.maxub*100)} cm/s Strömung am Grund, dazu die Brandung direkt am Ufer).`;
+  h+=`<p class="big">${st}${!(R.maxub<0.025&&R.resus<0.01)?' Trüb wird es vor allem: '+orte+'. Die Strömung trägt die Wolke danach weiter, innerhalb von Stunden sinkt sie wieder ab.':''}</p><p class="hint">Werte sind relativ zu ruhigem Klarwasser. Am Cospudener See ist der Grund überwiegend Sand und Kies, aufgewirbelt wird vor allem in flachen Buchten und an Badestränden. Zuflüsse aus deinem Messnetz bringen zusätzlich Schwebstoffe.</p>`}
+ if(L==='fis')h+=`<p class="big">Die meisten Fische (alle Arten zusammen, nach Häufigkeit gewichtet) stehen jetzt: ${orte}. ${H.ufer>.6?'Das meiste davon ist ufernah.':H.ufer<.25?'Das meiste davon liegt im Freiwasser oder an den Kanten.':'Ufer und Freiwasser teilen sich die Dichte.'}</p><p class="hint">Planktonfresser (Maränen, Rotaugen, kleine Barsche) folgen dem Zooplankton, Raubfische (Zander, Hecht, große Barsche) ihren Beutefischen, Bodenfische (Brassen, Aal, Schleie) den Ablagerungen. Temperatur, Sauerstoff, Tiefe und Tageszeit bleiben die Grundbedingung. Maränen verteilen sich über das ganze Freiwasser und wirken pro Fläche deshalb dünner als die Fische an den Kanten. Wo genau sie stehen, zeigt der Reiter Fische.</p>`;
+ return h;
+}
+function plLegende(){const c=PLLAY[PL.lay].col;$('plLeg').innerHTML=`<i style="background:rgba(235,242,246,.9);border:1px solid #ccd"></i><span>¼ des Seemittels</span><i style="background:rgba(${c},.25);margin-left:8px"></i><i style="background:rgba(${c},.55)"></i><i style="background:rgb(${c.map((v,i)=>Math.round(v*(1-[.35,.5,.3][i])))})"></i><span>Mittel → 4-fach</span>`}
+// Senkrechtes Profil: Algen, Zooplankton und Maränen, dazu Temperatur, Sauerstoff, Sprungschicht
+function plProfil(){
+ const c=$('plProf'),r=c.getBoundingClientRect(),W=r.width,H=r.height;if(!W||!PLR)return;c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+ const rec=PLR.rec,nz=rec.T.length,zmax=nz*.5,L=34,T0=18,B=20,pw=W-L-8,ph=H-T0-B,Y=z=>T0+z/zmax*ph,ink=getComputedStyle(document.body).getPropertyValue('color'),V=plVert(rec,FI.per);
+ g.strokeStyle='rgba(128,128,128,.25)';g.lineWidth=1;g.font='10px system-ui';g.fillStyle=ink;g.textAlign='right';
+ for(let z=0;z<=zmax;z+=10){g.beginPath();g.moveTo(L,Y(z));g.lineTo(L+pw,Y(z));g.stroke();g.fillText(z+' m',L-4,Y(z)+3)}
+ if(PLR.th!=null){const th=PLR.th;g.setLineDash([4,3]);g.strokeStyle='rgba(120,120,120,.8)';g.beginPath();g.moveTo(L,Y(th));g.lineTo(L+pw,Y(th));g.stroke();g.setLineDash([]);g.textAlign='left';g.fillText('Sprungschicht',L+pw-80,Y(th)-3)}
+ const mar=fiG(fiPar(FZ.find(s=>s.id==='maraene'),1,rec),rec).g,mx=a=>Math.max(...a)||1;
+ const ln=(arr,col,w,dash)=>{const m=mx(arr);g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();for(let i=0;i<nz;i++){const p=[L+arr[i]/m*pw*.95,Y((i+.5)*.5)];i?g.lineTo(...p):g.moveTo(...p)}g.stroke();g.setLineDash([])};
+ const T=Float32Array.from(rec.T,t=>t/28),O=Float32Array.from(rec.C,c_=>c_/14);
+ g.save();g.beginPath();g.rect(L,T0-2,pw,ph+4);g.clip();
+ const lnA=(arr,col)=>{g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();for(let i=0;i<nz;i++){const p=[L+arr[i]*pw,Y((i+.5)*.5)];i?g.lineTo(...p):g.moveTo(...p)}g.stroke()};
+ lnA(T,'rgba(200,67,43,.5)');lnA(O,'rgba(31,111,178,.5)');
+ ln(V.phy,'rgb(60,160,40)',2.6);ln(V.zoo,'rgb(230,110,20)',2.6);ln(mar,'rgb(130,60,170)',2.2,[6,3]);g.restore();
+ g.textAlign='left';g.font='11px system-ui';const items=[['Algen','rgb(60,160,40)'],['Zooplankton','rgb(230,110,20)'],['Maränen','rgb(130,60,170)'],['Temp.','rgba(200,67,43,.8)'],['O₂','rgba(31,111,178,.8)']];let x=L;
+ for(const [t,col] of items){g.fillStyle=col;g.fillRect(x,H-11,10,4);g.fillStyle=ink;g.fillText(t,x+13,H-6);x+=g.measureText(t).width+24}
+ g.fillStyle=ink;g.textAlign='left';g.fillText(FI.per==='nacht'?'nachts':FI.per==='tag'?'am Tag':'in der Dämmerung',L+4,12);
+}
+function plMsg(t,err){const m=$('plMsg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
+function plSync(){
+ $('plLay').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===PL.lay));
+ $('plWind').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===PL.wind));
+ $('plHand').style.display=PL.wind==='hand'?'block':'none';$('plDirO').textContent=`${rname(PL.dir)} (${PL.dir}°)`;$('plDir').value=PL.dir;$('plKnN').textContent=PL.kn+' kn · '+bft(PL.kn/1.943844)+' Bft';$('plKn').value=PL.kn;
+ $('plPer').innerHTML=Object.entries(PER).map(([k,v])=>`<button class="${FI.per===k?'on':''}" data-p="${k}">${v}</button>`).join('');
+ if(lake1){const n=Math.floor(lake1.rec.length/4);$('plTag').max=n-1;if(FI.tag==null)FI.tag=Math.floor(lake1.now/4);$('plTag').value=FI.tag;$('plTagL').textContent=fiRecKopf(fiRec());$('plTagRow').style.display='flex'}else $('plTagRow').style.display='none';
+ const an=PL.on&&PLR;$('plShow').textContent=an?'Von der Karte ausblenden':'Auf der Karte zeigen';$('plShow').classList.toggle('aus',!!an);$('plPlay').style.display=an&&PL.lay!=='fis'?'':'none';
+}
+function plBerechne(){
+ const rec=fiRec();if(!rec)return;plRechne(rec);plBild();plLegende();$('plOut').innerHTML=plText();plProfil();plSync();
+ if(ptRun){ptStart()}draw();
+}
+async function plAnzeigen(){plMsg('');if(!(await fiSorgeLake())){plMsg('Das Wassermodell konnte nicht gerechnet werden.',true);return}PL.on=true;$('lyPl').checked=true;plBerechne()}
+function plAus(){PL.on=false;ptStop();fxClear();$('fishcard').style.display='none';plSync();draw()}
+function plNeu(){LS.set('pl',{lay:PL.lay,wind:PL.wind,dir:PL.dir,kn:PL.kn});if(PL.on)plBerechne();else plSync();if(FI.res&&$('lyFish').checked)fiBerechne()}
+$('plLay').onclick=e=>{const b=e.target.closest('button');if(!b)return;PL.lay=b.dataset.l;if(ptRun)ptStop();plNeu()};
+$('plWind').onclick=e=>{const b=e.target.closest('button');if(!b)return;PL.wind=b.dataset.w;plNeu()};
+$('plDir').oninput=()=>{PL.dir=+$('plDir').value;plSync()};$('plDir').onchange=()=>plNeu();
+$('plKn').oninput=()=>{PL.kn=+$('plKn').value;plSync()};$('plKn').onchange=()=>plNeu();
+$('plPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;FI.per=b.dataset.p;plNeu()};
+$('plTag').oninput=()=>{FI.tag=+$('plTag').value;plSync()};$('plTag').onchange=()=>plNeu();
+$('plHeute').onclick=()=>{if(lake1){FI.tag=Math.floor(lake1.now/4);FI.per=perNow();plNeu()}};
+$('plShow').onclick=()=>{(PL.on&&PLR)?plAus():plAnzeigen().then(()=>{if(innerWidth<=820&&PL.on)$('mapw').scrollIntoView({behavior:'smooth'})})};
+$('plPlay').onclick=()=>{ptRun?ptStop():ptStart()};
+$('lyPl').onchange=()=>{if($('lyPl').checked&&!PL.on){document.querySelector('.tabs button[data-p=pla]').click();plAnzeigen()}else{if(!$('lyPl').checked)ptStop(),fxClear();draw()}};
+function plTapp(x,y){
+ const C=fiPrep(),gi=gIdx(x,y),k=gi<0?-1:C.kOf[gi];if(k<0||!PLR)return;const f=fmt1,R=PLR;
+ if(!R.fis||R.fisKey!==fiKey()){R.fis=plFischGesamt();R.fisKey=fiKey()}
+ const rows=[];for(const sp of FZ){let best=0;sp.cl.forEach((c,ci)=>{const Rk=fiKarteFuer(sp,ci),v=Rk.mx>0?Rk.P[gi]/Rk.mx:0;if(v>best)best=v});if(best>=.35)rows.push({sp,best})}rows.sort((a,b)=>b.best-a.best);
+ const z=v=>`<b>${xf(v)}</b>`;
+ $('fcBody').innerHTML=`<b>Hier: ${f(C.d[k])} m tief, ${Math.round(C.dsh[k])} m vom Ufer</b><div class="res" style="color:var(--ink);font-size:13px">Algen ${z(R.phy[k])} · Zooplankton ${z(R.zoo[k])} · Schweb ${z(R.sed[k])} · Fische ${z(R.fis[k])} <span style="color:var(--mut)">(1-fach = Seemittel)</span></div>`+(rows.length?'<div class="fr">'+rows.slice(0,6).map(r=>`<div><span>${esc(r.sp.n)}</span><span class="t"><i style="width:${Math.round(r.best*100)}%"></i></span><span class="v">${Math.round(r.best*100)} %</span></div>`).join('')+'</div>':'')+`<div class="res">${fiRecKopf(R.rec)}, ${PER[FI.per].toLowerCase()}. Modellschätzung, keine Messung.</div>`;
+ $('fishcard').style.display='block';
+}
 
 // ---------- Start ----------
 (async()=>{
  try{await ladeDaten()}catch(e){$('busy').style.display='flex';$('busy').textContent='Seedaten fehlen (seedaten.json).';return}
- wendeLotungAn();baueBasis();syncUI();zoomAll();resize();zeigeTiefenCheck();fiSync();$('introFi').style.display=LS.get('introFi',0)?'none':'block';$('introOk').onclick=()=>{$('introFi').style.display='none';LS.set('introFi',1)};const lo=LS.get('layOpen',innerWidth>820);$('layui').classList.toggle('zu',!lo);$('layTog').setAttribute('aria-expanded',lo);$('layTog').textContent='Ebenen '+(lo?'▾':'▸');$('layTog').onclick=()=>{const z=$('layui').classList.toggle('zu');LS.set('layOpen',!z);$('layTog').setAttribute('aria-expanded',!z);$('layTog').textContent='Ebenen '+(z?'▸':'▾')};zeigeObs();zeigeMessListe();flSync();zeigeNetz();$('legT').innerHTML=[0,5,10,15,20,25].map(t=>`<i style="background:${tColS(t)}"></i>`).join('')+'<span>0 → 25 °C</span>';$('legO').innerHTML=[0,2,4,6,8,10,12].map(c=>`<i style="background:${o2Col(c)}"></i>`).join('')+'<span>0 → 12 mg/l</span>';
+ wendeLotungAn();baueBasis();syncUI();zoomAll();resize();zeigeTiefenCheck();fiSync();plSync();$('lyPl').checked=false;$('introFi').style.display=LS.get('introFi2',0)?'none':'block';$('introOk').onclick=()=>{$('introFi').style.display='none';LS.set('introFi2',1)};const lo=LS.get('layOpen',innerWidth>820);$('layui').classList.toggle('zu',!lo);$('layTog').setAttribute('aria-expanded',lo);$('layTog').textContent='Ebenen '+(lo?'▾':'▸');$('layTog').onclick=()=>{const z=$('layui').classList.toggle('zu');LS.set('layOpen',!z);$('layTog').setAttribute('aria-expanded',!z);$('layTog').textContent='Ebenen '+(z?'▸':'▾')};zeigeObs();zeigeMessListe();flSync();zeigeNetz();$('legT').innerHTML=[0,5,10,15,20,25].map(t=>`<i style="background:${tColS(t)}"></i>`).join('')+'<span>0 → 25 °C</span>';$('legO').innerHTML=[0,2,4,6,8,10,12].map(c=>`<i style="background:${o2Col(c)}"></i>`).join('')+'<span>0 → 12 mg/l</span>';
  new ResizeObserver(resize).observe($('mapw'));
  if(ST.seed==='pkt'&&ST.pkt)$('pktHint').textContent='Startpunkt gesetzt. Tippe erneut auf die Karte, um ihn zu verschieben.';
- window.__T={FI,FZ,fiAnzeigen,fiBerechne,fiKarteFuer,fiPrep,fiKontur,tiefenKenn,fiTapp,get lot(){return LOT},get sim(){return sim},get NETZ(){return NETZ},quellen,kalibriere,messPunkte,flowField,simLake,hypso,wedderburn,get lake1(){return lake1},rechneLake,flStart,flStop,get FP(){return FP},FL,SC,simuliere,shelter,segs:()=>segs,isWater,ll2utm,utm2ll,handWind,rechne,ST,view,draw:drawNow,auswertung};
+ window.__T={fiStat,fiSatz,PL,plRechne,plBerechne,plAnzeigen,get PLR(){return PLR},plFischGesamt,fiRec,FI,FZ,fiAnzeigen,fiBerechne,fiKarteFuer,fiPrep,fiKontur,tiefenKenn,fiTapp,get lot(){return LOT},get sim(){return sim},get NETZ(){return NETZ},quellen,kalibriere,messPunkte,flowField,simLake,hypso,wedderburn,get lake1(){return lake1},rechneLake,flStart,flStop,get FP(){return FP},FL,SC,simuliere,shelter,segs:()=>segs,isWater,ll2utm,utm2ll,handWind,rechne,ST,view,draw:drawNow,auswertung};
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

@@ -148,6 +148,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
     <label><input type="checkbox" id="lyFish"> Fische</label>
     <label><input type="checkbox" id="lyPl"> Plankton</label>
     <label><input type="checkbox" id="lyGrund"> Bodenhärte</label>
+    <label><input type="checkbox" id="lyPfl"> Pflanzen &amp; Stege</label>
     <label><input type="checkbox" id="lyFang" checked> Fangbuch</label>
     <label><input type="checkbox" id="lyShade"> Windschatten</label>
     <label><input type="checkbox" id="lyObs" checked> Beobachtungen</label>
@@ -232,6 +233,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
     <p class="hint"><b>Größen:</b> Die Klassen sind übliche Richtwerte je Art. Für diesen See belegt sind nur einzelne Fangmeldungen (Hecht bis 125 cm, Rotfeder 38 cm).</p>
     <p class="hint"><b>Wo die Fische stehen:</b> Jede Art hat Wohlfühlbereiche für Temperatur (Literaturwerte, u. a. LfU Bayern), Mindest-Sauerstoff, bevorzugte Wassertiefe und Lieblingszonen (Ufer, Kanten und Hänge, Freiwasser, Halden). Temperatur und Sauerstoff je Tiefe kommen aus dem Schichtungsmodell. Deshalb weichen Maränen im Sommer unter die Sprungschicht aus, Zander stehen tagsüber im klaren Wasser tief, und in der Laichzeit kommen große Fische ans Ufer (Maränen nur nachts). Im Winter ziehen die meisten Arten vom Ufer in tieferes Wasser.</p>
     <p class="hint"><b>Laichzeit</b> beginnt erst, wenn das Wasser die richtige Temperatur hat (z. B. Hecht 4–10 °C, Zander 10–16 °C, Schleie 19–25 °C), nicht nach Kalender. <b>Sprungschicht-Kante:</b> Im Sommer sammeln sich Barsch, Zander, Hecht, Rotauge und Brassen gern dort, wo die Sprungschicht den Hang berührt. <b>Störung:</b> An warmen Tagen meiden größere Fische die flachen Strände und Häfen.</p>
+    <p class="hint"><b>Pflanzen und Stege:</b> Schmaler Schilfgürtel am Westufer bis in den Süden und am Ostufer bis zum Hafen Zöbigker (Süd-Querstück kahl). Dichtes Kraut (Wasserpest, Laichkraut, Tausendblatt) bis 4 m, vor allem am Westufer, darunter Armleuchteralgen bis etwa 14 m (Landesbericht 2022). An Stränden ist das Kraut zertreten. Seerosenfeld in der Bucht südlich vom LSC. Stege und Häfen: LSC, Zöbigker/Pier 1 mit Sauna, Badesteg Nordstrand, Steg Bistumshöhe. Hecht, Schleie, Rotfeder, Karpfen und Sonnenbarsch suchen Kraut und Seerosen, Barsch, Sonnenbarsch und Aal die Stege, Zander nur bei wenig Licht. Ebene „Pflanzen &amp; Stege“ zeigt alles auf der Karte.</p>
     <p class="hint"><b>Nahrung:</b> Planktonfresser folgen dem Zooplankton, Raubfische ihren Futterfischen, Bodenfische den Ablagerungen. Wie sich das je nach Wind verteilt, siehst du im Reiter Plankton.</p>
     <p class="hint"><b>Was fehlt:</b> Pflanzen, Totholz, Steinschüttungen und die Unterwasserwälder in 15–25 m (Forum 2011) sind nicht kartiert. Das Modell kennt Tiefe, Hangneigung, Abstand zum Ufer und die berechnete Planktonverteilung. Es ersetzt keine Echolotung und keine Befischung.</p>
     <p class="hint"><b>Angeln:</b> Verbandsgewässer des Anglerverbands Leipzig mit Erlaubnisschein. Am Hafen Pier 1 (rote Linie) ist Angeln verboten, an den Badestellen im Norden und Osten haben Badegäste Vorrang. Es gelten die Regeln auf dem Erlaubnisschein.</p>
@@ -440,6 +442,10 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
    <div id="fgList"></div>
    <div class="row" style="margin-top:8px"><button class="btn" id="fgCsv">CSV exportieren</button><button class="btn" id="fgExp">JSON sichern</button></div>
    <label class="btn" style="margin-top:8px;color:var(--ink)">JSON einlesen<input type="file" id="fgImp" accept=".json,application/json" hidden></label>
+   <div class="step"><b>1b</b>Strukturen im See</div>
+   <p class="hint">Tonnen (mit Ankerstein und Kette), Totholz, Steinpackungen, Stege, Kraut- und Seerosenfelder oder Stellen ohne Kraut. Fische nutzen solche Strukturen als Versteck und Jagdrevier. Was du einträgst, ersetzt die Annahmen des Modells.</p>
+   <div class="row"><select id="strTyp" aria-label="Art der Struktur"><option value="tonne">Tonne</option><option value="totholz">Totholz / Steine</option><option value="steg">Steg</option><option value="kraut">Krautfeld</option><option value="seerosen">Seerosen</option><option value="schilf">Schilf</option><option value="kahl">kein Kraut</option></select><button class="btn" id="strSet">Auf Karte setzen</button></div>
+   <div id="strList"></div>
    <div class="step"><b>2</b>Prüfen und eichen</div>
    <div class="row"><button class="btn" id="abgRun">Modell prüfen</button><button class="btn pri" id="kalRun2">Modell eichen</button></div>
    <label class="chk"><input type="checkbox" id="kalUse"> Eichung verwenden</label>
@@ -723,7 +729,7 @@ function shadeBild(b){
 }
 const w2s=(x,y)=>[VW/2+(x-view.cx)*view.s,VH/2-(y-view.cy)*view.s];
 const s2w=(X,Y)=>[view.cx+(X-VW/2)/view.s,view.cy-(Y-VH/2)/view.s];
-function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);draw();drawChart()}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);fxClear();draw();drawChart()}
 function zoomAll(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;view.cx=8560;view.cy=10920;view.s=Math.min(VW/2600,VH/4500)}
 function lakePath(){cx.beginPath();for(const R of [D.lake]){R.forEach((q,i)=>{const p=w2s(q[0],q[1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.closePath()}}
 let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawNow()})}
@@ -733,6 +739,7 @@ function drawNow(){
  cx.drawImage($('lyDepth').checked&&!(PL.on&&PLIMG&&$('lyPl').checked&&activeTab==='pla')&&!(LZON&&LZIMG&&activeTab==='lzt')&&!(AUS.on&&AIMG&&activeTab==='aus')?base:base.flach,o[0],o[1],base.width*sc,base.height*sc);
  if($('lyLines').checked)zeichneKontur();
  zeichneGrund();
+ zeichnePfl();
  zeichnePlankton();
  zeichneLangzeit();
  zeichneAussicht();
@@ -787,7 +794,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();const m=s2w(e.offsetX,e.offsetY);view.s=Math.max(0.05,Math.min(4,view.s*Math.exp(-e.deltaY*0.0015)));view.cx=m[0]-(e.offsetX-VW/2)/view.s;view.cy=m[1]+(e.offsetY-VH/2)/view.s;draw()},{passive:false});
 const zoomBy=f=>{view.s=Math.max(0.05,Math.min(4,view.s*f));draw()};
 $('zin').onclick=()=>zoomBy(1.5);$('zout').onclick=()=>zoomBy(1/1.5);$('zres').onclick=()=>{zoomAll();draw()};
-['lyShade','lyDepth','lyLines','lyObs','lyNetz','lyGrund','lyFang'].forEach(k=>{$(k).checked=LS.get(k,$(k).checked);$(k).onchange=()=>{LS.set(k,$(k).checked);draw()}});
+['lyShade','lyDepth','lyLines','lyObs','lyNetz','lyGrund','lyPfl','lyFang'].forEach(k=>{$(k).checked=LS.get(k,$(k).checked);$(k).onchange=()=>{LS.set(k,$(k).checked);draw()}});
 let tapMode=null;
 function setTapMode(m,txt){tapMode=m;const b=$('modebar');b.style.display=m?'block':'none';b.textContent=txt||''}
 function tap(x,y){
@@ -799,7 +806,8 @@ function tap(x,y){
  if(activeTab==='str'&&!tapMode){if(isWater(x,y)){farbwolke(x,y);if(!flRun)flStart()}return}
  if(tapMode==='pkt'||(!tapMode&&ST.seed==='pkt'&&activeTab==='sim')){if(!isWater(x,y)){zeigeMsg('Der Startpunkt muss auf dem Wasser liegen.',true);return}ST.pkt=[x,y];save();setTapMode(null);$('pktHint').textContent='Startpunkt gesetzt. Tippe erneut auf die Karte, um ihn zu verschieben.';draw();return}
  if(tapMode==='obs'){setTapMode(null);neueObs(x,y,'Karte');return}
- if(tapMode==='fang'){if(!isWater(x,y)){zeigeMsg('Bitte eine Stelle auf dem Wasser antippen.',true);return}setTapMode(null);neuerFang(x,y,'Karte');setTimeout(()=>$('fgForm').scrollIntoView({behavior:'smooth',block:'nearest'}),100);return}
+ if(tapMode==='stru'){if(!isWater(x,y)){abgMsg('Bitte eine Stelle auf dem Wasser antippen.',true);return}setTapMode(null);STRU.push({id:Date.now().toString(36),typ:$('strTyp').value,x,y});struNeu();abgMsg(STRT[$('strTyp').value].n+' eingetragen.');$('lyPfl').checked=true;LS.set('lyPfl',true);return}
+ if(tapMode==='fang'){if(!isWater(x,y)){abgMsg('Bitte eine Stelle auf dem Wasser antippen.',true);return}setTapMode(null);neuerFang(x,y,'Karte');setTimeout(()=>$('fgForm').scrollIntoView({behavior:'smooth',block:'nearest'}),100);return}
  if(tapMode==='stat'){setTapMode(null);neueStelle(x,y,'Karte');return}
  if(!tapMode&&isWater(x,y))tiefenTipp(x,y);
 }
@@ -829,7 +837,7 @@ function drawChart(){
 }
 // ---------- Bedienung ----------
 let activeTab='sim';
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
 function save(){LS.set('st',ST)}
 function zeigeMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
 $('matSeg').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
@@ -1004,7 +1012,7 @@ function flowField(dir,knv,hOv){
 const FLR=6e-4;
 function flHeff(){if(!FL.schicht||!lake1||!lake1.rec.length)return null;const r=lake1.rec[Math.min(lake1.rec.length-1,curDay)];return r&&r.th!=null?Math.max(2,r.th):null}
 function velAt(x,y){const fx=(x-X0)/CS-0.5,fy=(y-Y0)/CS-0.5,c=Math.floor(fx),r=Math.floor(fy),tx=fx-c,ty=fy-r;
- if(c<0||r<0||c>=NX-1||r>=NY-1)return[0,0];const i=r*NX+c,U=flow.u,V=flow.v;
+ if(!flow||c<0||r<0||c>=NX-1||r>=NY-1)return[0,0];const i=r*NX+c,U=flow.u,V=flow.v;
  return[(U[i]*(1-tx)+U[i+1]*tx)*(1-ty)+(U[i+NX]*(1-tx)+U[i+NX+1]*tx)*ty,(V[i]*(1-tx)+V[i+1]*tx)*(1-ty)+(V[i+NX]*(1-tx)+V[i+NX+1]*tx)*ty]}
 const HERK=['#2b6cb0','#2aa5a0','#4f9a2f','#d9a521','#e0662f','#c2306b','#ff2bd6','#00c2f0','#8a3ffc'];
 function flSpawn(){
@@ -1044,6 +1052,7 @@ const vCol=s=>{const k=Math.max(0,Math.min(1,s/Math.max(0.005,flow.p95)));return
 const fx=$('fx'),fxc=fx.getContext('2d');
 function fxClear(){fx.width=cv.width;fx.height=cv.height}
 function flStep(){
+ if(!flow)flowField(FL.dir,FL.kn);if(!FP)flSpawn();
  if(FP.qs)flQuellenEmit();
  const dt=FL.zr*60,W=flow.W,F=flow.F,a=(FL.dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a),surf=FL.ebene==='oben',sig=Math.sqrt(2*0.03*dt),rw=Math.sqrt(12);
  const n=FP.x.length;fxc.setTransform(DPR,0,0,DPR,0,0);
@@ -1060,7 +1069,7 @@ function flStep(){
  if(surf){fxc.fillStyle='rgba(16,35,43,.55)';for(let i=0;i<n;i++)if(FP.st[i]===1){const p=w2s(FP.x[i],FP.y[i]);fxc.fillRect(p[0]-1,p[1]-1,2,2)}}
  FP.t+=dt;$('flZeit').textContent=`${Math.floor(FP.t/3600)} h ${String(Math.floor(FP.t%3600/60)).padStart(2,'0')} min simuliert`;
 }
-function flTick(){if(!flRun||activeTab!=='str'){flRaf=0;return}flStep();flRaf=requestAnimationFrame(flTick)}
+function flTick(){if(!flRun||activeTab!=='str'){flRaf=0;return}try{flStep()}catch(e){console.error(e)}flRaf=requestAnimationFrame(flTick)}
 function flStart(){if(!FP)flSpawn();flowField(FL.dir,FL.kn);if(FL.farbe==='temp')bauTempFeld();flRun=true;$('flPlay').textContent='❚❚ Pause';if(!flRaf)flRaf=requestAnimationFrame(flTick)}
 function flStop(){flRun=false;$('flPlay').textContent='▶ Start'}
 function flInfo(){
@@ -1244,7 +1253,7 @@ $('flN').onchange=()=>{FL.n=Math.max(1000,Math.min(40000,+$('flN').value||12000)
 $('flZr').onchange=()=>{FL.zr=+$('flZr').value;LS.set('fl',FL)};
 $('flQu').checked=!!FL.quellen;$('flQu').onchange=()=>{FL.quellen=$('flQu').checked;LS.set('fl',FL);if(FL.quellen&&!quellen().length){$('flInfo').textContent='Noch keine Zuflüsse oder Grundwasser-Austritte mit Schüttung im Messnetz.'}if(!FP)flSpawn();else flQuellenInit();if(!flRun)flStart()};
 $('flPf').onchange=()=>{FL.pfeile=$('flPf').checked;LS.set('fl',FL);draw()};
-$('flSchicht').checked=FL.schicht;$('flSchicht').onchange=()=>{FL.schicht=$('flSchicht').checked;LS.set('fl',FL);flow=null;flWind()};
+$('flSchicht').checked=FL.schicht;$('flSchicht').onchange=()=>{FL.schicht=$('flSchicht').checked;LS.set('fl',FL);flowField(FL.dir,FL.kn);flWind()};
 $('flPlay').onclick=()=>flRun?flStop():flStart();
 $('flNeu').onclick=()=>{flSpawn();FP.t=0;$('flZeit').textContent='neu verteilt';if(!flRun)flStart()};
 $('flJetzt').onclick=async()=>{const b=$('flJetzt');b.disabled=true;try{const now=Date.now(),w=await holeWind(now-36e5,now+36e5),q=windAt(w,now);FL.dir=Math.round(q.d/5)*5;FL.kn=Math.round(kn(q.u));LS.set('fl',FL);flSync();flWind()}catch(e){$('flInfo').textContent='Wind nicht abrufbar: '+e.message}b.disabled=false};
@@ -1440,7 +1449,7 @@ function wendeLotungAn(){
   for(const i of list){const x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,bx=Math.floor(x/R),by=Math.floor(y/R);let sw=0,sr=0;
    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const q=B.get((bx+a)+','+(by+b));if(!q)continue;for(const k of q){if(res[k]==null)continue;const dx=LOT[k][0]-x,dy=LOT[k][1]-y,w=Math.exp(-(dx*dx+dy*dy)*s2);sw+=w;sr+=w*res[k]}}
    if(sw>0)dep[i]=clamp(Math.round(depBase[i]+sr/(sw+0.25)),0,80)}}
- hypso.c=null;flow=null;FCELL=null;FKONT=null;fiReset();lake1=null;plFetch.c=null;PLFC.clear();lzAgg.c=null;
+ hypso.c=null;flow=null;FCELL=null;FKONT=null;fiReset();lake1=null;plFetch.c=null;PLFC.clear();lzAgg.c=null;PFIMG=null;
  if(base){baueBasis();}
  $('scOut').style.display='none';
  zeigeTiefenCheck();draw();
@@ -1483,7 +1492,7 @@ function fiPrep(){
  // Boden aus der C-MAP-Härte: weich (Schlamm), mittel (Sand), hart (Kies, Stein)
  const hv=new Float32Array(m),hs=new Float32Array(m),hm=new Float32Array(m),hh=new Float32Array(m);
  for(let k=0;k<m;k++){const v=HARDG?HARDG[list[k]]/255:.44;hv[k]=v;hs[k]=clamp((.43-v)/.12,0,1);hh[k]=clamp((v-.46)/.1,0,1);hm[k]=Math.max(0,1-hs[k]-hh[k])}
- return FCELL={list,m,dS,d,sl,dsh,mL,mK,mF,mM,seg,kOf,hv,hs,hm,hh};
+ const C0={list,m,dS,d,sl,dsh,mL,mK,mF,mM,seg,kOf,hv,hs,hm,hh};C0.st=strukPrep(C0);return FCELL=C0;
 }
 
 // ---------- Tiefenlinien (Marching Squares auf der geglätteten Tiefe) ----------
@@ -1516,29 +1525,31 @@ function zeichneKontur(){
 // z/zn: Aufenthaltstiefe tags/nachts (m) · w: Gewicht [Ufer, Kante, Freiwasser, Halde] · T: Vorzugsbereich, Tl: Grenzen (°C) · o: [Mindest, voll ausreichend] O₂ mg/l
 // ls: Lichtscheu (m Mindesttiefe je m Sichttiefe, tagsüber) · ws: Verschiebung in die Tiefe bei kaltem Wasser (m) · laich: [Monat von, bis, Tiefe m] für mittlere und große Fische · ev: Zahl der Quellen, die die Art nennen
 const FZ=[
- {id:'hecht',sub:[1,.7,.4],ss:.3,lsub:[1,.6,.2],n:'Hecht',ev:4,mode:'col',T:[12,25],Tl:[1,31],o:[3,6],ws:0,laich:[2,4,[.3,2.5]],hint:'Lauerjäger an Kanten, Hängen und Unterwasserbäumen. Größte Fangmeldung: 125 cm.',
+ {id:'hecht',st:{pf:.6,sf:.5,stg:.3},sub:[1,.7,.4],ss:.3,lsub:[1,.6,.2],n:'Hecht',ev:4,mode:'col',T:[12,25],Tl:[1,31],o:[3,6],ws:0,laich:[2,4,[.3,2.5]],hint:'Lauerjäger an Kanten, Krautkanten, Schilf und Stegen. Größte Fangmeldung: 125 cm. Am LSC gesehen.',
   cl:[{n:'klein',cm:'< 35 cm',z:[.3,3],w:[1,.4,0],T:[16,26],f:['lit',.5]},{n:'mittel',cm:'35–70 cm',z:[1,8],zn:[1,6],w:[.6,1,.2],f:['fut',.5]},{n:'groß',cm:'> 70 cm',z:[3,14],zn:[1,8],w:[.3,1,.6],T:[10,23],f:['fut',.7]}]},
- {id:'zander',sub:[.5,.8,1],ss:.35,lsub:[.2,.6,1],n:'Zander',ev:3,mode:'col',T:[16,26],Tl:[2,33],o:[3,5],ws:3,laich:[4,5,[1,4]],hint:'Dämmerungsjäger. Meidet helles Licht und steht im klaren Wasser tagsüber tief.',
+ {id:'zander',st:{stg:.3},stn:1,sub:[.5,.8,1],ss:.35,lsub:[.2,.6,1],n:'Zander',ev:3,mode:'col',T:[16,26],Tl:[2,33],o:[3,5],ws:3,laich:[4,5,[1,4]],hint:'Dämmerungsjäger. Meidet helles Licht und steht im klaren Wasser tagsüber tief.',
   cl:[{n:'klein',cm:'< 25 cm',z:[1,6],w:[.8,.6,.2],ls:.4,T:[20,28],f:['zoo',.4]},{n:'mittel',cm:'25–55 cm',z:[6,16],zn:[1,8],w:[.4,1,.5],ls:1,f:['fut',.6]},{n:'groß',cm:'> 55 cm',z:[8,22],zn:[2,12],w:[.2,1,.7],ls:1,T:[14,24],f:['fut',.7]}]},
- {id:'barsch',sub:[.6,.9,1],ss:.25,lsub:[.4,.8,1],n:'Flussbarsch',ev:4,mode:'col',T:[18,26],Tl:[2,32],o:[3,5],ws:3,laich:[4,5,[.5,4]],hint:'Junge Barsche stehen im Schwarm am Ufer, große jagen an Kanten und an der Sprungschicht.',
+ {id:'barsch',st:{pf:.3,stg:.5},sub:[.6,.9,1],ss:.25,lsub:[.4,.8,1],n:'Flussbarsch',ev:4,mode:'col',T:[18,26],Tl:[2,32],o:[3,5],ws:3,laich:[4,5,[.5,4]],hint:'Junge Barsche stehen im Schwarm an Stegen und im Kraut, große jagen an Kanten und an der Sprungschicht. Am LSC gesehen.',
   cl:[{n:'klein',cm:'< 12 cm',z:[.5,5],w:[1,.4,0],f:['zoo',.5]},{n:'mittel',cm:'12–25 cm',z:[3,12],zn:[2,8],w:[.5,1,.3],f:['fut',.5]},{n:'groß',cm:'> 25 cm',z:[6,20],zn:[3,12],w:[.2,1,.6],f:['fut',.6]}]},
- {id:'aal',sub:[1,.7,.4],ss:.45,n:'Aal',ev:3,mode:'bot',T:[16,26],Tl:[3,34],o:[2,4],ws:6,hint:'Bodenfisch, nachts aktiv. Tagsüber in Spalten, Wurzeln und tieferen Hängen.',
+ {id:'aal',st:{stg:.4,pf:.25},sub:[1,.7,.4],ss:.45,n:'Aal',ev:3,mode:'bot',T:[16,26],Tl:[3,34],o:[2,4],ws:6,hint:'Bodenfisch, nachts aktiv. Tagsüber in Spalten, unter Stegen und an tieferen Hängen. Wird oft gefangen (vor Ort und laut Angler-App).',
   cl:[{n:'klein',cm:'< 40 cm',z:[1,10],zn:[.5,6],w:[.8,.8,.1],f:['ben',.5]},{n:'mittel',cm:'40–70 cm',z:[3,20],zn:[1,12],w:[.4,1,.5],f:['ben',.5]},{n:'groß',cm:'> 70 cm',z:[5,30],zn:[2,16],w:[.3,.8,.7],f:['ben',.5]}]},
  {id:'maraene',lsub:[.2,.6,1],n:'Große Maräne',ev:3,mode:'col',T:[8,16],Tl:[0,22],o:[5,8],ws:0,pel:1,laich:[11,12,[1,10]],lw:[.6,.6,.5],lnacht:1,hint:'Freiwasserfisch des kalten Wassers, im See als Maränensee bewirtschaftet. Frisst Zooplankton und zieht ihm hinterher: tagsüber tiefer, nachts höher, im Sommer unter der Sprungschicht, sofern dort genug Sauerstoff ist. Ans Ufer kommt sie fast nur nachts zum Laichen (November/Dezember).',
   cl:[{n:'klein',cm:'< 30 cm',z:[4,25],w:[0,.3,1],f:['zoo',.8]},{n:'mittel',cm:'30–45 cm',z:[6,30],zn:[3,25],w:[0,.3,1],f:['zoo',.8]},{n:'groß',cm:'> 45 cm',z:[6,35],zn:[3,28],w:[0,.3,1],f:['zoo',.6]}]},
  {id:'kmaraene',lsub:[.4,.9,1],n:'Kleine Maräne',ev:2,mode:'col',T:[6,14],Tl:[0,20],o:[5,8],ws:0,pel:1,laich:[11,12,[1,12]],lw:[.5,.6,.6],lnacht:1,hint:'Reiner Planktonfresser im kalten Freiwasser, bildet Schwärme und folgt dem Zooplankton. Laicht im Spätherbst nachts über Sand und Kies.',
   cl:[{n:'klein',cm:'< 12 cm',z:[3,20],w:[0,.2,1],f:['zoo',.9]},{n:'mittel',cm:'12–20 cm',z:[5,25],zn:[3,20],w:[0,.2,1],f:['zoo',.9]},{n:'groß',cm:'> 20 cm',z:[6,30],zn:[3,25],w:[0,.2,1],f:['zoo',.9]}]},
- {id:'rotauge',sub:[.8,1,.8],ss:.15,n:'Rotauge',ev:3,mode:'col',T:[18,25],Tl:[2,30],o:[2.5,5],ws:4,laich:[4,5,[.3,2]],hint:'Schwarmfisch. Zählt zu den „Weißfischen“ der Bestandslisten.',
+ {id:'rotauge',st:{pf:.3,stg:.15},sub:[.8,1,.8],ss:.15,n:'Rotauge',ev:3,mode:'col',T:[18,25],Tl:[2,30],o:[2.5,5],ws:4,laich:[4,5,[.3,2]],hint:'Schwarmfisch. Zählt zu den „Weißfischen“ der Bestandslisten.',
   cl:[{n:'klein',cm:'< 12 cm',z:[.3,3],w:[1,.3,0],f:['zoo',.4]},{n:'mittel',cm:'12–25 cm',z:[1,8],zn:[.5,5],w:[.7,.8,.2],f:['zoo',.5]},{n:'groß',cm:'> 25 cm',z:[3,14],zn:[2,8],w:[.4,1,.3],f:['ben',.4]}]},
- {id:'brassen',sub:[1,.7,.3],ss:.45,n:'Brassen',ev:1,mode:'bot',T:[18,26],Tl:[3,32],o:[2.5,5],ws:6,laich:[5,6,[.3,2.5]],hint:'Bodenwühler über weichem Grund. Nur in einer Bestandsmeldung genannt.',
+ {id:'brassen',st:{pf:.1},sub:[1,.7,.3],ss:.45,n:'Brassen',ev:1,mode:'bot',T:[18,26],Tl:[3,32],o:[2.5,5],ws:6,laich:[5,6,[.3,2.5]],hint:'Bodenwühler über weichem Grund. Nur in einer Bestandsmeldung genannt.',
   cl:[{n:'klein',cm:'< 20 cm',z:[1,6],w:[.8,.5,.2],f:['zoo',.5]},{n:'mittel',cm:'20–45 cm',z:[3,12],zn:[2,8],w:[.4,.9,.7],f:['ben',.6]},{n:'groß',cm:'> 45 cm',z:[5,20],zn:[3,14],w:[.2,.9,.9],f:['ben',.6]}]},
- {id:'doebel',sub:[.5,.8,1],ss:.25,n:'Döbel',ev:3,mode:'col',T:[12,25],Tl:[1,30],o:[3,5],ws:3,laich:[4,5,[.3,2]],hint:'Oberflächennah am Ufer, an Stegen und Hafenmauern.',
+ {id:'doebel',st:{stg:.3,sf:.2},sub:[.5,.8,1],ss:.25,n:'Döbel',ev:3,mode:'col',T:[12,25],Tl:[1,30],o:[3,5],ws:3,laich:[4,5,[.3,2]],hint:'Oberflächennah am Ufer, an Stegen und Hafenmauern.',
   cl:[{n:'klein',cm:'< 15 cm',z:[0,2],w:[1,.2,0],f:['lit',.5]},{n:'mittel',cm:'15–35 cm',z:[0,3],w:[1,.4,.1],f:['lit',.5]},{n:'groß',cm:'> 35 cm',z:[0,5],zn:[0,4],w:[.8,.6,.2],f:['lit',.5]}]},
- {id:'schleie',sub:[1,.6,.3],ss:.5,n:'Schleie',ev:2,mode:'bot',T:[20,26],Tl:[6,32],o:[2,4],ws:4,laich:[6,7,[.3,2]],hint:'Braucht Pflanzen und weichen Grund. Davon hat der See wenig, deshalb eher selten.',
+ {id:'schleie',st:{pf:.6,sr:.6,sf:.3},sub:[1,.6,.3],ss:.5,n:'Schleie',ev:9,mode:'bot',T:[20,26],Tl:[6,32],o:[2,4],ws:4,laich:[6,7,[.3,2]],hint:'Braucht Pflanzen und weichen Grund. Vor Ort nachgewiesen: kleine tote Schleie am LSC. Friedfischangler sitzen oft südlich vom LSC-Gelände.',
   cl:[{n:'klein',cm:'< 20 cm',z:[.3,3],w:[1,.2,0],f:['ben',.4]},{n:'mittel',cm:'20–40 cm',z:[1,6],w:[1,.3,0],f:['ben',.4]},{n:'groß',cm:'> 40 cm',z:[1,8],zn:[1,6],w:[.9,.4,.1],f:['ben',.4]}]},
- {id:'rotfeder',sub:[1,.7,.5],ss:.3,n:'Rotfeder',ev:1,mode:'col',T:[14,28],Tl:[3,31],o:[2.5,4],ws:2,laich:[5,6,[.2,1.5]],hint:'Oberflächenfisch an Ufer und Pflanzen. Fangmeldung: 38 cm (Juni 2013).',
+ {id:'karpfen',st:{pf:.4,sr:.4,sf:.3},sub:[1,.8,.4],ss:.4,n:'Karpfen',ev:3,mode:'bot',T:[20,28],Tl:[3,34],o:[2,4],ws:5,laich:[5,6,[.3,1.5]],hint:'Laut Angler-App einer der häufigsten Fänge am See (vermutlich aus Besatz). Gründelt über weichem Grund und in Pflanzenzonen, im Sommer im warmen Flachwasser, im Winter träge in der Tiefe.',
+  cl:[{n:'klein',cm:'< 40 cm',z:[.5,4],w:[1,.4,0],f:['ben',.5]},{n:'mittel',cm:'40–70 cm',z:[1,8],zn:[.5,4],w:[.9,.6,.05],f:['ben',.5]},{n:'groß',cm:'> 70 cm',z:[2,12],zn:[1,5],w:[.7,.8,.1],f:['ben',.5]}]},
+ {id:'rotfeder',st:{pf:.5,sf:.4,sr:.4},sub:[1,.7,.5],ss:.3,n:'Rotfeder',ev:1,mode:'col',T:[14,28],Tl:[3,31],o:[2.5,4],ws:2,laich:[5,6,[.2,1.5]],hint:'Oberflächenfisch an Ufer und Pflanzen. Fangmeldung: 38 cm (Juni 2013).',
   cl:[{n:'klein',cm:'< 10 cm',z:[0,1.5],w:[1,.1,0],f:['lit',.5]},{n:'mittel',cm:'10–22 cm',z:[0,2],w:[1,.2,0],f:['lit',.5]},{n:'groß',cm:'> 22 cm',z:[0,3],w:[1,.3,.05],f:['lit',.5]}]},
- {id:'sonnenbarsch',sub:[.5,1,.9],ss:.3,lsub:[.3,1,.9],n:'Sonnenbarsch',ev:9,mode:'col',T:[20,28],Tl:[4,33],o:[3,5],ws:4,laich:[5,7,[.2,1.2]],hint:'Eingeschleppter Barschverwandter aus Nordamerika. Warmes, flaches Ufer mit Steinen und Pflanzen, baut im Frühsommer Laichgruben im Flachwasser und bewacht sie. Im Winter etwas tiefer und träge.',
+ {id:'sonnenbarsch',st:{pf:.5,stg:.6,sr:.5},sub:[.5,1,.9],ss:.3,lsub:[.3,1,.9],n:'Sonnenbarsch',ev:9,mode:'col',T:[20,28],Tl:[4,33],o:[3,5],ws:4,laich:[5,7,[.2,1.2]],hint:'Eingeschleppter Barschverwandter aus Nordamerika. Warmes, flaches Ufer mit Pflanzen, Seerosen und Stegen, baut im Frühsommer Laichgruben im Flachwasser und bewacht sie. Im Winter etwas tiefer und träge. Am LSC gesehen.',
   cl:[{n:'klein',cm:'< 8 cm',z:[.2,2],w:[1,.3,0],f:['lit',.5]},{n:'mittel',cm:'8–14 cm',z:[.3,3],zn:[.5,4],w:[1,.4,0],f:['lit',.5]},{n:'groß',cm:'> 14 cm',z:[.5,4],zn:[.5,5],w:[1,.5,0],f:['lit',.5]}]}
 ];
 const PER={morgen:'Morgen',tag:'Tag',abend:'Abend',nacht:'Nacht'};
@@ -1556,10 +1567,35 @@ function fiKey(){const r=fiRec();return r?r.t+'|'+FI.per+'|'+SC.secchi+'|'+LOT.l
 // Nahrung für die Fischkarte (je Zelle, Seemittel = 1)
 function fiNahrung(art,rec){const R=plRechne(rec);if(art==='fut'){if(!FC.fut)FC.fut=plFutter();return FC.fut}return R[art]||null}
 // Laichzeit: Kalenderfenster ±1 Monat UND passende Wassertemperatur (Laichtemperaturen aus der Fischereikunde)
-const LTEMP={hecht:[4,10],zander:[10,16],barsch:[7,13],maraene:[0,7],kmaraene:[0,7],rotauge:[10,16],brassen:[14,21],doebel:[12,18],schleie:[19,25],rotfeder:[16,23],sonnenbarsch:[18,26]};
+const LTEMP={hecht:[4,10],zander:[10,16],barsch:[7,13],maraene:[0,7],kmaraene:[0,7],rotauge:[10,16],brassen:[14,21],doebel:[12,18],schleie:[19,25],rotfeder:[16,23],sonnenbarsch:[18,26],karpfen:[18,24]};
 function laichJetzt(sp,m,T){const [m1,m2]=sp.laich,a=(m1+10)%12+1,b=m2%12+1,inM=a<=b?(m>=a&&m<=b):(m>=a||m<=b),lt=LTEMP[sp.id];return inM&&(!lt||(T>=lt[0]&&T<=lt[1]))}
 // Wo die Sprungschicht den Hang berührt, sammeln sich im Sommer Futter und Fische (warm oben, sauerstoffreich, Nahrung)
 const THK={barsch:.5,zander:.5,hecht:.35,rotauge:.3,brassen:.3,aal:.2};
+// ---------- Stege, Schilf, Wasserpflanzen ----------
+// Stege und Häfen (Lage aus den Ortsmarken; Wirkung im Umkreis r um die nächste Wasserstelle)
+const STRUK={stege:[{n:'LSC-Hafen',x:7553,y:10994,r:80},{n:'Hafen Zöbigker / Pier 1',x:9098,y:10530,r:100},{n:'Sauna im See',x:9153,y:10505,r:35},{n:'Badesteg Nordstrand',x:9240,y:12645,r:40},{n:'Steg Bistumshöhe',x:7684,y:9655,r:40}],
+ seerosen:[{n:'Seerosenfeld in der Bucht südlich vom LSC',x:7610,y:10640,r:45}]};
+let STRU=LS.get('stru',[]);const STRT={tonne:{n:'Tonne',r:25,f:'stg'},totholz:{n:'Totholz / Steine',r:25,f:'stg'},steg:{n:'Steg',r:40,f:'stg'},kraut:{n:'Krautfeld',r:45,f:'pf'},seerosen:{n:'Seerosen',r:35,f:'sr'},schilf:{n:'Schilf',r:35,f:'sf'},kahl:{n:'kein Kraut',r:50,f:'kahl'}};
+function strukPrep(C){
+ const m=C.m,pf=new Float32Array(m),sf=new Float32Array(m),stg=new Float32Array(m),sr=new Float32Array(m),seite=new Int8Array(m);// 1 West, 2 Ost, 3 Süd-Querstück, 4 Nord
+ const wasserBei=(x,y)=>{let best=null,bd=1e9;for(let k=0;k<m;k++){const i=C.list[k],cx_=X0+(i%NX+.5)*CS,cy_=Y0+((i/NX|0)+.5)*CS,d=Math.hypot(cx_-x,cy_-y);if(d<bd){bd=d;best=[cx_,cy_]}}return best};
+ const pts=STRUK.stege.map(q=>({...q,w:wasserBei(q.x,q.y)})),ros=STRUK.seerosen.map(q=>({...q,w:wasserBei(q.x,q.y)}));
+ const eig=STRU.map(q=>({...q,...STRT[q.typ]}));
+ for(let k=0;k<m;k++){const i=C.list[k],x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,d=C.d[k];
+  // Uferseite: Richtung zum nächsten Land aus der Umgebung (Radius 5 Zellen)
+  let sd=0;if(C.dsh[k]<120){const c0=i%NX,r0=i/NX|0;let vx=0,vy=0;for(let dr=-5;dr<=5;dr++)for(let dc=-5;dc<=5;dc++){const cc=c0+dc,rr=r0+dr;if(cc<0||rr<0||cc>=NX||rr>=NY)continue;if(cls[rr*NX+cc]!==8){const w=1/(dr*dr+dc*dc||1);vx+=dc*w;vy+=dr*w}}
+   const l=Math.hypot(vx,vy);if(l>0){vx/=l;vy/=l;sd=y<9250?3:vx<-.45?1:vx>.45?2:vy>.45?4:vy<-.45?3:0}}seite[k]=sd;
+  const bad=C.seg[k]>=0&&segs[C.seg[k]].bad;
+  // Schilfgürtel: Westufer bis in den Süden, Ostufer bis zum Hafen Zöbigker; Süd-Querstück und Strände kahl
+  const schilf=!bad&&((sd===1&&y>=9250)||(sd===2&&y>10530&&y<12450));if(schilf&&C.dsh[k]<35&&d<3.5)sf[k]=1;
+  // Unterwasserpflanzen: dicht bis 4 m (Wasserpest, Laichkraut, Tausendblatt), Armleuchteralgen-Wiesen bis 14 m
+  let v=d<0.4?.3:d<=4?1:d<14?.35*(14-d)/10:0;v*=sd===1?1:.55;if(bad&&d<1.5)v*=.3;v*=.75+.25*(1-C.hh[k]);pf[k]=v;
+  for(const q of pts)if(q.w){const dd=Math.hypot(x-q.w[0],y-q.w[1]);if(dd<q.r&&d<8)stg[k]=Math.max(stg[k],1-dd/q.r*.6)}
+  for(const q of ros)if(q.w){const dd=Math.hypot(x-q.w[0],y-q.w[1]);if(dd<q.r&&d<2.5)sr[k]=Math.max(sr[k],1-dd/q.r*.5)}
+  // eigene Einträge (Tonnen, Totholz, Kraut …) überschreiben die Annahmen
+  for(const q of eig){const dd=Math.hypot(x-q.x,y-q.y);if(dd>=q.r)continue;const v=1-dd/q.r*.5;if(q.f==='stg')stg[k]=Math.max(stg[k],v);else if(q.f==='pf')pf[k]=Math.max(pf[k],v);else if(q.f==='sr')sr[k]=Math.max(sr[k],v);else if(q.f==='sf')sf[k]=Math.max(sf[k],v);else if(q.f==='kahl'){pf[k]=Math.min(pf[k],.05);sf[k]=0;sr[k]=0}}}
+ return{pf,sf,stg,sr,seite,pts:pts.concat(eig.filter(q=>q.f==='stg').map(q=>({n:q.n,w:[q.x,q.y]}))),ros};
+}
 function fiPar(sp,ci,rec){
  const c=sp.cl[ci],per=FI.per,f=per==='tag'?0:per==='nacht'?1:.5,z=c.z,zn=c.zn||c.z,w=c.w,wn=c.wn||c.w;
  let a=z[0]*(1-f)+zn[0]*f,b=z[1]*(1-f)+zn[1]*f,W=w.map((v,k)=>v*(1-f)+wn[k]*f);
@@ -1567,7 +1603,9 @@ function fiPar(sp,ci,rec){
  const wf=clamp((10-rec.T[0])/5,0,1),ws=(c.ws??sp.ws??0)*wf;a+=ws;b+=ws;
  // Winter: weg vom flachen Ufer in tieferes Wasser (Winterlager an Kanten und im Becken)
  if(wf>0){const u=W[0];W=[u*(1-.75*wf),W[1]+.6*u*wf,W[2]+(sp.pel?.3:.05)*u*wf]}
- const wbot=sp.pel?0:.8*wf; // im Winter in Grundnähe
+ // im Winter in Grundnähe; Sichtjäger (Hecht, Barsch) ruhen nachts bewegungsarm am Grund bzw. im Kraut
+ const sicht=(ATYP[sp.id]==='tag')&&per==='nacht',wbot=sp.pel?0:Math.max(.8*wf,sicht?.85:0);
+ if(sicht){const u=W[0];W=[u*1.1,W[1],W[2]*.3]}
  let laich=false;if(sp.laich&&ci>0){const m=new Date(rec.t).getUTCMonth()+1,lz=sp.laich[2];if(laichJetzt(sp,m,rec.T[0])){
   const st=sp.lnacht?(per==='nacht'?1:per==='tag'?0:.5):1; // Maränen laichen nachts, tagsüber bleiben sie im Freiwasser
   if(st>0){laich=true;const lw=sp.lw||[1,.3,.1];a=a*(1-st)+lz[0]*st;b=b*(1-st)+lz[1]*st;W=W.map((v,k)=>v*(1-st)+lw[k]*st)}}}
@@ -1590,9 +1628,11 @@ function fiKarte(par,rec){
  const TH=par.thk?plSchicht(rec).th:null;
  // Badebetrieb und Boote: an warmen Tagen weichen größere Fische den Stränden und Häfen aus
  const STOER=FI.per==='tag'&&rec.T[0]>=19&&par.ci>0&&par.sid!=='sonnenbarsch';
+ // Stege, Schilf, Kraut, Seerosen (Kraut im Winter teils abgestorben, Zander nutzt Stege nur bei wenig Licht)
+ const SP=FZ.find(q=>q.id===par.sid),SW=SP&&SP.st&&!(SP.stn&&FI.per==='tag')?SP.st:null,ST=C.st,pfs=rec.T[0]<8?.6:1;
  for(let k=0;k<C.m;k++){const i=C.list[k],d=C.d[k],iz=Math.min(nz-1,Math.floor(Math.min(d,zmax)/.5));
   let best,zz;if(par.mode==='bot'){best=G.g[iz];zz=d}else{const wb=par.wbot||0;best=G.pm[iz]*(1-wb)+G.g[iz]*wb;zz=wb>.5?d:(G.pz[iz]+.5)*.5}
-  const H=Math.min(1,(W[0]*C.mL[k]+W[1]*C.mK[k]+W[2]*C.mF[k]+wM*C.mM[k])/wmax),SB=par.sub?(1-par.ss)+par.ss*(par.sub[0]*C.hs[k]+par.sub[1]*C.hm[k]+par.sub[2]*C.hh[k]):1,KS=par.ks?par.ks[0]*C.hs[k]+par.ks[1]*C.hm[k]+par.ks[2]*C.hh[k]:1,p=best*H*SB*KS*(FD?Math.pow(clamp(FD[k],.12,5),fb):1)*(TH!=null?1+par.thk*Math.exp(-(((C.d[k]-TH)/2.5)**2)):1)*(STOER&&C.seg[k]>=0&&C.d[k]<4&&(segs[C.seg[k]].bad||segs[C.seg[k]].hafen)?.5:1);P[i]=p;Z[i]=Math.min(zz,d);if(p>mx)mx=p}
+  const H=Math.min(1,(W[0]*C.mL[k]+W[1]*C.mK[k]+W[2]*C.mF[k]+wM*C.mM[k])/wmax),SB=par.sub?(1-par.ss)+par.ss*(par.sub[0]*C.hs[k]+par.sub[1]*C.hm[k]+par.sub[2]*C.hh[k]):1,KS=par.ks?par.ks[0]*C.hs[k]+par.ks[1]*C.hm[k]+par.ks[2]*C.hh[k]:1,p=best*H*SB*KS*(SW?1+(SW.pf||0)*ST.pf[k]*pfs+(SW.sf||0)*ST.sf[k]+(SW.stg||0)*ST.stg[k]+(SW.sr||0)*ST.sr[k]:1)*(FD?Math.pow(clamp(FD[k],.12,5),fb):1)*(TH!=null?1+par.thk*Math.exp(-(((C.d[k]-TH)/2.5)**2)):1)*(STOER&&C.seg[k]>=0&&C.d[k]<4&&(segs[C.seg[k]].bad||segs[C.seg[k]].hafen)?.5:1);P[i]=p;Z[i]=Math.min(zz,d);if(p>mx)mx=p}
  return{P,Z,mx,G,par};
 }
 function fiKarteFuer(sp,ci){
@@ -1640,7 +1680,11 @@ function fiSatz(sp,ci,R,rec){
  if(S.names.length&&par.W[0]+par.W[1]>.5)t+=` Am Ufer vor allem: ${S.names.join(', ')}.`;
  if(par.laich)t+=' Laichzeit: die Tiere kommen in die flachen Uferbereiche.';
  if(par.f){const W=plWind(rec),nm={zoo:'dem Zooplankton',fut:'den Futterfischen',ben:'den Ablagerungen am Grund',lit:'dem, was der Wind ans Ufer treibt'}[par.f[0]];t+=` Folgt ${nm} (Wind ${Math.round(kn(W.u))} kn aus ${rname(W.d)}).`}
- t+=` Aktivität: ${act>=.8?'hoch':act>=.4?'mittel':'gering'} (${f(rec.T[0])} °C an der Oberfläche).`;
+ // Licht: Sichtjäger jagen bei Tag und Dämmerung, Dämmerungsjäger meiden grelles Licht
+ const ty=ATYP[sp.id],per_=FI.per,lf=ty==='tag'?(per_==='nacht'?.2:1):ty==='daem'?(per_==='tag'?.55:1):ty==='warm'?(per_==='nacht'?.2:per_==='tag'?1:.7):1,actL=act*lf;
+ t+=` Aktivität: ${actL>=.8?'hoch':actL>=.4?'mittel':'gering'} (${f(rec.T[0])} °C an der Oberfläche${lf<1?(ty==='daem'?', helles Licht':', Dunkelheit'):''}).`;
+ if(ty==='tag'&&per_==='nacht')t+=` ${sp.n.split(' ').pop()==='Hecht'?'Der Hecht':'Er'} jagt mit den Augen: Nachts ruht er bewegungsarm in Grundnähe bzw. im Kraut und frisst kaum. Beste Zeit: Morgen- und Abenddämmerung und tagsüber, besonders bei Wolken oder leichtem Wind.`;
+ else if(ty==='daem'&&per_==='tag')t+=' Bei hellem Tageslicht ist er zurückhaltend, beste Zeit sind Dämmerung und Nacht oder trübes Wetter.';
  return t;
 }
 function fiRecKopf(rec){return fmtT(rec.t).replace(/, \d\d:\d\d$/,'').replace(/\.$/,'')+(rec.t>Date.now()?' (Vorhersage)':'')}
@@ -1722,14 +1766,14 @@ function fiTapp(x,y){
  const C=fiPrep(),gi=gIdx(x,y),k=gi<0?-1:C.kOf[gi];if(k<0)return;const rec=fiRec();
  const rows=[];for(const sp of FZ){let best=0,bz=0;const gr=[];sp.cl.forEach((c,ci)=>{const R=fiKarteFuer(sp,ci),v=R.mx>0?R.P[gi]/R.mx:0;if(v>=.4)gr.push(c.n);if(v>best){best=v;bz=R.Z[gi]}});if(best>=.4)rows.push({sp,best,bz,gr})}
  rows.sort((a,b)=>b.best-a.best);
- const f=fmt1,h=`<b>Hier: ${f(C.d[k])} m tief, ${Math.round(C.dsh[k])} m vom Ufer</b>`+(HARDG?`<div class="res">Grund: ${grundTxt(k)}</div>`:'');
+ const f=fmt1,h=`<b>Hier: ${f(C.d[k])} m tief, ${Math.round(C.dsh[k])} m vom Ufer</b>`+(HARDG?`<div class="res">Grund: ${grundTxt(k)}${pflTxt(k)?' · '+pflTxt(k):''}</div>`:'');
  $('fcBody').innerHTML=h+(rows.length?'<div class="fr">'+rows.slice(0,8).map(r=>`<div><span>${esc(r.sp.n)} <small>${r.gr.join(' · ')}</small></span><span class="t"><i style="width:${Math.round(r.best*100)}%"></i></span><span class="v">${f(r.bz)} m</span></div>`).join('')+'</div><div class="res">Balken: Eignung relativ zum besten Platz der Art und Größe. Rechts: vermutete Aufenthaltstiefe. '+fiRecKopf(rec)+', '+PER[FI.per].toLowerCase()+'. Modellschätzung, keine Messung.</div>':'<div class="res">Hier passt es für keine Art und Größe besonders gut (relativ zu ihren besten Plätzen).</div>');
  $('fishcard').style.display='block';
 }
 const grundTxt=k=>{const C=fiPrep();if(!HARDG)return'';const s=C.hs[k],h=C.hh[k];return s>.5?'weich (Schlamm)':h>.5?'hart (Kies, Stein)':s>.15?'eher weich (Sand, Schlick)':h>.15?'eher hart (grober Sand, Kies)':'mittel (Sand)'};
 function tiefenTipp(x,y){
  const gi=gIdx(x,y);if(gi<0||cls[gi]!==8)return;const C=fiPrep(),k=C.kOf[gi],t=$('tip');
- t.textContent=`Wassertiefe hier etwa ${fmt1(C.d[k])} m · ${Math.round(C.dsh[k])} m vom Ufer`+(LOT.length?'':' (C-MAP)')+(HARDG?' · Grund '+grundTxt(k):'');t.style.display='block';clearTimeout(tiefenTipp.t);tiefenTipp.t=setTimeout(()=>t.style.display='none',3800);
+ t.textContent=`Wassertiefe hier etwa ${fmt1(C.d[k])} m · ${Math.round(C.dsh[k])} m vom Ufer`+(LOT.length?'':' (C-MAP)')+(HARDG?' · Grund '+grundTxt(k):'')+(pflTxt(k)?' · '+pflTxt(k):'');t.style.display='block';clearTimeout(tiefenTipp.t);tiefenTipp.t=setTimeout(()=>t.style.display='none',3800);
 }
 function fiNachLake(){flow=null;FIMG=null;FI.res=null;fiReset();if($('lyFish').checked&&activeTab!=='sch')fiBerechne();else fiSync();if(PL.on)plBerechne();else plSync()}
 
@@ -1838,7 +1882,7 @@ function plFutter(){
  return plNorm(plGlatt(V,2));
 }
 // Häufigkeit (grob) für die Gesamt-Fischkarte
-const FAB={maraene:3,kmaraene:2,barsch:1.5,rotauge:1.2,brassen:.6,hecht:.25,zander:.25,aal:.15,doebel:.25,schleie:.1,rotfeder:.4,sonnenbarsch:.4};
+const FAB={maraene:3,kmaraene:2,barsch:1.5,rotauge:1.2,brassen:.6,hecht:.25,zander:.25,aal:.15,doebel:.25,schleie:.1,rotfeder:.4,sonnenbarsch:.4,karpfen:.4};
 function plFischGesamt(){
  const C=fiPrep(),V=new Float32Array(C.m),SH=[.55,.33,.12];
  for(const sp of FZ)sp.cl.forEach((c,ci)=>{const R=fiKarteFuer(sp,ci);let s=0;for(let k=0;k<C.m;k++)s+=R.P[C.list[k]];if(!s)return;const w=(FAB[sp.id]||.3)*SH[ci]*C.m/s;for(let k=0;k<C.m;k++)V[k]+=w*R.P[C.list[k]]});
@@ -1879,12 +1923,13 @@ function ptNeu(i){const P=PT,C=fiPrep();if(P.cum){const s=P.R()*P.cum[P.cum.leng
  for(let t=0;t<30;t++){const px=MK.x0+P.R()*MK.nx*MK.cs,py=MK.y0+P.R()*MK.ny*MK.cs;if(isWater(px,py)){P.x[i]=px;P.y[i]=py;return}}}
 function ptTick(){
  if(!ptRun||activeTab!=='pla'||!PT){ptRaf=0;return}
+ try{ptSchritt()}catch(e){console.error(e)}ptRaf=requestAnimationFrame(ptTick)}
+function ptSchritt(){
  const P=PT,dt=600,n=P.x.length,sig=Math.sqrt(2*2*dt)*Math.sqrt(3),pr=dt/P.tau;
  fxc.setTransform(DPR,0,0,DPR,0,0);fxc.clearRect(0,0,VW,VH);fxc.fillStyle=P.col;const r=Math.max(1.4,Math.min(2.6,view.s*7));
  for(let i=0;i<n;i++){if(P.R()<pr){ptNeu(i)}const [u,v]=ptVel(P.x[i],P.y[i]),nx=P.x[i]+u*dt+(P.R()-.5)*2*sig,ny=P.y[i]+v*dt+(P.R()-.5)*2*sig;
   if(isWater(nx,ny)){P.x[i]=nx;P.y[i]=ny}const p=w2s(P.x[i],P.y[i]);if(p[0]<0||p[1]<0||p[0]>VW||p[1]>VH)continue;fxc.fillRect(p[0]-r/2,p[1]-r/2,r,r)}
  P.t+=dt;$('plZeit').textContent=`${Math.floor(P.t/3600)} h simuliert (Zeitraffer, 10 min je Bild)`;
- ptRaf=requestAnimationFrame(ptTick);
 }
 // Wo liegt ein Schwerpunkt? Name des nächsten Uferabschnitts und Abstand
 function plOrt(k){const C=fiPrep(),i=C.list[k],x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,[s,d]=naechsterSeg(x,y);return d<120?segs[s].n:Math.round(d/50)*50+' m vor '+segs[s].n}
@@ -1997,14 +2042,16 @@ async function lzUnpack(blob){
  const buf=new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
  const hl=new Uint32Array(buf.slice(0,4).buffer)[0],head=JSON.parse(new TextDecoder().decode(buf.slice(4,4+hl)));
  if(!(head.v===1||head.v===2)||head.m!==fiPrep().m||head.NA!==lzAgg().n)throw new Error('Die Datei passt nicht zu diesem Tiefenmodell oder dieser Version.');
- const ids=lzLayers().map(l=>l.id);if(head.ids.join()!==ids.join())throw new Error('Die Datei hat eine andere Artenliste.');
- const L=ids.length,A=head.NA,sA=L*24*A,sB=L*40*A;let o=4+hl;
+ const ids=lzLayers().map(l=>l.id),hids=head.ids,A=head.NA,L=ids.length,sA=L*24*A,sB=L*40*A,hL=hids.length,hsA=hL*24*A,hsB=hL*40*A;let o=4+hl;
+ // neue oder entfernte Arten: vorhandene Ebenen übernehmen, neue bleiben leer
+ const umsortieren=(R)=>{if(hids.join()===ids.join())return R;const neu=(src,blk)=>{const d=new Uint8Array(L*blk*A);ids.forEach((id,l)=>{const j=hids.indexOf(id);if(j>=0)d.set(src.subarray(j*blk*A,(j+1)*blk*A),l*blk*A)});return d};
+  R.mA=neu(R.mA,24);R.hA=neu(R.hA,24);R.mB=neu(R.mB,40);R.hB=neu(R.hB,40);R.fehlt=ids.filter(id=>!hids.includes(id));return R};
  const R={v:2,m:head.m,NA:A,ids,step:head.step,years:head.years,secchi:head.secchi,troph:head.troph,nA:Uint16Array.from(head.nA),nB:Uint16Array.from(head.nB)};
- if(head.v===2){const take=n=>{const b=buf.slice(o,o+n);o+=n;return b};R.mA=take(sA);R.hA=take(sA);R.mB=take(sB);R.hB=take(sB);return R}
+ if(head.v===2){const take=n=>{const b=buf.slice(o,o+n);o+=n;return b};R.mA=take(hsA);R.hA=take(hsA);R.mB=take(hsB);R.hB=take(hsB);R.ids=hids;const out=umsortieren(R);out.ids=ids;return out}
  // ältere Dateien (Uint16): umrechnen
- const take16=n=>{const b=new Uint16Array(buf.slice(o,o+n*2).buffer);o+=n*2;return b};const mA=take16(sA),tA=take16(sA),mB=take16(sB),tB=take16(sB);
- R.mA=new Uint8Array(sA);R.hA=new Uint8Array(sA);R.mB=new Uint8Array(sB);R.hB=new Uint8Array(sB);const src={A:[mA,tA],B:[mB,tB]};
- lzZug(R,(nm,o2,A_,n)=>{const [M,T]=src[nm];for(let a=0;a<A_;a++){R['m'+nm][o2+a]=M[o2+a]>>8;R['h'+nm][o2+a]=n?Math.round(Math.min(1,T[o2+a]/n)*255):0}});return R;
+ const take16=n=>{const b=new Uint16Array(buf.slice(o,o+n*2).buffer);o+=n*2;return b};const mA=take16(hsA),tA=take16(hsA),mB=take16(hsB),tB=take16(hsB);R.ids=hids;
+ R.mA=new Uint8Array(hsA);R.hA=new Uint8Array(hsA);R.mB=new Uint8Array(hsB);R.hB=new Uint8Array(hsB);const src={A:[mA,tA],B:[mB,tB]};
+ lzZug(R,(nm,o2,A_,n)=>{const [M,T]=src[nm];for(let a=0;a<A_;a++){R['m'+nm][o2+a]=M[o2+a]>>8;R['h'+nm][o2+a]=n?Math.round(Math.min(1,T[o2+a]/n)*255):0}});const out=umsortieren(R);out.ids=ids;return out;
 }
 async function lzSichern(){try{await idbSet('lz',await lzPack(LZ))}catch(e){lzMsg('Speichern im Browser fehlgeschlagen: '+e.message,true)}}
 // ----- Rechnen -----
@@ -2035,6 +2082,7 @@ function lzTag(rec,p,L,ag,tmp,vals,top){
 async function lzRechnen(){
  if(LZRUN)return;const y0=LZE.y0,y1=LZE.y1,yNow=new Date().getFullYear();
  if(!(y0>=1950&&y1>=y0&&y1<yNow)){lzMsg(`Bitte abgeschlossene Jahre zwischen 1950 und ${yNow-1} wählen.`,true);return}
+ if(LZ&&LZ.fehlt&&LZ.fehlt.length){if(!confirm('Seit deinen Langzeitdaten sind neue Arten dazugekommen. Für saubere Werte neu beginnen?'))return;LZ=null}
  if(LZ&&(LZ.step!==LZE.step||LZ.secchi!==SC.secchi||LZ.troph!==SC.troph)){if(!confirm('Die gespeicherten Jahre wurden mit anderen Einstellungen gerechnet. Neu beginnen?'))return;LZ=null}
  if(!LZ)LZ=lzNeu();
  lzAuspacken(LZ);
@@ -2100,6 +2148,7 @@ function lzWann(){const m=LZV.mo<0?'übers ganze Jahr':LZV.wind==='alle'?'im '+M
 function lzOrte(S){const ag=lzAgg(),C=fiPrep(),sc=new Float32Array(C.m);for(let k=0;k<C.m;k++)sc[k]=S.hit[ag.of[k]]+1e-3*S.mean[ag.of[k]];const H=plHot(sc);return H}
 function lzBerechne(){
  if(!LZ||!LZ.years.length)return;const S=lzSicht();
+ if(LZ.fehlt&&LZ.fehlt.some(id=>id===LZV.lay||id.startsWith(LZV.lay+':'))){$('lzOut').innerHTML='<p class="big">Diese Art ist neu dazugekommen und steckt noch nicht in deinen Langzeitdaten. Lösche die gerechneten Jahre und rechne sie neu, dann ist sie dabei.</p>';LZIMG=null;draw();return}
  if(!S.n){$('lzOut').innerHTML='<p class="big">Für diese Auswahl gibt es keine Tage (zum Beispiel kein Ostwind in diesem Monat). Wähle einen anderen Wind oder das ganze Jahr.</p>';LZIMG=null;draw();return}
  lzBild(S);const H=lzOrte(S),f=fmt1,pl=['phy','zoo','sed','fis'].includes(LZV.lay);
  const orte=H.orte.map(o=>`${esc(o.n)} (${f(o.d)} m tief)`).join('; ');
@@ -2160,6 +2209,18 @@ async function lzLaden(){
  try{const r=await fetch('langzeit.dat',{cache:'no-cache'});if(r.ok){LZ=await lzUnpack(await r.blob());lzSync();lzMsg(`Langzeitdaten aus dem Repo geladen: ${LZ.years.length} Jahre.`)}}catch(e){}
 }
 
+// ---------- Pflanzen und Stege als Kartenebene ----------
+let PFIMG=null;
+function pflBild(){const C=fiPrep(),ST=C.st,{idx,wt}=fiPixelMap(),W=MK.nx,H=MK.ny,F=[new Float32Array(NX*NY),new Float32Array(NX*NY),new Float32Array(NX*NY)];
+ for(let k=0;k<C.m;k++){const i=C.list[k];F[0][i]=ST.pf[k];F[1][i]=ST.sf[k];F[2][i]=ST.sr[k]}
+ PFIMG=document.createElement('canvas');PFIMG.width=W;PFIMG.height=H;const g=PFIMG.getContext('2d'),im=g.createImageData(W,H),p=im.data;
+ for(let r=0;r<H;r++)for(let c=0;c<W;c++){const o=(r*W+c)*4,v=[0,0,0];let sw=0;for(let k=0;k<4;k++){const gi=idx[o+k];if(gi<0)break;for(let q=0;q<3;q++)v[q]+=F[q][gi]*wt[o+k];sw+=wt[o+k]}if(!sw)continue;for(let q=0;q<3;q++)v[q]/=sw;const po=((H-1-r)*W+c)*4;
+  if(v[2]>.3){p[po]=226;p[po+1]=120;p[po+2]=170;p[po+3]=220}else if(v[1]>.4){p[po]=150;p[po+1]=120;p[po+2]=60;p[po+3]=225}else if(v[0]>.05){const t=Math.min(1,v[0]);p[po]=70-30*t;p[po+1]=150+20*t;p[po+2]=70;p[po+3]=Math.round(255*(.15+.6*t))}}
+ g.putImageData(im,0,0)}
+function zeichnePfl(){if(!$('lyPfl').checked)return;if(!PFIMG)pflBild();const a=w2s(MK.x0,MK.y0+MK.ny*MK.cs);cx.imageSmoothingEnabled=true;cx.drawImage(PFIMG,a[0],a[1],MK.nx*MK.cs*view.s,MK.ny*MK.cs*view.s);
+ for(const q of STRU)if(q.typ==='tonne'){const p=w2s(q.x,q.y);cx.beginPath();cx.arc(p[0],p[1],6,0,7);cx.fillStyle='#f2c200';cx.fill();cx.lineWidth=2;cx.strokeStyle='#222';cx.stroke()}
+ const ST=fiPrep().st;cx.font='bold 11px system-ui';for(const q of ST.pts){if(STRU.some(u=>u.typ==='tonne'&&u.x===q.w[0]&&u.y===q.w[1]))continue;if(!q.w)continue;const p=w2s(q.w[0],q.w[1]);cx.fillStyle='#5a3b1a';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.rect(p[0]-5,p[1]-5,10,10);cx.fill();cx.stroke();if(view.s>.25){cx.fillStyle='#3a2a12';cx.fillText(q.n,p[0]+8,p[1]+4)}}}
+const pflTxt=k=>{const S=fiPrep().st;const t=[];if(S.sr[k]>.3)t.push('Seerosen');if(S.sf[k]>.4)t.push('Schilfkante');if(S.pf[k]>.6)t.push('dichtes Kraut');else if(S.pf[k]>.2)t.push('lockeres Kraut / Armleuchteralgen');if(S.stg[k]>.3)t.push('Steg/Hafen');return t.join(', ')};
 // ---------- Bodenhärte als Kartenebene ----------
 function grundBild(){
  if(!HARDG)return;const C=fiPrep(),{idx,wt}=fiPixelMap(),W=MK.nx,H=MK.ny,full=new Float32Array(NX*NY);for(let k=0;k<C.m;k++)full[C.list[k]]=C.hv[k];
@@ -2202,6 +2263,11 @@ $('fgExp').onclick=()=>download('fangbuch.json',JSON.stringify({app:'driftkoje',
 $('fgCsv').onclick=()=>{const rows=['Datum;Typ;Art;Größe;Anzahl;Tiefe_m;Breite;Länge;Notiz'];for(const f of FANG){const [la,lo]=utm2ll(f.x+OE,f.y+ON),sp=FZ.find(s=>s.id===f.art);rows.push([new Date(f.t).toISOString(),FTYP[f.typ],sp?sp.n:'unbekannt',sp&&f.gr>=0?sp.cl[f.gr].n:'',f.n,f.z??'',la.toFixed(6),lo.toFixed(6),'"'+(f.note||'').replace(/"/g,"'")+'"'].join(';'))}download('fangbuch.csv',rows.join('\n'),'text/csv')};
 $('fgImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),arr=j.fang||j;let n=0;for(const o of arr)if(o&&o.x&&!FANG.some(q=>q.id===o.id)){FANG.push(o);n++}saveFang();zeigeFang();draw();abgMsg(`${n} Einträge eingelesen.`)}catch(err){abgMsg('Datei nicht lesbar: '+err.message,true)}};
 function abgMsg(t,err){const m=$('abgMsg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
+function struNeu(){LS.set('stru',STRU);FCELL=null;PFIMG=null;fiReset();if(typeof lzAgg!=='undefined')lzAgg.c=null;zeigeStru();if(FI.res&&$('lyFish').checked)fiBerechne();draw()}
+function zeigeStru(){const el=$('strList');if(!STRU.length){el.innerHTML='<p class="hint">Noch keine eigenen Strukturen.</p>';return}
+ el.innerHTML='<div class="scroll"><table class="tab"><tr><th>Struktur</th><th>Tiefe</th><th></th></tr>'+STRU.map(q=>{const C=fiPrep(),gi=gIdx(q.x,q.y),k=gi<0?-1:C.kOf[gi];return `<tr><td>${esc(STRT[q.typ].n)}</td><td>${k>=0?fmt1(C.d[k])+' m':'–'}</td><td><button class="btn" data-sdel="${q.id}" style="min-height:30px;padding:2px 8px;font-size:12px">✕</button></td></tr>`}).join('')+'</table></div>'}
+$('strSet').onclick=()=>{setTapMode('stru','Tippe auf die Stelle der Struktur (z. B. die Tonne).');karteZeigen()};
+$('strList').onclick=e=>{const b=e.target.closest('[data-sdel]');if(!b)return;STRU=STRU.filter(q=>q.id!==b.dataset.sdel);struNeu()};
 // ---------- Abgleich: Modell an jedem Eintrag nachrechnen ----------
 let KAL=Object.assign({use:true,sp:{}},LS.get('kal',{}));
 const LYC={};// Seemodelle vergangener Jahre
@@ -2361,9 +2427,9 @@ $('fiUns').onclick=()=>{if(!FI.res){$('fiUnsOut').innerHTML='<p class="hint">Ers
 
 // ---------- Aussicht: Erfolgsaussicht aus den letzten Tagen, Luftdruck und Vorhersage ----------
 const AUS=Object.assign({sp:'zander',gr:-1},LS.get('aus',{}));AUS.on=false;
-const AGRP={raub:{n:'Raubfische',ids:['hecht','zander','barsch']},fried:{n:'Friedfische',ids:['rotauge','brassen','schleie','rotfeder','doebel']},mar:{n:'Maränen',ids:['maraene','kmaraene']}};
+const AGRP={raub:{n:'Raubfische',ids:['hecht','zander','barsch']},fried:{n:'Friedfische',ids:['karpfen','rotauge','brassen','schleie','rotfeder','doebel']},mar:{n:'Maränen',ids:['maraene','kmaraene']}};
 // Verhaltenstyp je Art für Licht und Wind
-const ATYP={zander:'daem',aal:'daem',hecht:'tag',barsch:'tag',maraene:'pel',kmaraene:'pel',rotauge:'fried',brassen:'daem',schleie:'daem',rotfeder:'fried',doebel:'fried',sonnenbarsch:'warm'};
+const ATYP={zander:'daem',aal:'daem',hecht:'tag',barsch:'tag',maraene:'pel',kmaraene:'pel',rotauge:'fried',brassen:'daem',schleie:'daem',rotfeder:'fried',doebel:'fried',sonnenbarsch:'warm',karpfen:'daem'};
 let AW=null,AR=null,AIMG=null;
 async function holeAussichtWetter(){
  if(AW&&Date.now()-AW.at<20*6e4)return AW;

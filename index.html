@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Driftkoje · Cospudener See</title>
+<title>Driftkoje</title>
 <meta name="theme-color" content="#0d4f6e">
 <meta name="description" content="Treibgut, Strömung, Schichtung, Plankton und Fische im Cospudener See bei Leipzig">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,6 +22,10 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--see);color:#fff}
 header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.01em}
+#seeWahl{font:inherit;font-size:15px;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 6px;max-width:52vw}
+#seeWahl option{color:#000}
+header h1{flex:none}#seeWahl{flex:0 1 auto;min-width:0}#hstat{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:820px){header .hsub{display:none}header{gap:8px;padding:8px 10px}header h1{font-size:15px}#seeWahl{font-size:14px;max-width:46vw}#hstat{font-size:11px;line-height:1.2;max-width:34vw}}
 header small{opacity:.8;font-size:13px}
 header .sp{flex:1}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 430px;height:calc(100% - 44px)}
@@ -134,7 +138,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
 </style>
 </head>
 <body>
-<header><h1>Driftkoje</h1><small>Treibgut, Strömung, Plankton &amp; Fische · Cospudener See</small><span class="sp"></span><small id="hstat"></small></header>
+<header><h1>Driftkoje</h1><select id="seeWahl" aria-label="See wählen"></select><small class="hsub">Treibgut, Strömung, Plankton &amp; Fische</small><span class="sp"></span><small id="hstat"></small></header>
 <div id="app">
  <div id="mapw">
   <canvas id="map"></canvas><canvas id="fx"></canvas>
@@ -233,7 +237,8 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
     <p class="hint"><b>Größen:</b> Die Klassen sind übliche Richtwerte je Art. Für diesen See belegt sind nur einzelne Fangmeldungen (Hecht bis 125 cm, Rotfeder 38 cm).</p>
     <p class="hint"><b>Wo die Fische stehen:</b> Jede Art hat Wohlfühlbereiche für Temperatur (Literaturwerte, u. a. LfU Bayern), Mindest-Sauerstoff, bevorzugte Wassertiefe und Lieblingszonen (Ufer, Kanten und Hänge, Freiwasser, Halden). Temperatur und Sauerstoff je Tiefe kommen aus dem Schichtungsmodell. Deshalb weichen Maränen im Sommer unter die Sprungschicht aus, Zander stehen tagsüber im klaren Wasser tief, und in der Laichzeit kommen große Fische ans Ufer (Maränen nur nachts). Im Winter ziehen die meisten Arten vom Ufer in tieferes Wasser.</p>
     <p class="hint"><b>Laichzeit</b> beginnt erst, wenn das Wasser die richtige Temperatur hat (z. B. Hecht 4–10 °C, Zander 10–16 °C, Schleie 19–25 °C), nicht nach Kalender. <b>Sprungschicht-Kante:</b> Im Sommer sammeln sich Barsch, Zander, Hecht, Rotauge und Brassen gern dort, wo die Sprungschicht den Hang berührt. <b>Störung:</b> An warmen Tagen meiden größere Fische die flachen Strände und Häfen.</p>
-    <p class="hint"><b>Pflanzen und Stege:</b> Schmaler Schilfgürtel am Westufer bis in den Süden und am Ostufer bis zum Hafen Zöbigker (Süd-Querstück kahl). Dichtes Kraut (Wasserpest, Laichkraut, Tausendblatt) bis 4 m, vor allem am Westufer, darunter Armleuchteralgen bis etwa 14 m (Landesbericht 2022). An Stränden ist das Kraut zertreten. Seerosenfeld in der Bucht südlich vom LSC. Stege und Häfen: LSC, Zöbigker/Pier 1 mit Sauna, Badesteg Nordstrand, Steg Bistumshöhe. Hecht, Schleie, Rotfeder, Karpfen und Sonnenbarsch suchen Kraut und Seerosen, Barsch, Sonnenbarsch und Aal die Stege, Zander nur bei wenig Licht. Ebene „Pflanzen &amp; Stege“ zeigt alles auf der Karte.</p>
+    <p class="hint" data-see="cospudener"><b>Pflanzen und Stege:</b> Schmaler Schilfgürtel am Westufer bis in den Süden und am Ostufer bis zum Hafen Zöbigker (Süd-Querstück kahl). Dichtes Kraut (Wasserpest, Laichkraut, Tausendblatt) bis 4 m, vor allem am Westufer, darunter Armleuchteralgen bis etwa 14 m (Landesbericht 2022). An Stränden ist das Kraut zertreten. Seerosenfeld in der Bucht südlich vom LSC. Stege und Häfen: LSC, Zöbigker/Pier 1 mit Sauna, Badesteg Nordstrand, Steg Bistumshöhe. Hecht, Schleie, Rotfeder, Karpfen und Sonnenbarsch suchen Kraut und Seerosen, Barsch, Sonnenbarsch und Aal die Stege, Zander nur bei wenig Licht. Ebene „Pflanzen &amp; Stege“ zeigt alles auf der Karte.</p>
+    <p class="hint" data-see="eilenburg"><b>Pflanzen und Ufer:</b> Klare Kiesgrube mit steilen Kanten. Angenommen: Kraut bis etwa 4 m dicht, lockere Armleuchteralgen bis etwa 10 m, schmale Röhrichtstreifen an ruhigen Ufern. Am aktiven Kieswerk im Norden und an der Sandhalbinsel kaum Pflanzen. Am Weststrand (FEZ) und am Campingplatz-Strand ist das Kraut zertreten. Liegeplätze am Bootsverleih. Die Waldzunge und die Kanten der Becken sind die auffälligsten Strukturen. Wenn du Kraut, Schilf, Stege oder Totholz kennst, trag sie im Abgleich unter „Strukturen“ ein, dann rechnet die Karte damit.</p>
     <p class="hint"><b>Nahrung:</b> Planktonfresser folgen dem Zooplankton, Raubfische ihren Futterfischen, Bodenfische den Ablagerungen. Wie sich das je nach Wind verteilt, siehst du im Reiter Plankton.</p>
     <p class="hint"><b>Was fehlt:</b> Pflanzen, Totholz, Steinschüttungen und die Unterwasserwälder in 15–25 m (Forum 2011) sind nicht kartiert. Das Modell kennt Tiefe, Hangneigung, Abstand zum Ufer und die berechnete Planktonverteilung. Es ersetzt keine Echolotung und keine Befischung.</p>
     <p class="hint"><b>Angeln:</b> Verbandsgewässer des Anglerverbands Leipzig mit Erlaubnisschein. Am Hafen Pier 1 (rote Linie) ist Angeln verboten, an den Badestellen im Norden und Osten haben Badegäste Vorrang. Es gelten die Regeln auf dem Erlaubnisschein.</p>
@@ -302,13 +307,13 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
    <div id="messList"></div>
   </section>
   <section class="pg" id="p-mes">
-   <h2>Mein Messnetz am Cospudener</h2>
+   <h2>Mein Messnetz am See</h2>
    <p class="hint">Leg Messstellen an: Seestellen für Profile, Zuflüsse, Stellen mit Grundwasseraustritt und Uferstellen. Deine Werte fließen ins Schichtungsmodell (Einschichtung, Abgleich, Anpassung) und in die Strömung (Quellwasser verfolgen).</p>
    <div class="row"><button class="btn" id="stMap">+ Messstelle auf Karte</button><button class="btn" id="stGps">+ am GPS-Standort</button></div>
    <div class="msg" id="netzMsg"></div>
    <form id="stForm" style="display:none" class="obs">
     <p class="hint" id="stPos" style="margin-top:0"></p>
-    <div class="row"><div><label for="stName">Name</label><input type="text" id="stName" placeholder="z. B. Boje vor LSC"></div>
+    <div class="row"><div><label for="stName">Name</label><input type="text" id="stName" placeholder="z. B. Boje vor dem Steg"></div>
     <div><label for="stTyp">Art</label><select id="stTyp"><option value="see">Seestelle</option><option value="zufluss">Zufluss</option><option value="gw">Grundwasser-Austritt</option><option value="ufer">Uferstelle</option></select></div></div>
     <div class="row"><div id="stQW"><label for="stQ">Schüttung geschätzt (l/s)</label><input type="text" inputmode="decimal" id="stQ" placeholder="z. B. 2"></div>
     <div id="stZW"><label for="stZ">Austrittstiefe (m)</label><input type="text" inputmode="decimal" id="stZ" placeholder="0 = an der Uferlinie"></div></div>
@@ -401,7 +406,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
    <p class="hint" id="lzStand"></p>
    <p class="hint">Am PC dauern 10 Jahre mit jedem 3. Tag etwa 5–15 Minuten, auf dem Handy länger. Fertige Jahre bleiben im Browser gespeichert, du kannst jederzeit anhalten und später weitermachen. Sichttiefe und Nährstofflage aus dem Reiter Schichtung gelten mit.</p>
    <div class="row"><button class="btn" id="lzExp">Als Datei sichern</button><label class="btn" style="margin:0;color:var(--ink);font-size:15px">Datei einlesen<input type="file" id="lzImp" accept=".dat,application/gzip,application/octet-stream" hidden></label></div>
-   <p class="hint">Tipp: am PC rechnen, als <b>langzeit.dat</b> sichern und neben index.html ins Repo legen. Dann lädt die App die Daten auf jedem Gerät von selbst.</p>
+   <p class="hint">Tipp: am PC rechnen, als <b class="lzName">langzeit.dat</b> sichern und neben index.html ins Repo legen. Dann lädt die App die Daten auf jedem Gerät von selbst.</p>
    <div class="step"><b>2</b>Was zeigen?</div>
    <div class="chips" id="lzArt" role="group" aria-label="Art oder Ebene"></div>
    <div id="lzGrW"><div class="step" style="margin-top:10px">Größe</div><div class="seg" id="lzGr" role="group" aria-label="Größe"></div></div>
@@ -535,9 +540,12 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
     <li>Winddaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, CC BY 4.0</li>
     <li>Ufer, Gebäude, Strände: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, ODbL 1.0</li>
     <li>Gelände: Copernicus DEM GLO-30 © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018 (Copernicus/ESA)</li>
-    <li>Seedaten: <a href="https://en.wikipedia.org/wiki/Cospudener_See" target="_blank" rel="noopener">Wikipedia</a> (Fläche, Tiefe, Volumen), <a href="https://www.gesunde.sachsen.de/lua/badegewaesser/download/Cospudener_See.pdf" target="_blank" rel="noopener">Badegewässerprofil Sachsen</a> (nährstoffarm, 49 m, keine Zuflüsse), <a href="https://www.lmbv.de/wp-content/uploads/2021/04/doku-25_Sonderheft-Zwenkau_Cospuden.pdf" target="_blank" rel="noopener">LMBV Doku 25</a> (Pegel +110 m NHN, Tiefenkarte 2014)</li>
-    <li>Wasserwerte 2011: <a href="https://static.leipzig.de/fileadmin/mediendatenbank/leipzig-de/Stadt/02.3_Dez3_Umwelt_Ordnung_Sport/67_Amt_fuer_Stadtgruen_und_Gewaesser/Gewaessertourismus/Gewaesseroekologie/Gewaesseroekologisches_Monitoring_2011.pdf" target="_blank" rel="noopener">Gewässerökologisches Monitoring 2011, Stadt Leipzig</a></li>
-    <li>Fischarten: <a href="https://www.leipzigseen.de/sport-freizeit/angeln/beitrag-zum-thema-angeln/angeln-am-cospudener-see" target="_blank" rel="noopener">Leipzigseen/AVL</a>, <a href="https://www.anglermap.de/angeln/steckbrief-gewaesser.php?id=cospudener-see-markkleeberg" target="_blank" rel="noopener">Anglermap</a>, <a href="https://www.anglerboard.de/threads/cospudener-see.217364/" target="_blank" rel="noopener">Anglerboard</a>, <a href="https://www.alleangeln.de/gewaesser/cospudener-see" target="_blank" rel="noopener">Alleangeln</a></li>
+    <li data-see="cospudener">Seedaten: <a href="https://en.wikipedia.org/wiki/Cospudener_See" target="_blank" rel="noopener">Wikipedia</a> (Fläche, Tiefe, Volumen), <a href="https://www.gesunde.sachsen.de/lua/badegewaesser/download/Cospudener_See.pdf" target="_blank" rel="noopener">Badegewässerprofil Sachsen</a> (nährstoffarm, 49 m, keine Zuflüsse), <a href="https://www.lmbv.de/wp-content/uploads/2021/04/doku-25_Sonderheft-Zwenkau_Cospuden.pdf" target="_blank" rel="noopener">LMBV Doku 25</a> (Pegel +110 m NHN, Tiefenkarte 2014)</li>
+    <li data-see="cospudener">Wasserwerte 2011: <a href="https://static.leipzig.de/fileadmin/mediendatenbank/leipzig-de/Stadt/02.3_Dez3_Umwelt_Ordnung_Sport/67_Amt_fuer_Stadtgruen_und_Gewaesser/Gewaessertourismus/Gewaesseroekologie/Gewaesseroekologisches_Monitoring_2011.pdf" target="_blank" rel="noopener">Gewässerökologisches Monitoring 2011, Stadt Leipzig</a></li>
+    <li data-see="cospudener">Fischarten: <a href="https://www.leipzigseen.de/sport-freizeit/angeln/beitrag-zum-thema-angeln/angeln-am-cospudener-see" target="_blank" rel="noopener">Leipzigseen/AVL</a>, <a href="https://www.anglermap.de/angeln/steckbrief-gewaesser.php?id=cospudener-see-markkleeberg" target="_blank" rel="noopener">Anglermap</a>, <a href="https://www.anglerboard.de/threads/cospudener-see.217364/" target="_blank" rel="noopener">Anglerboard</a>, <a href="https://www.alleangeln.de/gewaesser/cospudener-see" target="_blank" rel="noopener">Alleangeln</a></li>
+    <li data-see="eilenburg">Seedaten: <a href="https://standort-sachsen.de/fileadmin/user_upload/6_Eilenburg_Freizeit-_und_Erholungszentrum_Kiessee.pdf" target="_blank" rel="noopener">Standortexposé Wirtschaftsförderung Sachsen</a> (ca. 150 ha, Freibad, Campingplatz, Wasserskianlage), <a href="https://www.seen.de/kiesgrube-eilenburg" target="_blank" rel="noopener">seen.de</a> (Kiesabbau am Nord- und Ostufer noch in Betrieb), <a href="https://www.landkreis-nordsachsen.de/files/user_upload/Dezernate_und_Aemter/Dezernat_Soziales_und_Gesundheit/Gesundheitsamt/Badewasser_Presse_03.06.2026.pdf" target="_blank" rel="noopener">Landkreis Nordsachsen, Badewasser 2026</a> (Sichttiefe über 2 m)</li>
+    <li data-see="eilenburg">Fischarten: <a href="https://www.alleangeln.de/gewaesser/kiesgrube-eilenburg" target="_blank" rel="noopener">ALLE ANGELN</a> (Karpfen, Hecht, Brachse, Flussbarsch, Graskarpfen und fünf weitere Arten; LAV Sachsen, AV Eintracht Kiesgrube Eilenburg). Arten ohne eigenen Beleg sind als „einzelne Meldung“ oder „belegt“ eingestuft und mit Vorsicht zu lesen. Maränen sind für diesen See nicht belegt und fehlen deshalb.</li>
+    <li data-see="eilenburg">Uferlinie und Lage: Satellitenbild (Bildschirmfoto), verortet über den Campingplatz FEZ „Zum See 1“ (51,4721 N, 12,6807 O); Genauigkeit etwa ±50–100 m</li>
     <li>Temperaturbereiche der Arten: <a href="https://www.nid.bayern.de/doc/Auswirkungen%20der%20Gew%C3%A4sserw%C3%A4rmung-Literaturstudie%20LFU%20Bayern_Datum.pdf" target="_blank" rel="noopener">Literaturstudie LfU Bayern zur Gewässererwärmung</a>; Maränen, Sonnenbarsch und Tiefenangaben: Richtwerte aus der Fischereikunde</li>
     <li>Seetiefen: <a href="https://genesismaps.com/" target="_blank" rel="noopener">C-MAP Genesis Social Map</a> (Echolot-Fahrten von Nutzern), ausgewertet aus Bildschirmfotos (Tiefenzahlen und Farbstufen), Stand Dezember 2026</li>
     <li>Koordinaten: ETRS89 / UTM 33N (EPSG:25833), wie im See-Editor</li>
@@ -550,11 +558,57 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem('drk_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('drk_'+k,JSON.stringify(v))}catch(e){}}};
+// ---------- Seen ----------
+const SEEN={
+ cospudener:{name:'Cospudener See',datei:'seedaten.json',lz:'langzeit.dat',
+  lit:{A:'4,36 km²',zmax:'49–55 m',zmean:'25 m',V:'109 Mio. m³'},
+  sc:{secchi:6,troph:'oligo'},
+  stege:[{n:'LSC-Hafen',x:7553,y:10994,r:80},{n:'Hafen Zöbigker / Pier 1',x:9098,y:10530,r:100},{n:'Sauna im See',x:9153,y:10505,r:35},{n:'Badesteg Nordstrand',x:9240,y:12645,r:40},{n:'Steg Bistumshöhe',x:7684,y:9655,r:40}],
+  seerosen:[{n:'Seerosenfeld in der Bucht südlich vom LSC',x:7610,y:10640,r:45}],
+  sued:(x,y)=>y<9250,
+  schilf:(sd,x,y)=>(sd===1&&y>=9250)||(sd===2&&y>10530&&y<12450),
+  kraut:(d,sd,x,y)=>(d<0.4?.3:d<=4?1:d<14?.35*(14-d)/10:0)*(sd===1?1:.55),
+  segName:s=>s.my>12100?'Nordufer':s.my<9700?'Südufer':(s.mx<8400?'Westufer':'Ostufer')+(s.my>11000?' Nord':' Süd'),
+  lmWichtig:/Nordstrand|Oststrand|LSC|Zöbigker|Bistumshöhe|Hundestrand/,
+  ohne:[],arten:{}},
+ eilenburg:{name:'Kiesgrube Eilenburg',datei:'seedaten-eilenburg.json',lz:'langzeit-eilenburg.dat',
+  lit:{A:'ca. 1,5 km²',zmax:'ca. 18–20 m (C-MAP)',zmean:'–',V:'–'},
+  sc:{secchi:4,troph:'meso'},
+  stege:[{n:'Bootsverleih / Liegeplätze FEZ',x:7638,y:11139,r:70}],
+  seerosen:[],
+  sued:()=>false,
+  // aktives Kieswerk am Nordufer: Sand, kaum Pflanzen
+  kieswerk:(x,y)=>x>8380&&x<8700&&y>11230&&y<11620,
+  schilf:(sd,x,y)=>!(x>8380&&x<8700&&y>11230&&y<11620)&&sd!==0,
+  kraut:(d,sd,x,y)=>(d<0.4?.3:d<=4?1:d<10?.4*(10-d)/6:0)*((x>8380&&x<8700&&y>11080&&y<11620)?.25:.75),
+  segName:s=>{const sud=s.my-10897<0.641*(s.mx-8552);
+   if(s.mx<7820)return'Westufer (FEZ)';if(s.mx<8330)return'Westbecken '+(sud?'Süd':'Nord');
+   if(s.mx<8720)return sud?'Südufer Mitte':'Halbinsel / Waldzunge';if(s.mx>9420&&s.my>11050)return'Ostufer (Paschwitzer Str.)';
+   return sud?'Südufer am Bahndamm':'Nordufer (Sprotta)'},
+  lmWichtig:null,
+  ohne:['maraene','kmaraene'],
+  arten:{
+   hecht:{ev:4,hint:'Lauerjäger an Kanten, Krautkanten, Schilf und an der Waldzunge. Laut Angler-App einer der Hauptzielfische am See.'},
+   karpfen:{ev:4,hint:'Laut Angler-App der meistgenannte Zielfisch (Besatz). Gründelt über weichem Grund und in Pflanzenzonen, im Sommer im warmen Flachwasser, im Winter träge in der Tiefe.'},
+   brassen:{ev:4,hint:'Bodenwühler über weichem Grund. Laut Angler-App einer der Hauptzielfische (Brachse).'},
+   barsch:{ev:4,hint:'Junge Barsche im Schwarm im Kraut und an den Liegeplätzen, große jagen an den Kanten der Kiesgrube und an der Sprungschicht. Laut Angler-App häufig gefangen.'},
+   zander:{ev:2,hint:'Dämmerungsjäger. Meidet helles Licht und steht im klaren Kiesgrubenwasser tagsüber tief. Für diesen See nicht sicher belegt.'},
+   aal:{ev:2,hint:'Bodenfisch, nachts aktiv. Tagsüber an Hängen, unter Liegeplätzen und in Totholz. Für diesen See nicht sicher belegt.'},
+   rotauge:{ev:2,hint:'Schwarmfisch, in fast jedem Baggersee der Region. Für diesen See nicht einzeln belegt.'},
+   schleie:{ev:2,hint:'Braucht Pflanzen und weichen Grund. In der Region verbreitet, für diesen See nicht einzeln belegt.'},
+   rotfeder:{ev:1,hint:'Oberflächenfisch an Ufer und Pflanzen. Für diesen See nicht einzeln belegt.'},
+   doebel:{ev:1,hint:'Oberflächennah am Ufer und an Liegeplätzen. Für diesen See nicht einzeln belegt.'},
+   sonnenbarsch:{ev:1,hint:'Eingeschleppter Barschverwandter. In Gewässern der Umgebung gemeldet, hier nicht belegt. Warmes, flaches Ufer mit Pflanzen.'}},
+  extra:[{id:'graskarpfen',st:{pf:.9,sf:.5},sub:[1,.8,.5],ss:.3,n:'Graskarpfen',ev:3,mode:'col',T:[20,30],Tl:[6,34],o:[2,4],ws:5,hint:'Besatzfisch aus Ostasien, frisst vor allem Wasserpflanzen. Zieht im Sommer durch warme, verkrautete Flachzonen, oft knapp unter der Oberfläche. Vermehrt sich hier nicht. Laut Angler-App ein Zielfisch am See.',
+   cl:[{n:'klein',cm:'< 50 cm',z:[.3,3],w:[1,.3,0],f:['lit',.5]},{n:'mittel',cm:'50–80 cm',z:[.5,4],zn:[.5,5],w:[1,.4,0],f:['lit',.5]},{n:'groß',cm:'> 80 cm',z:[.5,6],zn:[1,6],w:[.9,.5,.05],f:['lit',.5]}]}]}
+};
+const SEE_ID=(()=>{try{const v=JSON.parse(localStorage.getItem('drk_see'));return SEEN[v]?v:'cospudener'}catch(e){return'cospudener'}})(),SEE=SEEN[SEE_ID];
+const LSK=k=>'drk_'+(SEE_ID==='cospudener'||/^(see|mh|ly|intro)/.test(k)?'':SEE_ID+'_')+k;
+const LS={get(k,d){try{const v=localStorage.getItem(LSK(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LSK(k),JSON.stringify(v))}catch(e){}}};
 const DEG=Math.PI/180;
 // ---------- Stoffe ----------
 const MAT={
- algen:{n:'Blaualgen',c:3.0,pb:0.8,col:'#3f9b2a',hint:'Cyanobakterien. Blühen meist bei Wassertemperaturen über etwa 18 °C. Bei viel Wind mischen sie sich in die Tiefe, bei Flaute steigen sie auf. Im Cospudener See sind sie selten: Das Badegewässerprofil führt ihn als nährstoffarm ohne Cyanobakterien-Gefahr.'},
+ algen:{n:'Blaualgen',c:3.0,pb:0.8,col:'#3f9b2a',hint:'Cyanobakterien. Blühen meist bei Wassertemperaturen über etwa 18 °C. Bei viel Wind mischen sie sich in die Tiefe, bei Flaute steigen sie auf. '+(SEE_ID==='cospudener'?'Im Cospudener See sind sie selten: Das Badegewässerprofil führt ihn als nährstoffarm ohne Cyanobakterien-Gefahr.':'Die Kiesgrube Eilenburg ist ein klarer Badesee mit sehr guter Badewasserqualität, Blüten sind dort selten.')},
  laub:{n:'Laub / Pollen / Schaum',c:3.0,pb:0.85,col:'#b5822b',hint:'Pollenteppiche im Frühjahr, Laub im Herbst, Schaum nach Starkwind. Liegen flach auf und treiben mit etwa 3 % des Windes.'},
  plastik:{n:'Plastik / Treibgut',c:4.0,pb:0.6,col:'#d0477a',hint:'Flaschen, Folien, Holz. Ragen aus dem Wasser und treiben schneller. Am Ufer werden sie teils wieder abgespült.'},
  oel:{n:'Öl- / Kraftstofffilm',c:3.5,pb:0.9,col:'#5b4a8a',hint:'Dünner Film von Motoren oder Tankstellen. Breitet sich aus und haftet am Ufer und an Schilf.'}
@@ -568,7 +622,7 @@ let sim=null;  // Ergebnis
 let curSnap=0;
 const shelterCache={};
 // ---------- UTM 33N ----------
-const UA=6378137,UF=1/298.257223563,E2=UF*(2-UF),EP2=E2/(1-E2),K0=0.9996,L0=15*DEG,OE=305640,ON=5671960;
+const UA=6378137,UF=1/298.257223563,E2=UF*(2-UF),EP2=E2/(1-E2),K0=0.9996,L0=15*DEG;let OE=305640,ON=5671960;
 function ll2utm(lat,lon){const p=lat*DEG,l=lon*DEG,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);const N=UA/Math.sqrt(1-E2*s*s),T=t*t,C=EP2*c*c,A=c*(l-L0);const e4=E2*E2,e6=e4*E2;
  const M=UA*((1-E2/4-3*e4/64-5*e6/256)*p-(3*E2/8+3*e4/32+45*e6/1024)*Math.sin(2*p)+(15*e4/256+45*e6/1024)*Math.sin(4*p)-(35*e6/3072)*Math.sin(6*p));
  const E=K0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*EP2)*A**5/120)+500000;
@@ -578,7 +632,7 @@ function utm2ll(E,No){const e4=E2*E2,e6=e4*E2,M=No/K0,mu=M/(UA*(1-E2/4-3*e4/64-5
  const s=Math.sin(p1),c=Math.cos(p1),t=Math.tan(p1),N1=UA/Math.sqrt(1-E2*s*s),T1=t*t,C1=EP2*c*c,R1=UA*(1-E2)/Math.pow(1-E2*s*s,1.5),Dd=(E-500000)/(N1*K0);
  const lat=p1-(N1*t/R1)*(Dd*Dd/2-(5+3*T1+10*C1-4*C1*C1-9*EP2)*Dd**4/24+(61+90*T1+298*C1+45*T1*T1-252*EP2-3*C1*C1)*Dd**6/720);
  const lon=L0+(Dd-(1+2*T1+C1)*Dd**3/6+(5-2*C1+28*T1-3*C1*C1+8*EP2+24*T1*T1)*Dd**5/120)/c;return[lat/DEG,lon/DEG]}
-const CENTER=utm2ll(OE+8550,ON+10900);
+let CENTER=utm2ll(OE+8550,ON+10900);
 // ---------- Hilfen ----------
 const kn=ms=>ms*1.943844;
 const bft=ms=>{const L=[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7];let b=0;while(b<12&&ms>=L[b])b++;return b};
@@ -593,8 +647,9 @@ function gIdx(x,y){const c=Math.floor((x-X0)/CS),r=Math.floor((y-Y0)/CS);if(c<0|
 function pip(x,y,P){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])o=!o}return o}
 // ---------- Seedaten ----------
 async function ladeDaten(){
- D=await (await fetch('seedaten.json')).json();
- G=D.grid;NX=G.nx;NY=G.ny;X0=G.x0;Y0=G.y0;CS=G.cs;obst=b64u8(G.obst);cls=b64u8(G.cls);dep=b64u8(G.dep);HARDG=G.hard?b64u8(G.hard):null;
+ D=await (await fetch(SEE.datei)).json();
+ if(D.origin){OE=D.origin[0];ON=D.origin[1];CENTER=utm2ll(OE+8550,ON+10900)}
+ G=D.grid;NX=G.nx;NY=G.ny;X0=G.x0;Y0=G.y0;CS=G.cs;obst=b64u8(G.obst);cls=b64u8(G.cls);{const sc=G.dsc||1;dep=Float32Array.from(b64u8(G.dep),v=>v*sc)}HARDG=G.hard?b64u8(G.hard):null;
  MK=D.mask;mask=new Uint8Array(MK.nx*MK.ny);let q=0;for(let i=0;i<MK.rle.length;i+=2){mask.fill(MK.rle[i],q,q+MK.rle[i+1]);q+=MK.rle[i+1]}
  bauSegmente();
 }
@@ -617,7 +672,7 @@ function bauSegmente(){
   let best=null,bd=380;for(const c of cand){const d=Math.hypot(c.x-s.mx,c.y-s.my);if(d<bd){bd=d;best=c}}
   if(s.ring>0)s.n='Insel'+(D.islands.length>1?' '+s.ring:'');
   else if(best)s.n=best.n;
-  else s.n=s.my>12100?'Nordufer':s.my<9700?'Südufer':(s.mx<8400?'Westufer':'Ostufer')+(s.my>11000?' Nord':' Süd');
+  else s.n=SEE.segName(s);
   s.bad=false;s.hafen=false;
   for(const b of D.beaches){const near=pip(s.mx,s.my,b.p)||b.p.some(q=>Math.hypot(q[0]-s.mx,q[1]-s.my)<70);if(near){if(b.k==='beach')s.bad=true;else s.hafen=true}}
  });
@@ -702,7 +757,7 @@ const view={s:0.15,cx:8550,cy:10900};
 let base=null,shadeImg={};
 function baueBasis(){
  const res=2.5,W=Math.round(NX*CS/res),H=Math.round(NY*CS/res),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),p=im.data;
- const LC={0:[214,219,200],1:[104,146,88],2:[150,178,116],11:[150,178,116],3:[201,220,160],4:[228,223,178],5:[166,194,152],6:[208,201,192],7:[234,220,174],8:[176,210,224],9:[183,206,148],10:[200,205,190]};
+ const LC={0:[214,219,200],1:[104,146,88],2:[150,178,116],11:[150,178,116],3:[201,220,160],4:[228,223,178],5:[166,194,152],6:[208,201,192],7:[234,220,174],8:[176,210,224],9:[183,206,148],10:[200,205,190],12:[120,170,190]};
  for(let py=0;py<H;py++){const y=Y0+NY*CS-(py+.5)*res;for(let px=0;px<W;px++){const x=X0+(px+.5)*res,o=(py*W+px)*4;let col;
   if(isWater(x,y)){const gi=gIdx(x,y),dd=gi<0?10:dep[gi],k=Math.min(1,dd/45);col=[168-128*k,214-118*k,232-92*k]}
   else{const gi=gIdx(x,y),cl=gi<0?0:cls[gi];col=LC[cl]||LC[0];if(gi>=0&&cl!==8){const h=obst[gi];const sh=Math.max(0.82,1-h*0.004);col=[col[0]*sh,col[1]*sh,col[2]*sh]}}
@@ -730,7 +785,7 @@ function shadeBild(b){
 const w2s=(x,y)=>[VW/2+(x-view.cx)*view.s,VH/2-(y-view.cy)*view.s];
 const s2w=(X,Y)=>[view.cx+(X-VW/2)/view.s,view.cy-(Y-VH/2)/view.s];
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);fxClear();draw();drawChart()}
-function zoomAll(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;view.cx=8560;view.cy=10920;view.s=Math.min(VW/2600,VH/4500)}
+function zoomAll(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of D.lake){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.s=Math.min(VW/((x1-x0)*1.25+300),VH/((y1-y0)*1.15+300))}
 function lakePath(){cx.beginPath();for(const R of [D.lake]){R.forEach((q,i)=>{const p=w2s(q[0],q[1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.closePath()}}
 let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawNow()})}
 function drawNow(){
@@ -773,7 +828,7 @@ function drawNow(){
  // Orte
  cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.lineJoin='round';
  const shown=[];
- for(const l of D.lm){if(view.s<0.22&&!/Nordstrand|Oststrand|LSC|Zöbigker|Bistumshöhe|Hundestrand/.test(l.n))continue;const p=w2s(l.x,l.y);if(p[0]<-50||p[1]<-20||p[0]>VW+50||p[1]>VH+20)continue;
+ for(const l of D.lm){if(view.s<0.22&&!(SEE.lmWichtig?SEE.lmWichtig.test(l.n):l.w))continue;const p=w2s(l.x,l.y);if(p[0]<-50||p[1]<-20||p[0]>VW+50||p[1]>VH+20)continue;
   if(shown.some(q=>Math.abs(q[0]-p[0])<90&&Math.abs(q[1]-p[1])<16))continue;shown.push(p);
   const t=l.n.replace(' (Leipziger Seesportclub)','');cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=3.5;cx.strokeText(t,p[0],p[1]);cx.fillStyle='#10232b';cx.fillText(t,p[0],p[1])}
  // Maßstab
@@ -925,7 +980,7 @@ const OBSMAT={'Blaualgen':'algen','Schaum':'laub','Laub/Pollen':'laub','Müll/Tr
 $('obsMap').onclick=()=>{setTapMode('obs','Tippe auf die Stelle der Beobachtung');karteZeigen()};
 $('obsGps').onclick=()=>{if(!navigator.geolocation){alertBox('Dein Gerät bietet kein GPS an.');return}$('obsGps').disabled=true;
  navigator.geolocation.getCurrentPosition(p=>{$('obsGps').disabled=false;const [E,N]=ll2utm(p.coords.latitude,p.coords.longitude),x=E-OE,y=N-ON;
-  if(gIdx(x,y)<0){alertBox('Du bist nicht am Cospudener See (oder das GPS ist ungenau). Setz die Stelle lieber auf der Karte.');return}neueObs(x,y,'GPS ±'+Math.round(p.coords.accuracy)+' m')},
+  if(gIdx(x,y)<0){alertBox('Du bist nicht am See (oder das GPS ist ungenau). Setz die Stelle lieber auf der Karte.');return}neueObs(x,y,'GPS ±'+Math.round(p.coords.accuracy)+' m')},
   e=>{$('obsGps').disabled=false;alertBox('Kein GPS-Standort: '+e.message)},{enableHighAccuracy:true,timeout:15000})};
 function alertBox(t){const l=$('obsList');l.insertAdjacentHTML('afterbegin',`<div class="msg err" style="display:block">${esc(t)}</div>`);setTimeout(()=>{const m=l.querySelector('.msg');m&&m.remove()},6000)}
 function neueObs(x,y,quelle){pendObs={x,y,quelle};const [ns,d]=naechsterSeg(x,y);$('obsPos').textContent=`Stelle: ${segs[ns].n}${d>60?' (auf dem Wasser, '+Math.round(d)+' m vom Ufer)':''} · ${quelle}`;$('oZeit').value=toLocalInput(Date.now());$('oNote').value='';$('obsForm').style.display='block';
@@ -1080,7 +1135,7 @@ function flInfo(){
  $('flInfo').textContent=h;draw();
 }
 // ---------- Schichtung (1D-Seemodell) ----------
-const SC=(()=>{const alt=LS.get('sc',{}),hat=LS.get('mess',[]).length>0||((LS.get('netz',{mw:[]}).mw)||[]).length>0,d={secchi:6,troph:'oligo',Ck:1.5,v:2};return alt.v===2||hat?Object.assign(d,alt,{v:2}):d})();
+const SC=(()=>{const alt=LS.get('sc',{}),hat=LS.get('mess',[]).length>0||((LS.get('netz',{mw:[]}).mw)||[]).length>0,d={secchi:SEE.sc.secchi,troph:SEE.sc.troph,Ck:1.5,v:2};return alt.v===2||hat?Object.assign(d,alt,{v:2}):d})();
 const TROPH={oligo:{n:'nährstoffarm (oligotroph)',P:0.15,R:0.03,S:0.25},meso:{n:'mittel (mesotroph)',P:0.3,R:0.06,S:0.5},eu:{n:'nährstoffreich (eutroph)',P:1.0,R:0.15,S:1.0}};
 let lake1=null,curDay=0,MESS=LS.get('mess',[]);
 function hypso(){
@@ -1288,7 +1343,7 @@ function stTypSync(){const t=$('stTyp').value;$('stQW').style.display=t==='zuflu
 $('stTyp').onchange=stTypSync;
 $('stMap').onclick=()=>{setTapMode('stat','Tippe auf die Stelle der Messstelle');karteZeigen()};
 $('stGps').onclick=()=>{if(!navigator.geolocation)return netzMsg('Dein Gerät bietet kein GPS an.',true);$('stGps').disabled=true;
- navigator.geolocation.getCurrentPosition(p=>{$('stGps').disabled=false;const [E,N]=ll2utm(p.coords.latitude,p.coords.longitude),x=E-OE,y=N-ON;if(gIdx(x,y)<0)return netzMsg('Du bist nicht am Cospudener See. Setz die Stelle auf der Karte.',true);neueStelle(x,y,'GPS ±'+Math.round(p.coords.accuracy)+' m')},
+ navigator.geolocation.getCurrentPosition(p=>{$('stGps').disabled=false;const [E,N]=ll2utm(p.coords.latitude,p.coords.longitude),x=E-OE,y=N-ON;if(gIdx(x,y)<0)return netzMsg('Du bist nicht am '+SEE.name+'. Setz die Stelle auf der Karte.',true);neueStelle(x,y,'GPS ±'+Math.round(p.coords.accuracy)+' m')},
  e=>{$('stGps').disabled=false;netzMsg('Kein GPS-Standort: '+e.message,true)},{enableHighAccuracy:true,timeout:15000})};
 function netzMsg(t,err){const m=$('netzMsg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none';if(t)setTimeout(()=>m.style.display='none',7000)}
 $('stAbb').onclick=()=>{pendSt=null;editSt=null;$('stForm').style.display='none';draw()};
@@ -1438,11 +1493,11 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function tiefenKenn(){const {list}=wetIndex();let s=0,mx=0;for(const i of list){s+=dep[i];if(dep[i]>mx)mx=dep[i]}return{A:list.length*CS*CS/1e6,zmax:mx,zmean:s/list.length,V:s*CS*CS/1e6}}
 function zeigeTiefenCheck(){
  const k=tiefenKenn(),f=(v,n)=>v.toLocaleString('de-DE',{maximumFractionDigits:n});
- $('tiefenCheck').innerHTML=`<table><tr><th></th><th>Modell</th><th>Literatur</th></tr><tr><td>Fläche</td><td>${f(k.A,2)} km²</td><td>4,36 km²</td></tr><tr><td>größte Tiefe</td><td>${f(k.zmax,0)} m</td><td>49–55 m</td></tr><tr><td>mittlere Tiefe</td><td>${f(k.zmean,1)} m</td><td>25 m</td></tr><tr><td>Volumen</td><td>${f(k.V,1)} Mio. m³</td><td>109 Mio. m³</td></tr></table>`;
+ $('tiefenCheck').innerHTML=`<table><tr><th></th><th>Modell</th><th>Literatur</th></tr><tr><td>Fläche</td><td>${f(k.A,2)} km²</td><td>${SEE.lit.A}</td></tr><tr><td>größte Tiefe</td><td>${f(k.zmax,0)} m</td><td>${SEE.lit.zmax}</td></tr><tr><td>mittlere Tiefe</td><td>${f(k.zmean,1)} m</td><td>${SEE.lit.zmean}</td></tr><tr><td>Volumen</td><td>${f(k.V,1)} Mio. m³</td><td>${SEE.lit.V}</td></tr></table>`;
  $('lotInfo').textContent=LOT.length?`${LOT.length} eigene Lotungen korrigieren das Modell in ihrer Umgebung (rund 300 m).`:'Noch keine eigenen Lotungen. Die Tiefen stammen aus der C-MAP Genesis Social Map (Echolot-Fahrten von Nutzern), Lücken sind ergänzt.';
 }
 function wendeLotungAn(){
- if(!depBase)depBase=Uint8Array.from(dep);dep.set(depBase);
+ if(!depBase)depBase=Float32Array.from(dep);dep.set(depBase);
  if(LOT.length){const {list}=wetIndex(),R=300,s2=1/(150*150),B=new Map();
   LOT.forEach((p,k)=>{const key=Math.floor(p[0]/R)+','+Math.floor(p[1]/R);if(!B.has(key))B.set(key,[]);B.get(key).push(k)});
   const res=LOT.map(p=>{const gi=gIdx(p[0],p[1]);return gi<0||cls[gi]!==8?null:p[2]-depBase[gi]});
@@ -1552,6 +1607,8 @@ const FZ=[
  {id:'sonnenbarsch',st:{pf:.5,stg:.6,sr:.5},sub:[.5,1,.9],ss:.3,lsub:[.3,1,.9],n:'Sonnenbarsch',ev:9,mode:'col',T:[20,28],Tl:[4,33],o:[3,5],ws:4,laich:[5,7,[.2,1.2]],hint:'Eingeschleppter Barschverwandter aus Nordamerika. Warmes, flaches Ufer mit Pflanzen, Seerosen und Stegen, baut im Frühsommer Laichgruben im Flachwasser und bewacht sie. Im Winter etwas tiefer und träge. Am LSC gesehen.',
   cl:[{n:'klein',cm:'< 8 cm',z:[.2,2],w:[1,.3,0],f:['lit',.5]},{n:'mittel',cm:'8–14 cm',z:[.3,3],zn:[.5,4],w:[1,.4,0],f:['lit',.5]},{n:'groß',cm:'> 14 cm',z:[.5,4],zn:[.5,5],w:[1,.5,0],f:['lit',.5]}]}
 ];
+// Artenliste an den gewählten See anpassen
+(()=>{for(const id of SEE.ohne){const i=FZ.findIndex(s=>s.id===id);if(i>=0)FZ.splice(i,1)}for(const s of FZ){const o=SEE.arten[s.id];if(o)Object.assign(s,o)}if(SEE.extra)FZ.push(...SEE.extra)})();
 const PER={morgen:'Morgen',tag:'Tag',abend:'Abend',nacht:'Nacht'};
 const perNow=()=>{const h=new Date().getHours();return h<5||h>=21?'nacht':h<9?'morgen':h<17?'tag':'abend'};
 const FI=Object.assign({sp:'hecht',gr:1,tag:null},LS.get('fi',{}),{per:perNow()});FI.on=false;FI.res=null;
@@ -1573,8 +1630,7 @@ function laichJetzt(sp,m,T){const [m1,m2]=sp.laich,a=(m1+10)%12+1,b=m2%12+1,inM=
 const THK={barsch:.5,zander:.5,hecht:.35,rotauge:.3,brassen:.3,aal:.2};
 // ---------- Stege, Schilf, Wasserpflanzen ----------
 // Stege und Häfen (Lage aus den Ortsmarken; Wirkung im Umkreis r um die nächste Wasserstelle)
-const STRUK={stege:[{n:'LSC-Hafen',x:7553,y:10994,r:80},{n:'Hafen Zöbigker / Pier 1',x:9098,y:10530,r:100},{n:'Sauna im See',x:9153,y:10505,r:35},{n:'Badesteg Nordstrand',x:9240,y:12645,r:40},{n:'Steg Bistumshöhe',x:7684,y:9655,r:40}],
- seerosen:[{n:'Seerosenfeld in der Bucht südlich vom LSC',x:7610,y:10640,r:45}]};
+const STRUK={stege:SEE.stege,seerosen:SEE.seerosen};
 let STRU=LS.get('stru',[]);const STRT={tonne:{n:'Tonne',r:25,f:'stg'},totholz:{n:'Totholz / Steine',r:25,f:'stg'},steg:{n:'Steg',r:40,f:'stg'},kraut:{n:'Krautfeld',r:45,f:'pf'},seerosen:{n:'Seerosen',r:35,f:'sr'},schilf:{n:'Schilf',r:35,f:'sf'},kahl:{n:'kein Kraut',r:50,f:'kahl'}};
 function strukPrep(C){
  const m=C.m,pf=new Float32Array(m),sf=new Float32Array(m),stg=new Float32Array(m),sr=new Float32Array(m),seite=new Int8Array(m);// 1 West, 2 Ost, 3 Süd-Querstück, 4 Nord
@@ -1584,12 +1640,12 @@ function strukPrep(C){
  for(let k=0;k<m;k++){const i=C.list[k],x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,d=C.d[k];
   // Uferseite: Richtung zum nächsten Land aus der Umgebung (Radius 5 Zellen)
   let sd=0;if(C.dsh[k]<120){const c0=i%NX,r0=i/NX|0;let vx=0,vy=0;for(let dr=-5;dr<=5;dr++)for(let dc=-5;dc<=5;dc++){const cc=c0+dc,rr=r0+dr;if(cc<0||rr<0||cc>=NX||rr>=NY)continue;if(cls[rr*NX+cc]!==8){const w=1/(dr*dr+dc*dc||1);vx+=dc*w;vy+=dr*w}}
-   const l=Math.hypot(vx,vy);if(l>0){vx/=l;vy/=l;sd=y<9250?3:vx<-.45?1:vx>.45?2:vy>.45?4:vy<-.45?3:0}}seite[k]=sd;
+   const l=Math.hypot(vx,vy);if(l>0){vx/=l;vy/=l;sd=SEE.sued(x,y)?3:vx<-.45?1:vx>.45?2:vy>.45?4:vy<-.45?3:0}}seite[k]=sd;
   const bad=C.seg[k]>=0&&segs[C.seg[k]].bad;
   // Schilfgürtel: Westufer bis in den Süden, Ostufer bis zum Hafen Zöbigker; Süd-Querstück und Strände kahl
-  const schilf=!bad&&((sd===1&&y>=9250)||(sd===2&&y>10530&&y<12450));if(schilf&&C.dsh[k]<35&&d<3.5)sf[k]=1;
+  const schilf=!bad&&SEE.schilf(sd,x,y);if(schilf&&C.dsh[k]<35&&d<3.5)sf[k]=1;
   // Unterwasserpflanzen: dicht bis 4 m (Wasserpest, Laichkraut, Tausendblatt), Armleuchteralgen-Wiesen bis 14 m
-  let v=d<0.4?.3:d<=4?1:d<14?.35*(14-d)/10:0;v*=sd===1?1:.55;if(bad&&d<1.5)v*=.3;v*=.75+.25*(1-C.hh[k]);pf[k]=v;
+  let v=SEE.kraut(d,sd,x,y);if(bad&&d<1.5)v*=.3;v*=.75+.25*(1-C.hh[k]);pf[k]=v;
   for(const q of pts)if(q.w){const dd=Math.hypot(x-q.w[0],y-q.w[1]);if(dd<q.r&&d<8)stg[k]=Math.max(stg[k],1-dd/q.r*.6)}
   for(const q of ros)if(q.w){const dd=Math.hypot(x-q.w[0],y-q.w[1]);if(dd<q.r&&d<2.5)sr[k]=Math.max(sr[k],1-dd/q.r*.5)}
   // eigene Einträge (Tonnen, Totholz, Kraut …) überschreiben die Annahmen
@@ -1882,7 +1938,7 @@ function plFutter(){
  return plNorm(plGlatt(V,2));
 }
 // Häufigkeit (grob) für die Gesamt-Fischkarte
-const FAB={maraene:3,kmaraene:2,barsch:1.5,rotauge:1.2,brassen:.6,hecht:.25,zander:.25,aal:.15,doebel:.25,schleie:.1,rotfeder:.4,sonnenbarsch:.4,karpfen:.4};
+const FAB={maraene:3,kmaraene:2,barsch:1.5,rotauge:1.2,brassen:.6,hecht:.25,zander:.25,aal:.15,doebel:.25,schleie:.1,rotfeder:.4,sonnenbarsch:.4,karpfen:.4,graskarpfen:.25};
 function plFischGesamt(){
  const C=fiPrep(),V=new Float32Array(C.m),SH=[.55,.33,.12];
  for(const sp of FZ)sp.cl.forEach((c,ci)=>{const R=fiKarteFuer(sp,ci);let s=0;for(let k=0;k<C.m;k++)s+=R.P[C.list[k]];if(!s)return;const w=(FAB[sp.id]||.3)*SH[ci]*C.m/s;for(let k=0;k<C.m;k++)V[k]+=w*R.P[C.list[k]]});
@@ -1960,14 +2016,14 @@ function plProfil(){
  g.strokeStyle='rgba(128,128,128,.25)';g.lineWidth=1;g.font='10px system-ui';g.fillStyle=ink;g.textAlign='right';
  for(let z=0;z<=zmax;z+=10){g.beginPath();g.moveTo(L,Y(z));g.lineTo(L+pw,Y(z));g.stroke();g.fillText(z+' m',L-4,Y(z)+3)}
  if(PLR.th!=null){const th=PLR.th;g.setLineDash([4,3]);g.strokeStyle='rgba(120,120,120,.8)';g.beginPath();g.moveTo(L,Y(th));g.lineTo(L+pw,Y(th));g.stroke();g.setLineDash([]);g.textAlign='left';g.fillText('Sprungschicht',L+pw-80,Y(th)-3)}
- const mar=fiG(fiPar(FZ.find(s=>s.id==='maraene'),1,rec),rec).g,mx=a=>Math.max(...a)||1;
+ const spM=FZ.find(s=>s.id==='maraene')||FZ.find(s=>s.id==='rotauge'),mar=fiG(fiPar(spM,1,rec),rec).g,mx=a=>Math.max(...a)||1;
  const ln=(arr,col,w,dash)=>{const m=mx(arr);g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();for(let i=0;i<nz;i++){const p=[L+arr[i]/m*pw*.95,Y((i+.5)*.5)];i?g.lineTo(...p):g.moveTo(...p)}g.stroke();g.setLineDash([])};
  const T=Float32Array.from(rec.T,t=>t/28),O=Float32Array.from(rec.C,c_=>c_/14);
  g.save();g.beginPath();g.rect(L,T0-2,pw,ph+4);g.clip();
  const lnA=(arr,col)=>{g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();for(let i=0;i<nz;i++){const p=[L+arr[i]*pw,Y((i+.5)*.5)];i?g.lineTo(...p):g.moveTo(...p)}g.stroke()};
  lnA(T,'rgba(200,67,43,.5)');lnA(O,'rgba(31,111,178,.5)');
  ln(V.phy,'rgb(60,160,40)',2.6);ln(V.zoo,'rgb(230,110,20)',2.6);ln(mar,'rgb(130,60,170)',2.2,[6,3]);g.restore();
- g.textAlign='left';g.font='11px system-ui';const items=[['Algen','rgb(60,160,40)'],['Zooplankton','rgb(230,110,20)'],['Maränen','rgb(130,60,170)'],['Temp.','rgba(200,67,43,.8)'],['O₂','rgba(31,111,178,.8)']];let x=L;
+ g.textAlign='left';g.font='11px system-ui';const items=[['Algen','rgb(60,160,40)'],['Zooplankton','rgb(230,110,20)'],[spM.id==='maraene'?'Maränen':'Rotaugen','rgb(130,60,170)'],['Temp.','rgba(200,67,43,.8)'],['O₂','rgba(31,111,178,.8)']];let x=L;
  for(const [t,col] of items){g.fillStyle=col;g.fillRect(x,H-11,10,4);g.fillStyle=ink;g.fillText(t,x+13,H-6);x+=g.measureText(t).width+24}
  g.fillStyle=ink;g.textAlign='left';g.fillText(FI.per==='nacht'?'nachts':FI.per==='tag'?'am Tag':'in der Dämmerung',L+4,12);
 }
@@ -2010,7 +2066,8 @@ function plTapp(x,y){
 // Für jedes Jahr: Wetter aus dem Open-Meteo-Archiv → Schichtungsmodell → je Tag Plankton- und Fischkarten → aufsummiert auf ein 40-m-Raster.
 // Gespeichert nach Monat × Tageszeit und nach Jahreszeit × Windrichtung × Tageszeit.
 const LZP=['tag','nacht'],LZW=['N','O','S','W','schwach'],LZWN={N:'Nord',O:'Ost',S:'Süd',W:'West',schwach:'schwach (< 4 kn)'},LZS=['Winter','Frühling','Sommer','Herbst'],MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const LZV=Object.assign({lay:'maraene',gr:1,mo:-1,per:'tag',wind:'alle',typ:'mittel'},LS.get('lzv',{}));
+const LZV=Object.assign({lay:FZ.some(s=>s.id==='maraene')?'maraene':'hecht',gr:1,mo:-1,per:'tag',wind:'alle',typ:'mittel'},LS.get('lzv',{}));
+if(!['phy','zoo','sed','fis'].includes(LZV.lay)&&!FZ.some(s=>s.id===LZV.lay))LZV.lay='hecht';
 const LZE=Object.assign({y0:new Date().getFullYear()-10,y1:new Date().getFullYear()-1,step:3},LS.get('lze',{}));
 let LZ=null,LZRUN=null,LZIMG=null,LZON=false,FIREC=null,LZQ=false;
 function lzLayers(){const L=[];for(const sp of FZ)sp.cl.forEach((c,ci)=>L.push({id:sp.id+':'+ci,sp,ci,fish:true}));for(const k of ['phy','zoo','sed','fis'])L.push({id:k,pl:k});return L}
@@ -2030,8 +2087,8 @@ function lzEinpacken(R){if(!R.sumA)return;lzZug(R,(nm,o,A_,n,sk)=>{const M=R['m'
 const lzIA=(l,mo,p)=>(l*12+mo)*2+p,lzIB=(l,s,w,p)=>((l*4+s)*5+w)*2+p;
 // ----- Speicher (IndexedDB) und Datei -----
 function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('driftkoje',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-async function idbSet(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
-async function idbGet(k){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('kv','readonly'),r=t.objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbSet(k,v){if(SEE_ID!=='cospudener')k=SEE_ID+'_'+k;const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function idbGet(k){if(SEE_ID!=='cospudener')k=SEE_ID+'_'+k;const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('kv','readonly'),r=t.objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 const LZSKAL=k=>k.startsWith('phy')||k.startsWith('zoo')||k.startsWith('sed')||k==='fis'?8:1; // Plankton: x-fach bis 8, Fische: Eignung 0–1
 async function lzPack(R){ // Mittelwert und Trefferanteil als Bytes, gzip
  if(R.sumA)lzEinpacken(R);const head={v:2,m:R.m,NA:R.NA,ids:R.ids,step:R.step,years:R.years,secchi:R.secchi,troph:R.troph,nA:Array.from(R.nA),nB:Array.from(R.nB)};
@@ -2200,13 +2257,13 @@ $('lzTyp').onclick=e=>{const b=e.target.closest('button');if(!b)return;LZV.typ=b
 ['lzY0','lzY1','lzStep'].forEach(id=>$(id).onchange=()=>{LZE.y0=+$('lzY0').value;LZE.y1=+$('lzY1').value;LZE.step=+$('lzStep').value;LS.set('lze',LZE)});
 $('lzRun').onclick=()=>{if(LZRUN){LZRUN.stop=true;return}lzMsg('');lzRechnen()};
 $('lzShow').onclick=()=>{if(LZON){LZON=false;$('fishcard').style.display='none';lzSync();draw();return}LZON=true;lzBerechne();karteZeigen()};
-$('lzExp').onclick=async()=>{const b=await lzPack(LZ);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='langzeit.dat';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('lzExp').onclick=async()=>{const b=await lzPack(LZ);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=SEE.lz;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 $('lzImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{LZ=await lzUnpack(f);await lzSichern();lzMsg(`Eingelesen: ${LZ.years.length} Jahre.`);lzSync();if(LZON)lzBerechne()}catch(err){lzMsg(err.message,true)}};
 $('lzDel').onclick=async()=>{if(!LZ||!confirm('Alle gerechneten Jahre löschen?'))return;LZ=null;LZON=false;LZIMG=null;try{await idbSet('lz',null)}catch(e){}lzSync();$('lzOut').innerHTML='';draw()};
 async function lzLaden(){
  if(lzLaden.done)return;lzLaden.done=true;
  try{const b=await idbGet('lz');if(b){LZ=await lzUnpack(b);lzSync();return}}catch(e){}
- try{const r=await fetch('langzeit.dat',{cache:'no-cache'});if(r.ok){LZ=await lzUnpack(await r.blob());lzSync();lzMsg(`Langzeitdaten aus dem Repo geladen: ${LZ.years.length} Jahre.`)}}catch(e){}
+ try{const r=await fetch(SEE.lz,{cache:'no-cache'});if(r.ok){LZ=await lzUnpack(await r.blob());lzSync();lzMsg(`Langzeitdaten aus dem Repo geladen: ${LZ.years.length} Jahre.`)}}catch(e){}
 }
 
 // ---------- Pflanzen und Stege als Kartenebene ----------
@@ -2426,10 +2483,12 @@ async function unsicherheit(){
 $('fiUns').onclick=()=>{if(!FI.res){$('fiUnsOut').innerHTML='<p class="hint">Erst die Karte zeigen lassen.</p>';return}unsicherheit()};
 
 // ---------- Aussicht: Erfolgsaussicht aus den letzten Tagen, Luftdruck und Vorhersage ----------
-const AUS=Object.assign({sp:'zander',gr:-1},LS.get('aus',{}));AUS.on=false;
-const AGRP={raub:{n:'Raubfische',ids:['hecht','zander','barsch']},fried:{n:'Friedfische',ids:['karpfen','rotauge','brassen','schleie','rotfeder','doebel']},mar:{n:'Maränen',ids:['maraene','kmaraene']}};
+const AUS=Object.assign({sp:'zander',gr:-1},LS.get('aus',{}));AUS.on=false;if(!FZ.some(s=>s.id===AUS.sp)&&!['raub','fried','mar'].includes(AUS.sp))AUS.sp='zander';
+const AGRP={raub:{n:'Raubfische',ids:['hecht','zander','barsch']},fried:{n:'Friedfische',ids:['karpfen','graskarpfen','rotauge','brassen','schleie','rotfeder','doebel']},mar:{n:'Maränen',ids:['maraene','kmaraene']}};
+for(const k of Object.keys(AGRP)){AGRP[k].ids=AGRP[k].ids.filter(id=>FZ.some(s=>s.id===id));if(!AGRP[k].ids.length)delete AGRP[k]}
+if(!AGRP[AUS.sp]&&!FZ.some(s=>s.id===AUS.sp))AUS.sp='raub';
 // Verhaltenstyp je Art für Licht und Wind
-const ATYP={zander:'daem',aal:'daem',hecht:'tag',barsch:'tag',maraene:'pel',kmaraene:'pel',rotauge:'fried',brassen:'daem',schleie:'daem',rotfeder:'fried',doebel:'fried',sonnenbarsch:'warm',karpfen:'daem'};
+const ATYP={zander:'daem',aal:'daem',hecht:'tag',barsch:'tag',maraene:'pel',kmaraene:'pel',rotauge:'fried',brassen:'daem',schleie:'daem',rotfeder:'fried',doebel:'fried',sonnenbarsch:'warm',karpfen:'daem',graskarpfen:'warm'};
 let AW=null,AR=null,AIMG=null;
 async function holeAussichtWetter(){
  if(AW&&Date.now()-AW.at<20*6e4)return AW;
@@ -2498,7 +2557,7 @@ function ausZeige(){
  h+=`<p class="big"><b>Beste Stellen jetzt</b> (Nummern auf der Karte): ${(AR.pts||[]).map((q,n)=>`${n+1}. ${esc(plOrt(q.k))} (${f(C.d[q.k])} m tief, Fisch in etwa ${f(Kn.Z[q.k])} m${HARDG?', '+grundTxt(q.k):''})`).join(' · ')}</p>`;
  if(best.length){h+=`<p class="big"><b>Beste Zeitfenster (nächste 48 h):</b> ${best.map(b=>`${zeit(W.t[b.i])}–${new Date(W.t[b.i]+2*36e5).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} (${f(Math.round(b.v*10*(.55+.45*clamp((Kb||Kn).act,0,1))*10)/10)})`).join(' · ')}</p>`;
   if(Kb){const Hb=plHot(Kb.P);h+=`<p class="hint">Im besten Fenster stehen die Chancen vor allem: ${Hb.orte.map(o=>esc(o.n)+' ('+f(o.d)+' m)').join(', ')}. Über der Karte kannst du zwischen „jetzt“ und „bestes Fenster“ umschalten.</p>`}}
- h+=`<p class="hint">Der Index fasst Erfahrungswerte zusammen: Langsam fallender Luftdruck vor einer Front und stabile Lagen gelten als gut, schnell steigender Druck nach einer Front und Kälteeinbrüche als schlecht. Leichter Wind und gedämpftes Licht helfen vor allem Zander und Hecht im klaren Cospudener Wasser. Belastbar wird das erst mit deinem Fangbuch: Unter „Abgleich“ siehst du, ob deine Fänge zu hohen Werten passen. Schonzeiten und Mindestmaße laut Erlaubnisschein beachten.</p>`;
+ h+=`<p class="hint">Der Index fasst Erfahrungswerte zusammen: Langsam fallender Luftdruck vor einer Front und stabile Lagen gelten als gut, schnell steigender Druck nach einer Front und Kälteeinbrüche als schlecht. Leichter Wind und gedämpftes Licht helfen vor allem Zander und Hecht im klaren Wasser. Belastbar wird das erst mit deinem Fangbuch: Unter „Abgleich“ siehst du, ob deine Fänge zu hohen Werten passen. Schonzeiten und Mindestmaße laut Erlaubnisschein beachten.</p>`;
  $('ausOut').innerHTML=h;$('ausAns').style.display=Kb?'flex':'none';ausSync();
 }
 function ausBild(K){
@@ -2570,7 +2629,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 })();
 // ---------- Start ----------
 (async()=>{
- try{await ladeDaten()}catch(e){$('busy').style.display='flex';$('busy').textContent='Seedaten fehlen (seedaten.json).';return}
+ {const w=$('seeWahl');w.innerHTML=Object.entries(SEEN).map(([k,v])=>`<option value="${k}"${k===SEE_ID?' selected':''}>${v.name}</option>`).join('');
+  w.onchange=()=>{try{localStorage.setItem('drk_see',JSON.stringify(w.value))}catch(e){}location.reload()};
+  document.title='Driftkoje · '+SEE.name;document.querySelectorAll('[data-see]').forEach(e=>e.hidden=e.dataset.see!==SEE_ID);document.querySelectorAll('.lzName').forEach(e=>e.textContent=SEE.lz)}
+ try{await ladeDaten()}catch(e){$('busy').style.display='flex';$('busy').textContent='Seedaten fehlen ('+SEE.datei+').';return}
  wendeLotungAn();baueBasis();syncUI();zoomAll();resize();zeigeTiefenCheck();fiSync();plSync();$('lyPl').checked=false;$('introFi').style.display=LS.get('introFi2',0)?'none':'block';$('introOk').onclick=()=>{$('introFi').style.display='none';LS.set('introFi2',1)};const lo=LS.get('layOpen',innerWidth>820);$('layui').classList.toggle('zu',!lo);$('layTog').setAttribute('aria-expanded',lo);$('layTog').textContent='Ebenen '+(lo?'▾':'▸');$('layTog').onclick=()=>{const z=$('layui').classList.toggle('zu');LS.set('layOpen',!z);$('layTog').setAttribute('aria-expanded',!z);$('layTog').textContent='Ebenen '+(z?'▸':'▾')};zeigeObs();zeigeMessListe();flSync();zeigeNetz();$('legT').innerHTML=[0,5,10,15,20,25].map(t=>`<i style="background:${tColS(t)}"></i>`).join('')+'<span>0 → 25 °C</span>';$('legO').innerHTML=[0,2,4,6,8,10,12].map(c=>`<i style="background:${o2Col(c)}"></i>`).join('')+'<span>0 → 12 mg/l</span>';
  new ResizeObserver(resize).observe($('mapw'));
  if(ST.seed==='pkt'&&ST.pkt)$('pktHint').textContent='Startpunkt gesetzt. Tippe erneut auf die Karte, um ihn zu verschieben.';

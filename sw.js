@@ -1,4 +1,4 @@
-const CACHE_VERSION='driftkoje-v14';
+const CACHE_VERSION='driftkoje-v16';
 const FILES=['./','index.html','seedaten.json','seedaten-eilenburg.json','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_VERSION).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE_VERSION).map(n=>caches.delete(n)))));self.clients.claim()});

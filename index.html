@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driftkoje · Cospudener See</title>
+<meta name="theme-color" content="#0d4f6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: ruhig, sachlich, wie eine Seekarte mit Messprotokoll
+   IDEA: Gewässerkarte des Cospudener Sees, auf der Treibgut sichtbar treibt
+   PICTURE: die Karte selbst, mit Ufer-Sammelstellen als Farbband
+   COLOUR and TYPE: Seeblau, Algengrün als Akzent, Sand für Strände; System-Sans
+   LAYOUT: Karte groß links/oben, Bedienleiste rechts/unten */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f3,#0c1a20);--pan:light-dark(#fff,#13252d);--ink:light-dark(#10232b,#e4eef0);--mut:light-dark(#5b6f76,#9db2b8);--lin:light-dark(#d5e0e2,#25404a);--see:#0d4f6e;--alge:#4f9a2f;--warn:#c8432b;--acc:light-dark(#0d4f6e,#6cc3e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--see);color:#fff}
+header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.01em}
+header small{opacity:.8;font-size:13px}
+header .sp{flex:1}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 430px;height:calc(100% - 44px)}
+#mapw{position:relative;overflow:hidden;background:#cfd9c4;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+#side{background:var(--pan);border-left:1px solid var(--lin);overflow-y:auto;display:flex;flex-direction:column}
+.tabs{display:flex;flex:none;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;background:var(--pan);border-bottom:1px solid var(--lin);z-index:2}
+.tabs button{flex:1 0 auto;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:12px 4px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--alge);font-weight:600}
+.pg{padding:14px 16px;display:none}.pg.on{display:block}
+h2{font-size:16px;margin:14px 0 6px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+select,input[type=number],input[type=datetime-local],input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--lin);border-radius:8px;background:var(--pan);color:var(--ink)}
+textarea{min-height:60px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{flex:1 1 auto;min-height:40px;border:1px solid var(--lin);background:var(--pan);color:var(--ink);border-radius:8px;font:inherit;font-size:14px;padding:6px 8px;cursor:pointer}
+.seg button.on{background:var(--see);border-color:var(--see);color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--lin);border-radius:10px;background:var(--pan);color:var(--ink);font:inherit;cursor:pointer}
+.btn.pri{background:var(--alge);border-color:var(--alge);color:#fff;font-weight:600;width:100%;margin-top:12px;font-size:16px}
+.btn:focus-visible,.seg button:focus-visible,.tabs button:focus-visible{outline:3px solid #6cc3e6;outline-offset:1px}
+.btn:disabled{opacity:.5}
+.hint{font-size:13px;color:var(--mut);margin:6px 0}
+.msg{font-size:14px;padding:8px 10px;border-radius:8px;background:light-dark(#eef6ea,#1b3320);margin:8px 0;display:none}
+.msg.err{background:light-dark(#fbecea,#3a1c18)}
+details{margin-top:10px;border-top:1px solid var(--lin);padding-top:6px}
+summary{cursor:pointer;font-size:14px;color:var(--mut);padding:6px 0}
+#chartw{position:relative;height:130px;margin-top:12px}
+#chart{position:absolute;inset:0;width:100%;height:100%}
+.play{display:flex;gap:8px;align-items:center;margin-top:6px}
+.play input{flex:1}
+.play .btn{min-width:44px;padding:4px}
+#tlab{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars .b{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bars .t{height:12px;border-radius:6px;background:light-dark(#e7eef0,#1d333b);overflow:hidden}
+.bars .t i{display:block;height:100%;background:linear-gradient(90deg,#f2c94c,#c8432b)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:#e9d9a8;color:#5a4a16;margin-left:4px;vertical-align:1px}
+.big{font-size:15px;line-height:1.55}
+.obs{border:1px solid var(--lin);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}
+.obs b{font-weight:600}
+.obs .a{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.obs .a .btn{min-height:36px;padding:4px 10px;font-size:13px}
+.res{font-size:13px;margin-top:4px;color:var(--mut)}
+.mapui{position:absolute;display:flex;flex-direction:column;gap:6px}
+.mapui button{width:44px;height:44px;border-radius:10px;border:0;background:rgba(255,255,255,.92);color:#10232b;font-size:20px;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+#zoomui{right:10px;top:10px}
+#windui{left:10px;top:10px;background:rgba(255,255,255,.92);color:#10232b;border-radius:12px;padding:6px 10px 6px 6px;flex-direction:row;align-items:center;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:13px}
+#windui svg{width:44px;height:44px}
+#windui b{font-size:15px}
+#layui{left:10px;bottom:10px;background:rgba(255,255,255,.92);color:#10232b;border-radius:10px;padding:6px 10px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:13px;gap:2px}
+#layui label{color:#10232b;margin:0;display:flex;gap:6px;align-items:center;min-height:28px;font-size:13px}
+#modebar{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:#10232b;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.35);font-weight:600;color:#10232b}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.kz div{background:light-dark(#eef4f5,#1a2f37);border-radius:8px;padding:6px 8px}.kz b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.kz span{font-size:12px;color:var(--mut)}
+.hm{position:relative;height:150px;margin:4px 0 2px}.hm canvas,.pf canvas{position:absolute;inset:0;width:100%;height:100%}.pf{position:relative;height:300px;margin-top:6px}
+.leg{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--mut);margin:6px 0;flex-wrap:wrap}.leg i{width:16px;height:10px;border-radius:2px;display:inline-block}.leg span{margin-left:6px}
+input[type=range]{width:100%;accent-color:var(--see);min-height:32px}
+.cap{font-size:12px;color:var(--mut);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
+.src{font-size:12px;color:var(--mut)}
+@media(max-width:820px){
+ #app{display:block;height:auto}
+ #mapw{height:58vh;min-height:340px}
+ #side{border-left:0;overflow:visible}
+ .tabs{top:0}
+ #layui{bottom:8px;padding:2px 8px}
+ #layui label{min-height:24px;font-size:12px}
+ header small{display:none}
+ header #hstat{display:inline;font-size:12px}
+ #windui{padding:4px 8px 4px 4px}#windui svg{width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><h1>Driftkoje</h1><small>Treibgut &amp; Algen · Cospudener See</small><span class="sp"></span><small id="hstat"></small></header>
+<div id="app">
+ <div id="mapw">
+  <canvas id="map"></canvas><canvas id="fx"></canvas>
+  <div id="windui" class="mapui"><svg viewBox="-22 -22 44 44"><circle r="20" fill="#eef3f3" stroke="#9fb4ba"/><text y="-12" text-anchor="middle" font-size="8" fill="#5b6f76">N</text><g id="warr"><path d="M0,-15 L5,4 L0,1 L-5,4Z" fill="#0d4f6e" transform="rotate(180)"/></g></svg><div><b id="wv">–</b><br><span id="wd">kein Wind geladen</span></div></div>
+  <div id="zoomui" class="mapui"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zres" aria-label="Ganzer See" style="font-size:15px">⌂</button></div>
+  <div id="layui" class="mapui">
+   <label><input type="checkbox" id="lyShade"> Windschatten</label>
+   <label><input type="checkbox" id="lyDepth" checked> Wassertiefe</label>
+   <label><input type="checkbox" id="lyObs" checked> Beobachtungen</label>
+   <label><input type="checkbox" id="lyNetz" checked> Messstellen</label>
+  </div>
+  <div id="modebar"></div>
+  <div id="busy">Rechne …</div>
+ </div>
+ <aside id="side">
+  <nav class="tabs" role="tablist">
+   <button class="on" data-p="sim">Drift</button><button data-p="str">Strömung</button><button data-p="sch">Schichtung</button><button data-p="mes">Messnetz</button><button data-p="erg">Ergebnis</button><button data-p="beo">Beobachtung</button><button data-p="met">Methode</button>
+  </nav>
+  <section class="pg on" id="p-sim">
+   <h2>Was treibt?</h2>
+   <div class="seg" id="matSeg"></div>
+   <p class="hint" id="matHint"></p>
+   <h2>Zeitraum und Wind</h2>
+   <div class="seg" id="zeitSeg">
+    <button data-z="rueck" class="on">Letzte Stunden</button><button data-z="vor">Vorhersage</button><button data-z="frei">Eigener Zeitraum</button><button data-z="hand">Wind von Hand</button>
+   </div>
+   <div class="row" id="zRow">
+    <div><label for="dauer">Dauer</label><select id="dauer"><option value="6">6 h</option><option value="12">12 h</option><option value="24" selected>24 h</option><option value="48">48 h</option><option value="72">72 h</option></select></div>
+    <div id="startW" style="display:none"><label for="start">Beginn</label><input type="datetime-local" id="start"></div>
+   </div>
+   <div class="row" id="handRow" style="display:none">
+    <div><label for="hKn">Windstärke (kn)</label><input type="number" id="hKn" value="10" min="0" max="60" step="1"></div>
+    <div><label for="hDir">Wind aus (°)</label><input type="number" id="hDir" value="240" min="0" max="359" step="5"></div>
+   </div>
+   <h2>Wo startet es?</h2>
+   <div class="seg" id="seedSeg"><button data-s="see" class="on">Überall auf dem See</button><button data-s="pkt">Punkt auf der Karte</button></div>
+   <div id="pktRow" style="display:none">
+    <p class="hint" id="pktHint">Tippe auf die Karte, um den Startpunkt zu setzen.</p>
+    <label><input type="checkbox" id="laufend"> laufend freisetzen (z. B. Zulauf, Leck)</label>
+   </div>
+   <details>
+    <summary>Feineinstellungen</summary>
+    <div class="row">
+     <div><label for="fWind">Windfaktor (%)</label><input type="number" id="fWind" step="0.5" min="0.5" max="8"></div>
+     <div><label for="fDefl">Ablenkung (° rechts)</label><input type="number" id="fDefl" value="0" step="5" min="-45" max="45"></div>
+     <div><label for="fK">Durchmischung K (m²/s)</label><input type="number" id="fK" value="0.15" step="0.05" min="0" max="2"></div>
+     <div><label for="fN">Teilchen</label><input type="number" id="fN" value="3000" step="500" min="500" max="12000"></div>
+    </div>
+    <p class="hint">Windfaktor: Anteil der Windgeschwindigkeit, mit dem die Oberfläche treibt (üblich 2–4 %). Ablenkung: Oberflächenströmung läuft auf der Nordhalbkugel oft leicht rechts vom Wind.</p>
+   </details>
+   <button class="btn pri" id="run">Drift berechnen</button>
+   <div class="msg" id="msg"></div>
+   <div id="chartw"><canvas id="chart"></canvas></div>
+   <div class="play"><button class="btn" id="playB" aria-label="Abspielen">▶</button><input type="range" id="tSl" min="0" max="0" value="0" aria-label="Zeitpunkt"><span id="tlab">–</span></div>
+  </section>
+  <section class="pg" id="p-str">
+   <h2>Wie zirkuliert das Wasser?</h2>
+   <p class="hint">Der Wind schiebt das Oberflächenwasser, in den flachen Uferzonen läuft der Strom mit dem Wind, über dem tiefen Becken zurück. Ufer, Halbinseln und Windschatten lenken ihn zu Wirbeln. Tippe auf den See für eine Farbwolke.</p>
+   <label for="flDir">Wind aus <output id="flDirO"></output></label>
+   <div class="row" style="grid-template-columns:1fr 80px;align-items:center"><input type="range" id="flDir" min="0" max="355" step="5"><input type="number" id="flDirN" min="0" max="359" step="5" aria-label="Windrichtung in Grad"></div>
+   <label for="flKn">Windstärke <b id="flKnN"></b></label>
+   <input type="range" id="flKn" min="1" max="40" step="1">
+   <button class="btn" id="flJetzt" style="width:100%;margin-top:6px">Aktuellen Wind übernehmen</button>
+   <h2>Ebene</h2>
+   <div class="seg" id="flEb"><button data-v="saeule">Wassersäule (Strömung)</button><button data-v="oben">Oberfläche (+ Winddrift)</button></div>
+   <h2>Farbe der Teilchen</h2>
+   <div class="seg" id="flFa"><button data-v="herkunft">Herkunft</button><button data-v="tempo">Tempo</button><button data-v="temp">Temperatur / Auftrieb</button></div>
+   <div class="leg" id="flLeg"></div>
+   <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flQu"> Wasser aus Zuflüssen und Grundwasser verfolgen</label>
+   <div class="row" style="margin-top:12px"><button class="btn" id="flPlay" style="background:var(--alge);color:#fff;border-color:var(--alge);font-weight:600">▶ Start</button><button class="btn" id="flNeu">Gleichmäßig neu verteilen</button></div>
+   <p class="hint" id="flZeit"></p>
+   <p class="big" id="flInfo"></p>
+   <details><summary>Feineinstellungen</summary>
+    <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
+    <div><label for="flZr">Zeitraffer pro Bild</label><select id="flZr"><option value="1">1 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div></div>
+    <label><input type="checkbox" id="flPf"> Strömungspfeile auf der Karte</label>
+   </details>
+  </section>
+  <section class="pg" id="p-sch">
+   <h2>Sprungschicht und Sauerstoff</h2>
+   <p class="hint">Ein Jahresmodell aus den Wetterdaten seit dem 1. Januar: Sonne, Lufttemperatur, Feuchte, Wolken und Wind erwärmen, kühlen und mischen den See Schicht für Schicht (alle 0,5 m). Daraus folgen Temperatur, Sprungschicht und Sauerstoff, bis 7 Tage in die Zukunft.</p>
+   <div class="row">
+    <div><label for="scSecchi">Sichttiefe (m)</label><input type="number" id="scSecchi" step="0.5" min="0.5" max="15"></div>
+    <div><label for="scTroph">Nährstofflage</label><select id="scTroph"><option value="oligo">nährstoffarm</option><option value="meso">mittel</option><option value="eu">nährstoffreich</option></select></div>
+   </div>
+   <details><summary>Feineinstellungen</summary><label for="scCk">Windmischung (Faktor)</label><input type="number" id="scCk" step="0.1" min="0.1" max="5"><p class="hint">Höher: Wind mischt tiefer, Sprungschicht liegt tiefer. Damit kannst du das Modell an deine Messungen anpassen.</p></details>
+   <button class="btn pri" id="scRun">Jahresverlauf berechnen</button>
+   <div class="msg" id="scMsg"></div>
+   <p class="hint" id="scHinweis"></p>
+   <div id="scOut" style="display:none">
+    <div class="play"><input type="range" id="scSl" min="0" max="0" aria-label="Tag"><button class="btn" id="scHeute" style="min-width:70px;font-size:13px">Heute</button></div>
+    <p class="hint" id="scTag" style="margin:0"></p>
+    <div class="kz" id="scKz"></div>
+    <p class="big" id="scText"></p>
+    <div class="cap">Profil am gewählten Tag: Temperatur rot, Sauerstoff blau, Punkte = deine Messungen</div>
+    <div class="pf"><canvas id="scProf"></canvas></div>
+    <div class="cap">Temperatur über das Jahr (Tiefe nach unten, weiße Linie = Sprungschicht)</div>
+    <div class="hm"><canvas id="scHT"></canvas></div>
+    <div class="leg" id="legT"></div>
+    <div class="cap">Sauerstoff über das Jahr</div>
+    <div class="hm"><canvas id="scHO"></canvas></div>
+    <div class="leg" id="legO"></div>
+    <div id="messVg"></div>
+    <h2>An meine Messungen anpassen</h2>
+    <p class="hint">Die Driftkoje probiert Windmischung und Sichttiefe (und bei Sauerstoffwerten die Nährstofflage) durch und nimmt das Modell, das deine Temperaturen am besten trifft. Sichttiefen aus deinem Messnetz übernimmt sie direkt.</p>
+    <button class="btn" id="kalRun" style="width:100%">Modell anpassen</button>
+    <p class="big" id="kalOut"></p>
+   </div>
+   <h2>Eigene Messprofile</h2>
+   <p class="hint">Zum Beispiel vom Wasserthermometer oder aus dem Umwelt-Log: je Zeile Tiefe; Temperatur; optional Sauerstoff. Eine Kopfzeile mit „Tiefe“, „Temperatur“, „Sauerstoff“ und „Datum“ wird erkannt.</p>
+   <div class="row"><div><label for="messDat">Datum</label><input type="date" id="messDat" style="width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--lin);border-radius:8px;background:var(--pan);color:var(--ink)"></div><div><label for="messOrt">Messstelle</label><input type="text" id="messOrt" placeholder="z. B. vor LSC-Hafen"></div></div>
+   <label for="messTxt">Werte</label><textarea id="messTxt" placeholder="0;18,4&#10;2;18,1&#10;5;17,0&#10;8;11,2&#10;12;8,3"></textarea>
+   <div class="row" style="margin-top:6px"><label class="btn" style="color:var(--ink);margin:0">CSV-Datei<input type="file" id="messFile" accept=".csv,.txt,text/csv" hidden></label><button class="btn" id="messAdd">Profil hinzufügen</button></div>
+   <div class="msg" id="messMsg"></div>
+   <div id="messList"></div>
+  </section>
+  <section class="pg" id="p-mes">
+   <h2>Mein Messnetz am Cospudener</h2>
+   <p class="hint">Leg Messstellen an: Seestellen für Profile, Zuflüsse, Stellen mit Grundwasseraustritt und Uferstellen. Deine Werte fließen ins Schichtungsmodell (Einschichtung, Abgleich, Anpassung) und in die Strömung (Quellwasser verfolgen).</p>
+   <div class="row"><button class="btn" id="stMap">+ Messstelle auf Karte</button><button class="btn" id="stGps">+ am GPS-Standort</button></div>
+   <div class="msg" id="netzMsg"></div>
+   <form id="stForm" style="display:none" class="obs">
+    <p class="hint" id="stPos" style="margin-top:0"></p>
+    <div class="row"><div><label for="stName">Name</label><input type="text" id="stName" placeholder="z. B. Boje vor LSC"></div>
+    <div><label for="stTyp">Art</label><select id="stTyp"><option value="see">Seestelle</option><option value="zufluss">Zufluss</option><option value="gw">Grundwasser-Austritt</option><option value="ufer">Uferstelle</option></select></div></div>
+    <div class="row"><div id="stQW"><label for="stQ">Schüttung geschätzt (l/s)</label><input type="text" inputmode="decimal" id="stQ" placeholder="z. B. 2"></div>
+    <div id="stZW"><label for="stZ">Austrittstiefe (m)</label><input type="text" inputmode="decimal" id="stZ" placeholder="0 = an der Uferlinie"></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn" type="button" id="stAbb">Abbrechen</button><button class="btn" type="submit" style="background:var(--alge);color:#fff;border-color:var(--alge)">Speichern</button></div>
+   </form>
+   <form id="mwForm" style="display:none" class="obs" onsubmit="return false">
+    <b id="mwTitel"></b>
+    <div class="row"><div><label for="mwZeit">Zeitpunkt</label><input type="datetime-local" id="mwZeit"></div><div><label for="mwZ">Tiefe (m)</label><input type="text" inputmode="decimal" id="mwZ" placeholder="0"></div></div>
+    <div class="row3"><div><label for="mwT">Temp. (°C)</label><input type="text" inputmode="decimal" id="mwT"></div><div><label for="mwPH">pH</label><input type="text" inputmode="decimal" id="mwPH"></div><div><label for="mwO2">O₂ (mg/l)</label><input type="text" inputmode="decimal" id="mwO2"></div></div>
+    <div class="row3"><div><label for="mwLF">Leitf. (µS/cm)</label><input type="text" inputmode="decimal" id="mwLF"></div><div id="mwSTW"><label for="mwST">Sichttiefe (m)</label><input type="text" inputmode="decimal" id="mwST"></div><div id="mwQW"><label for="mwQ">Abfluss (l/s)</label><input type="text" inputmode="decimal" id="mwQ"></div></div>
+    <label for="mwNote">Notiz</label><input type="text" id="mwNote" placeholder="z. B. Wetter, Farbe, Geruch">
+    <div class="row3" style="margin-top:8px"><button class="btn" type="button" id="mwAbb">Abbrechen</button><button class="btn" type="button" id="mwWeiter">+ nächste Tiefe</button><button class="btn" type="button" id="mwOk" style="background:var(--alge);color:#fff;border-color:var(--alge)">Speichern</button></div>
+   </form>
+   <label for="netzPar">Karte färben nach</label>
+   <select id="netzPar"><option value="pH">pH-Wert</option><option value="T">Temperatur</option><option value="O2">Sauerstoff</option><option value="LF">Leitfähigkeit</option></select>
+   <div id="stList"></div>
+   <div id="vlBox" style="display:none;margin-top:12px">
+    <h2 id="vlTitel"></h2>
+    <div class="seg" id="vlPar"></div>
+    <div class="pf" style="height:200px"><canvas id="vlCv"></canvas></div>
+    <p class="hint" id="vlHint"></p>
+    <div class="scroll" id="vlTab"></div>
+   </div>
+   <h2>Wirkung im Modell</h2>
+   <div id="netzEff"></div>
+   <h2>Daten sichern und tauschen</h2>
+   <div class="row"><button class="btn" id="netzCsv">CSV exportieren</button><button class="btn" id="netzJson">JSON sichern</button></div>
+   <div class="row" style="margin-top:8px"><select id="netzImpSt"></select><label class="btn" style="color:var(--ink);margin:0">Einlesen<input type="file" id="netzImp" accept=".json,.csv,.txt" hidden></label></div>
+   <p class="hint">JSON stellt ein gesichertes Messnetz wieder her. CSV braucht eine Kopfzeile mit „Datum“ und Spalten wie Tiefe, Temperatur, pH, Sauerstoff, Leitfähigkeit, Sichttiefe, Abfluss. Wähl vorher die Messstelle.</p>
+   <details><summary>Was das Monitoring noch stärker macht</summary>
+    <ul class="hint" style="padding-left:18px">
+     <li><b>Sichttiefe</b> mit einer Secchi-Scheibe (weiße Scheibe an der Leine): billig, schnell und der wichtigste Wert für Licht und Algen. Das Modell übernimmt sie automatisch.</li>
+     <li><b>Leitfähigkeit</b>: Grundwasser und Zuflüsse haben oft eine andere als das Seewasser. Damit erkennst du, wo und wie tief Fremdwasser einströmt, gerade in einem Bergbausee.</li>
+     <li><b>Temperaturkette</b>: mehrere DS18B20 in 1, 3, 5, 8, 12 und 20 m an einer Leine unter einer Boje, die der Pico stündlich ausliest. So siehst du, wie sich die Sprungschicht nach Sturm bewegt.</li>
+     <li><b>Sauerstoff in der Tiefe</b>, mindestens im August/September über der tiefsten Stelle. Das ist der Wert, an dem man die Nährstofflage ablesen kann.</li>
+     <li><b>Gleiche Stellen, gleiche Uhrzeit, regelmäßig</b>, z. B. alle 2 Wochen. Wenige, aber vergleichbare Werte schlagen viele zufällige.</li>
+     <li><b>Fotos und Wetter</b> zur Messung in der Notiz: Algen, Trübung, Wind.</li>
+    </ul>
+   </details>
+  </section>
+  <section class="pg" id="p-erg">
+   <div id="ergBox"><p class="hint">Noch keine Berechnung. Stell links den Stoff und Zeitraum ein und tippe auf „Drift berechnen“.</p></div>
+  </section>
+  <section class="pg" id="p-beo">
+   <h2>Eigene Beobachtungen</h2>
+   <p class="hint">Halte fest, wo du Algenteppiche, Schaum, Laub oder Müll siehst. Die Driftkoje rechnet die 24 Stunden davor nach und prüft, ob das Modell diese Stelle als Sammelstelle erkannt hätte. So lernst du, wie gut es an unserem See trifft.</p>
+   <div class="row"><button class="btn" id="obsMap">Auf Karte setzen</button><button class="btn" id="obsGps">GPS-Standort</button></div>
+   <form id="obsForm" style="display:none">
+    <p class="hint" id="obsPos"></p>
+    <div class="row">
+     <div><label for="oTyp">Was?</label><select id="oTyp"><option>Blaualgen</option><option>Schaum</option><option>Laub/Pollen</option><option>Müll/Treibgut</option><option>Ölfilm</option><option>Sonstiges</option></select></div>
+     <div><label for="oSt">Menge</label><select id="oSt"><option value="1">wenig</option><option value="2" selected>deutlich</option><option value="3">viel</option></select></div>
+    </div>
+    <label for="oZeit">Zeitpunkt</label><input type="datetime-local" id="oZeit">
+    <label for="oNote">Notiz</label><textarea id="oNote" placeholder="z. B. grüner Streifen am Steg, ca. 5 m breit"></textarea>
+    <div class="row"><button class="btn" type="button" id="oAbb">Abbrechen</button><button class="btn" type="submit" style="background:var(--alge);color:#fff;border-color:var(--alge)">Speichern</button></div>
+   </form>
+   <div id="obsList"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="expCsv">CSV exportieren</button><button class="btn" id="expJson">JSON sichern</button></div>
+   <label class="btn" style="margin-top:8px;color:var(--ink)">JSON einlesen<input type="file" id="impJson" accept=".json,application/json" hidden></label>
+   <p class="hint">Bei Verdacht auf Blaualgen an einer Badestelle: nicht baden, Hunde fernhalten und das zuständige Gesundheitsamt informieren (Nordteil Stadt Leipzig, Südteil Landkreis Leipzig).</p>
+  </section>
+  <section class="pg" id="p-met">
+   <h2>Wie die Driftkoje rechnet</h2>
+   <p>Treibende Stoffe an der Wasseroberfläche werden vor allem vom Wind geschoben, typischerweise mit 2–4 % der Windgeschwindigkeit in Windrichtung. Die Driftkoje setzt dafür einige tausend virtuelle Teilchen auf den See und verfolgt sie minutenweise.</p>
+   <p><b>Wind:</b> stündliche Werte von Open-Meteo für die Seemitte (Rückblick, Vorhersage oder Archiv). Ohne Internet kannst du den Wind von Hand eingeben.</p>
+   <p><b>Windschatten am Ufer:</b> Für jede Wasserzelle (20 m) sucht die Driftkoje in Luv nach Hindernissen: Gelände, Wald, Hecken und Gebäude. Hinter einem Hindernis der Höhe H erreicht der Wind erst nach etwa 20–30 H wieder volle Stärke. Am Lee-Ufer des Waldes treibt deshalb kaum etwas.</p>
+   <p><b>Durchmischung:</b> ein kleiner Zufallsanteil für Wellen und Turbulenz. Trifft ein Teilchen das Ufer, bleibt es mit einer stoffabhängigen Wahrscheinlichkeit liegen und wird dem Uferabschnitt zugezählt.</p>
+   <p><b>Blaualgen</b> sind keine passiven Teilchen: Ab etwa 3–4 m/s Wind werden sie zunehmend in die Tiefe gemischt und treiben kaum, bei Flaute steigen sie auf. Die Driftkoje bildet das mit einem einfachen Auf- und Abtauch-Ansatz nach. Teppiche entstehen deshalb typisch nach einer windigen Phase, auf die eine ruhige, warme Phase mit leichtem Wind folgt.</p>
+   <h2>Strömung</h2>
+   <p>Die Driftkoje berechnet die eingeschwungene, über die Tiefe gemittelte Zirkulation bei anhaltendem Wind: Windschub (abgeschwächt durch Windschatten) gegen Bodenreibung, ohne dass Wasser verschwindet (Stromfunktion auf dem 20-m-Raster). Daraus ergibt sich das klassische Bild: In flachen Zonen strömt es mit dem Wind, über dem tiefen Becken dagegen. Kanten und Schatten erzeugen Wirbel. Die Strömung baut sich nach Windwechsel erst über Stunden auf.</p>
+   <h2>Schichtung und Sauerstoff</h2>
+   <p>Ein eindimensionales Seemodell (Schichten à 0,5 m, Seeform aus dem Tiefenmodell) rechnet stündlich die Wärmebilanz: Sonnenstrahlung (dringt je nach Sichttiefe ein), Wärmestrahlung von Himmel und See, Wärmeleitung und Verdunstung. Wind liefert Mischenergie, die die warme Deckschicht gegen den Dichteunterschied vertieft; nächtliche Abkühlung mischt durch Konvektion. Im Herbst kippt so der See und mischt sich ganz durch.</p>
+   <p>Sauerstoff kommt über die Oberfläche (windabhängiger Gasaustausch) und durch Algen im Licht hinein; Abbau im Wasser und am Seegrund zehrt ihn, je wärmer, desto schneller. Unter der Sprungschicht kommt kein Nachschub, deshalb sinkt dort der Sauerstoff bis zur Herbstvollzirkulation. Die Wedderburn-Zahl vergleicht Windschub mit der Stabilität der Schichtung: unter etwa 0,5 kann am Luv-Ufer kaltes Tiefenwasser aufsteigen.</p>
+   <h2>Grenzen</h2>
+   <p>Das ist ein Lernmodell, kein amtliches Warnsystem. Das Schichtungsmodell kennt kein Eis, keine Zuflüsse und kein Grundwasser; Nährstofflage und Sichttiefe sind grobe Stellgrößen. Die Strömung ist eine Gleichgewichtsrechnung ohne Erdrotation und ohne Schichtung. Es kennt keine Seeströmung durch Zu- und Abläufe, keine Schichtung, keine Wellenbrechung an Stegen und keine Böenstreifen. Die Wassertiefen sind modelliert, nicht gemessen. Deine Beobachtungen zeigen dir, wie weit du dem Modell an welchem Ufer trauen kannst.</p>
+   <h2>Quellen</h2>
+   <ul class="src">
+    <li>Winddaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, CC BY 4.0</li>
+    <li>Ufer, Gebäude, Strände: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, ODbL 1.0</li>
+    <li>Gelände: Copernicus DEM GLO-30 © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018 (Copernicus/ESA)</li>
+    <li>Seetiefen: Modell nach bekannten Seewerten, keine Messung</li>
+    <li>Koordinaten: ETRS89 / UTM 33N (EPSG:25833), wie im See-Editor</li>
+   </ul>
+  </section>
+ </aside>
+</div>
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('drk_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('drk_'+k,JSON.stringify(v))}catch(e){}}};
+const DEG=Math.PI/180;
+// ---------- Stoffe ----------
+const MAT={
+ algen:{n:'Blaualgen',c:3.0,pb:0.8,col:'#3f9b2a',hint:'Cyanobakterien. Blühen meist bei Wassertemperaturen über etwa 18 °C. Bei viel Wind mischen sie sich in die Tiefe, bei Flaute steigen sie auf.'},
+ laub:{n:'Laub / Pollen / Schaum',c:3.0,pb:0.85,col:'#b5822b',hint:'Pollenteppiche im Frühjahr, Laub im Herbst, Schaum nach Starkwind. Liegen flach auf und treiben mit etwa 3 % des Windes.'},
+ plastik:{n:'Plastik / Treibgut',c:4.0,pb:0.6,col:'#d0477a',hint:'Flaschen, Folien, Holz. Ragen aus dem Wasser und treiben schneller. Am Ufer werden sie teils wieder abgespült.'},
+ oel:{n:'Öl- / Kraftstofffilm',c:3.5,pb:0.9,col:'#5b4a8a',hint:'Dünner Film von Motoren oder Tankstellen. Breitet sich aus und haftet am Ufer und an Schilf.'}
+};
+const ST=Object.assign({mat:'algen',zeit:'rueck',seed:'see',dauer:24,hKn:10,hDir:240,defl:0,K:0.15,N:3000,laufend:false,pkt:null},LS.get('st',{}));
+let D=null,G=null; // Seedaten, Gitter
+let mask,MK,obst,cls,dep,NX,NY,X0,Y0,CS;
+let segs=[],segSmp=[];
+let wind=null; // {t,u,d,g,T,quelle}
+let sim=null;  // Ergebnis
+let curSnap=0;
+const shelterCache={};
+// ---------- UTM 33N ----------
+const UA=6378137,UF=1/298.257223563,E2=UF*(2-UF),EP2=E2/(1-E2),K0=0.9996,L0=15*DEG,OE=305640,ON=5671960;
+function ll2utm(lat,lon){const p=lat*DEG,l=lon*DEG,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);const N=UA/Math.sqrt(1-E2*s*s),T=t*t,C=EP2*c*c,A=c*(l-L0);const e4=E2*E2,e6=e4*E2;
+ const M=UA*((1-E2/4-3*e4/64-5*e6/256)*p-(3*E2/8+3*e4/32+45*e6/1024)*Math.sin(2*p)+(15*e4/256+45*e6/1024)*Math.sin(4*p)-(35*e6/3072)*Math.sin(6*p));
+ const E=K0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*EP2)*A**5/120)+500000;
+ const No=K0*(M+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*EP2)*A**6/720));return[E,No]}
+function utm2ll(E,No){const e4=E2*E2,e6=e4*E2,M=No/K0,mu=M/(UA*(1-E2/4-3*e4/64-5*e6/256)),e1=(1-Math.sqrt(1-E2))/(1+Math.sqrt(1-E2));
+ const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+ const s=Math.sin(p1),c=Math.cos(p1),t=Math.tan(p1),N1=UA/Math.sqrt(1-E2*s*s),T1=t*t,C1=EP2*c*c,R1=UA*(1-E2)/Math.pow(1-E2*s*s,1.5),Dd=(E-500000)/(N1*K0);
+ const lat=p1-(N1*t/R1)*(Dd*Dd/2-(5+3*T1+10*C1-4*C1*C1-9*EP2)*Dd**4/24+(61+90*T1+298*C1+45*T1*T1-252*EP2-3*C1*C1)*Dd**6/720);
+ const lon=L0+(Dd-(1+2*T1+C1)*Dd**3/6+(5-2*C1+28*T1-3*C1*C1+8*EP2+24*T1*T1)*Dd**5/120)/c;return[lat/DEG,lon/DEG]}
+const CENTER=utm2ll(OE+8550,ON+10900);
+// ---------- Hilfen ----------
+const kn=ms=>ms*1.943844;
+const bft=ms=>{const L=[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7];let b=0;while(b<12&&ms>=L[b])b++;return b};
+const RICHT=['N','NNO','NO','ONO','O','OSO','SO','SSO','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const rname=d=>RICHT[Math.round(((d%360)+360)%360/22.5)%16];
+const fmtT=ms=>new Date(ms).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const fmt1=v=>v.toLocaleString('de-DE',{maximumFractionDigits:1});
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function b64u8(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function isWater(x,y){const c=Math.floor((x-MK.x0)/MK.cs),r=Math.floor((y-MK.y0)/MK.cs);if(c<0||r<0||c>=MK.nx||r>=MK.ny)return false;return mask[r*MK.nx+c]===1}
+function gIdx(x,y){const c=Math.floor((x-X0)/CS),r=Math.floor((y-Y0)/CS);if(c<0||r<0||c>=NX||r>=NY)return -1;return r*NX+c}
+function pip(x,y,P){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])o=!o}return o}
+// ---------- Seedaten ----------
+async function ladeDaten(){
+ D=await (await fetch('seedaten.json')).json();
+ G=D.grid;NX=G.nx;NY=G.ny;X0=G.x0;Y0=G.y0;CS=G.cs;obst=b64u8(G.obst);cls=b64u8(G.cls);dep=b64u8(G.dep);
+ MK=D.mask;mask=new Uint8Array(MK.nx*MK.ny);let q=0;for(let i=0;i<MK.rle.length;i+=2){mask.fill(MK.rle[i],q,q+MK.rle[i+1]);q+=MK.rle[i+1]}
+ bauSegmente();
+}
+function bauSegmente(){
+ const rings=[{p:D.lake,len:100,insel:false}].concat(D.islands.map(p=>({p,len:40,insel:true})));
+ const cand=D.lm.map(l=>({n:l.n,x:l.x,y:l.y}));
+ for(const b of D.beaches)if(b.n){const c=b.p.reduce((a,q)=>[a[0]+q[0]/b.p.length,a[1]+q[1]/b.p.length],[0,0]);cand.push({n:b.n==='Leipziger Seesportclub e.V.'?'LSC-Hafen (Leipziger Seesportclub)':b.n,x:c[0],y:c[1]})}
+ segs=[];segSmp=[];
+ rings.forEach((R,ri)=>{
+  const P=R.p.concat([R.p[0]]);let acc=0,cur=[P[0]];
+  const push=()=>{if(cur.length<2)return;const m=cur[Math.floor(cur.length/2)];segs.push({ring:ri,pts:cur,mx:m[0],my:m[1]});cur=[cur[cur.length-1]]};
+  for(let i=1;i<P.length;i++){let a=P[i-1],b=P[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);let s=0;
+   while(acc+(d-s)>=R.len){const k=s+(R.len-acc);const pt=[a[0]+(b[0]-a[0])*k/d,a[1]+(b[1]-a[1])*k/d];cur.push(pt);push();s=k;acc=0}
+   acc+=d-s;cur.push(b)}
+  push();
+ });
+ segs.forEach((s,i)=>{
+  // Abtastpunkte alle ~10 m
+  for(let k=1;k<s.pts.length;k++){const a=s.pts[k-1],b=s.pts[k],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/10));for(let j=0;j<n;j++)segSmp.push(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,i)}
+  let best=null,bd=380;for(const c of cand){const d=Math.hypot(c.x-s.mx,c.y-s.my);if(d<bd){bd=d;best=c}}
+  if(s.ring>0)s.n='Insel'+(D.islands.length>1?' '+s.ring:'');
+  else if(best)s.n=best.n;
+  else s.n=s.my>12100?'Nordufer':s.my<9700?'Südufer':(s.mx<8400?'Westufer':'Ostufer')+(s.my>11000?' Nord':' Süd');
+  s.bad=false;s.hafen=false;
+  for(const b of D.beaches){const near=pip(s.mx,s.my,b.p)||b.p.some(q=>Math.hypot(q[0]-s.mx,q[1]-s.my)<70);if(near){if(b.k==='beach')s.bad=true;else s.hafen=true}}
+ });
+ segSmp=Float32Array.from(segSmp);
+}
+function naechsterSeg(x,y){let bi=0,bd=1e18;for(let i=0;i<segSmp.length;i+=3){const dx=segSmp[i]-x,dy=segSmp[i+1]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=segSmp[i+2]}}return[bi,Math.sqrt(bd)]}
+// ---------- Windschatten ----------
+function shelter(b){
+ if(shelterCache[b])return shelterCache[b];
+ const th=b*5*DEG,ux=Math.sin(th),uy=Math.cos(th),F=new Float32Array(NX*NY).fill(1);
+ for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){const i=r*NX+c;if(cls[i]!==8)continue;
+  const x=X0+(c+.5)*CS,y=Y0+(r+.5)*CS;let mr=1e9;
+  for(let d=20;d<=900;d+=20){const j=gIdx(x+ux*d,y+uy*d);if(j<0)break;const h=obst[j];if(h>0){const q=d/h;if(q<mr)mr=q}}
+  F[i]=1-0.7*Math.exp(-mr/8)}
+ return shelterCache[b]=F;
+}
+// ---------- Wind laden ----------
+let fcCache=null;
+async function holeWind(t0,t1){
+ const now=Date.now();
+ const pars='hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m&wind_speed_unit=ms&timezone=GMT';
+ const parse=(j,q)=>{const h=j.hourly;return{t:h.time.map(s=>Date.parse(s+'Z')),u:h.wind_speed_10m,d:h.wind_direction_10m,g:h.wind_gusts_10m,T:h.temperature_2m,quelle:q}};
+ let w;
+ if(t0>now-7*864e5+36e5&&t1<now+3*864e5){
+  if(!fcCache||now-fcCache.at>20*6e4){const u=`https://api.open-meteo.com/v1/forecast?latitude=${CENTER[0].toFixed(4)}&longitude=${CENTER[1].toFixed(4)}&${pars}&past_days=7&forecast_days=3`;
+   const r=await fetch(u);if(!r.ok)throw new Error('Open-Meteo antwortet nicht ('+r.status+')');fcCache={at:now,w:parse(await r.json(),'Open-Meteo Vorhersage/Rückblick')}}
+  w=fcCache.w;
+ }else{
+  const d=x=>new Date(x).toISOString().slice(0,10);
+  const u=`https://archive-api.open-meteo.com/v1/archive?latitude=${CENTER[0].toFixed(4)}&longitude=${CENTER[1].toFixed(4)}&start_date=${d(t0-864e5)}&end_date=${d(t1+864e5)}&${pars}`;
+  const r=await fetch(u);if(!r.ok)throw new Error('Open-Meteo-Archiv antwortet nicht ('+r.status+')');w=parse(await r.json(),'Open-Meteo Archiv');
+ }
+ // ausschneiden + Lücken prüfen
+ const o={t:[],u:[],d:[],g:[],T:[],quelle:w.quelle};
+ for(let i=0;i<w.t.length;i++)if(w.t[i]>=t0-36e5&&w.t[i]<=t1+36e5&&w.u[i]!=null){o.t.push(w.t[i]);o.u.push(w.u[i]);o.d.push(w.d[i]);o.g.push(w.g[i]??w.u[i]);o.T.push(w.T[i])}
+ if(o.t.length<2)throw new Error('Für diesen Zeitraum gibt es (noch) keine Winddaten. Das Archiv hängt einige Tage hinterher.');
+ return o;
+}
+function handWind(t0,t1,kn_,dir){const u=kn_/1.943844,o={t:[],u:[],d:[],g:[],T:[],quelle:'von Hand'};for(let t=t0-36e5;t<=t1+36e5;t+=36e5){o.t.push(t);o.u.push(u);o.d.push(dir);o.g.push(u*1.3);o.T.push(null)}return o}
+function windAt(w,t){const T=w.t;let i=0;while(i<T.length-2&&T[i+1]<t)i++;const f=Math.max(0,Math.min(1,(t-T[i])/(T[i+1]-T[i])));
+ const e=k=>[-w.u[k]*Math.sin(w.d[k]*DEG),-w.u[k]*Math.cos(w.d[k]*DEG)];const a=e(i),b=e(i+1);const ve=a[0]+(b[0]-a[0])*f,vn=a[1]+(b[1]-a[1])*f;
+ const u=Math.hypot(ve,vn);let d=(Math.atan2(-ve,-vn)/DEG+360)%360;if(u<0.05)d=w.d[i];return{u,d,g:w.g[i]+(w.g[i+1]-w.g[i])*f}}
+// ---------- Simulation ----------
+function simuliere(cfg,w){
+ const R=rng(cfg.seed||12345),gauss=()=>{let u=0,v=0;while(u===0)u=R();v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ const M=MAT[cfg.mat],N=cfg.N,dt=60,steps=Math.round((cfg.t1-cfg.t0)/1000/dt),snapEvery=10;
+ const x=new Float32Array(N),y=new Float32Array(N),st=new Int8Array(N).fill(-1),sg=new Int16Array(N).fill(-1);
+ const seedOne=i=>{
+  if(cfg.pkt){for(let k=0;k<50;k++){const a=R()*2*Math.PI,rr=Math.sqrt(R())*30;const px=cfg.pkt[0]+Math.cos(a)*rr,py=cfg.pkt[1]+Math.sin(a)*rr;if(isWater(px,py)){x[i]=px;y[i]=py;st[i]=0;return}}x[i]=cfg.pkt[0];y[i]=cfg.pkt[1];st[i]=isWater(x[i],y[i])?0:-1;return}
+  for(;;){const px=MK.x0+R()*MK.nx*MK.cs,py=MK.y0+R()*MK.ny*MK.cs;if(isWater(px,py)){x[i]=px;y[i]=py;st[i]=0;return}}
+ };
+ let released=0;
+ if(!(cfg.pkt&&cfg.laufend)){for(let i=0;i<N;i++)seedOne(i);released=N}
+ const relPer=cfg.pkt&&cfg.laufend?N/steps:0;let relAcc=0;
+ const sig=Math.sqrt(2*cfg.K*dt),cf=M.c/100,tau=1800;
+ const snaps=[],nS=segs.length,segCnt=new Uint16Array(nS);
+ const snap=t=>snaps.push({t,x:x.slice(),y:y.slice(),st:st.slice(),seg:segCnt.slice(),rel:released});
+ snap(cfg.t0);
+ const windT=[];
+ for(let s=0;s<steps;s++){
+  const t=cfg.t0+s*dt*1000,W=windAt(w,t);
+  if(relPer){relAcc+=relPer;while(relAcc>=1&&released<N){seedOne(released);released++;relAcc--}}
+  const F=shelter(Math.round(W.d/5)%72);
+  const ang=(W.d+180+cfg.defl)*DEG,dx0=Math.sin(ang)*dt,dy0=Math.cos(ang)*dt;
+  let phi=1;if(cfg.mat==='algen')phi=W.u<2?1:W.u>6?0.05:1-0.95*(W.u-2)/4;
+  for(let i=0;i<N;i++){
+   const s0=st[i];if(s0<0||s0===1)continue;
+   if(cfg.mat==='algen'){if(s0===0&&R()<dt/tau*(1-phi))st[i]=2;else if(s0===2&&R()<dt/tau*phi)st[i]=0}
+   const sub=st[i]===2;
+   const gi=gIdx(x[i],y[i]),f=gi<0?1:F[gi],sp=cf*W.u*f*(sub?0.03:1);
+   const nx=x[i]+dx0*sp+gauss()*sig*(sub?0.5:1),ny=y[i]+dy0*sp+gauss()*sig*(sub?0.5:1);
+   if(isWater(nx,ny)){x[i]=nx;y[i]=ny}
+   else if(!sub&&R()<M.pb){st[i]=1;const k=naechsterSeg(nx,ny)[0];sg[i]=k;segCnt[k]++;x[i]=nx;y[i]=ny}
+  }
+  if((s+1)%snapEvery===0||s===steps-1)snap(t+dt*1000);
+ }
+ return{cfg,snaps,segCnt,sg,N,released,w};
+}
+// ---------- Karte ----------
+const cv=$('map'),cx=cv.getContext('2d');let VW=0,VH=0,DPR=1;
+const view={s:0.15,cx:8550,cy:10900};
+let base=null,shadeImg={};
+function baueBasis(){
+ const res=2.5,W=Math.round(NX*CS/res),H=Math.round(NY*CS/res),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),p=im.data;
+ const LC={0:[214,219,200],1:[104,146,88],2:[150,178,116],11:[150,178,116],3:[201,220,160],4:[228,223,178],5:[166,194,152],6:[208,201,192],7:[234,220,174],8:[176,210,224],9:[183,206,148],10:[200,205,190]};
+ for(let py=0;py<H;py++){const y=Y0+NY*CS-(py+.5)*res;for(let px=0;px<W;px++){const x=X0+(px+.5)*res,o=(py*W+px)*4;let col;
+  if(isWater(x,y)){const gi=gIdx(x,y),dd=gi<0?10:dep[gi],k=Math.min(1,dd/45);col=[168-128*k,214-118*k,232-92*k]}
+  else{const gi=gIdx(x,y),cl=gi<0?0:cls[gi];col=LC[cl]||LC[0];if(gi>=0&&cl!==8){const h=obst[gi];const sh=Math.max(0.82,1-h*0.004);col=[col[0]*sh,col[1]*sh,col[2]*sh]}}
+  p[o]=col[0];p[o+1]=col[1];p[o+2]=col[2];p[o+3]=255}}
+ g.putImageData(im,0,0);
+ g.setTransform(1/res,0,0,-1/res,-X0/res,(Y0+NY*CS)/res);
+ g.fillStyle='rgba(236,222,170,.95)';for(const b of D.beaches)if(b.k==='beach'){g.beginPath();b.p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.fill()}
+ g.fillStyle='#8f8a84';g.strokeStyle='#6d6862';g.lineWidth=0.6;
+ for(const [h,f] of D.blds){g.beginPath();for(let i=0;i<f.length;i+=2)i?g.lineTo(f[i],f[i+1]):g.moveTo(f[i],f[i+1]);g.closePath();g.fill()}
+ g.strokeStyle='rgba(20,60,80,.55)';g.lineWidth=1.2;
+ for(const R of [D.lake].concat(D.islands)){g.beginPath();R.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke()}
+ base=c;
+ // ohne Tiefenfarbe
+ const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g2=c2.getContext('2d');g2.drawImage(c,0,0);
+ const im2=g2.getImageData(0,0,W,H),p2=im2.data;for(let py=0;py<H;py++){const y=Y0+NY*CS-(py+.5)*res;for(let px=0;px<W;px++){const x=X0+(px+.5)*res;if(isWater(x,y)){const o=(py*W+px)*4;p2[o]=150;p2[o+1]=196;p2[o+2]=220}}}
+ g2.putImageData(im2,0,0);g2.setTransform(1/res,0,0,-1/res,-X0/res,(Y0+NY*CS)/res);g2.strokeStyle='rgba(20,60,80,.55)';g2.lineWidth=1.2;
+ for(const R of [D.lake].concat(D.islands)){g2.beginPath();R.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1]));g2.closePath();g2.stroke()}
+ base.flach=c2;
+}
+function shadeBild(b){
+ if(shadeImg[b])return shadeImg[b];const F=shelter(b),c=document.createElement('canvas');c.width=NX;c.height=NY;const g=c.getContext('2d'),im=g.createImageData(NX,NY),p=im.data;
+ for(let r=0;r<NY;r++)for(let k=0;k<NX;k++){const i=r*NX+k,o=((NY-1-r)*NX+k)*4;if(cls[i]!==8)continue;const f=F[i];const a=Math.max(0,Math.min(1,(1-f)/0.6));p[o]=40;p[o+1]=20;p[o+2]=90;p[o+3]=Math.round(a*190)}
+ g.putImageData(im,0,0);return shadeImg[b]=c;
+}
+const w2s=(x,y)=>[VW/2+(x-view.cx)*view.s,VH/2-(y-view.cy)*view.s];
+const s2w=(X,Y)=>[view.cx+(X-VW/2)/view.s,view.cy-(Y-VH/2)/view.s];
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);draw();drawChart()}
+function zoomAll(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;view.cx=8560;view.cy=10920;view.s=Math.min(VW/2600,VH/4500)}
+function lakePath(){cx.beginPath();for(const R of [D.lake]){R.forEach((q,i)=>{const p=w2s(q[0],q[1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.closePath()}}
+let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawNow()})}
+function drawNow(){
+ if(!base)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#d6dbc8';cx.fillRect(0,0,VW,VH);
+ const sc=view.s*2.5,o=w2s(X0,Y0+NY*CS);cx.imageSmoothingEnabled=view.s<0.4;
+ cx.drawImage($('lyDepth').checked?base:base.flach,o[0],o[1],base.width*sc,base.height*sc);
+ const vStr=activeTab==='str',S=sim&&(activeTab==='sim'||activeTab==='erg')?sim.snaps[curSnap]:null;fxClear();
+ const W=vStr?{u:FL.kn/1.943844,d:FL.dir}:S?windAt(sim.w,S.t):wind?windAt(wind,wind.t[Math.min(wind.t.length-1,1)]):null;
+ if($('lyShade').checked){const b=Math.round(((W?W.d:ST.hDir)%360)/5)%72,img=shadeBild(b);cx.save();lakePath();cx.clip();cx.imageSmoothingEnabled=true;const o2=w2s(X0,Y0+NY*CS);cx.drawImage(img,o2[0],o2[1],NX*CS*view.s,NY*CS*view.s);cx.restore()}
+ // Ufer-Sammelstellen
+ if(S){let mx=1;for(const v of sim.snaps[sim.snaps.length-1].seg)mx=Math.max(mx,v);
+  cx.lineCap='round';cx.lineJoin='round';
+  segs.forEach((s,i)=>{const v=S.seg[i];if(!v)return;const k=Math.sqrt(v/mx);cx.strokeStyle=`hsl(${48-44*k},85%,${55-12*k}%)`;cx.lineWidth=Math.max(3,Math.min(14,(3+11*k)*Math.max(.6,view.s*4)));cx.beginPath();s.pts.forEach((q,j)=>{const p=w2s(q[0],q[1]);j?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.stroke()});
+  const col=MAT[sim.cfg.mat].col,r=Math.max(1.2,Math.min(2.6,view.s*8));
+  cx.fillStyle=col;for(let i=0;i<sim.N;i++){if(S.st[i]!==0)continue;const p=w2s(S.x[i],S.y[i]);cx.fillRect(p[0]-r/2,p[1]-r/2,r,r)}
+  cx.globalAlpha=.25;for(let i=0;i<sim.N;i++){if(S.st[i]!==2)continue;const p=w2s(S.x[i],S.y[i]);cx.fillRect(p[0]-r/2,p[1]-r/2,r,r)}cx.globalAlpha=1;
+ }
+
+ if(vStr&&FL.pfeile){const f=flowField(FL.dir,FL.kn),st=Math.max(3,Math.round(26/(view.s*CS)));cx.strokeStyle='rgba(16,35,43,.75)';cx.fillStyle='rgba(16,35,43,.75)';cx.lineWidth=1.2;
+  for(let r=0;r<NY;r+=st)for(let c=0;c<NX;c+=st){const i=r*NX+c;if(cls[i]!==8)continue;const u=f.u[i],v=f.v[i],sp=Math.hypot(u,v);if(sp<f.p50*0.15)continue;const p=w2s(X0+(c+.5)*CS,Y0+(r+.5)*CS);if(p[0]<0||p[1]<0||p[0]>VW||p[1]>VH)continue;
+   const L=4+Math.min(1,sp/f.p95)*12,ux=u/sp,uy=-v/sp,x2=p[0]+ux*L,y2=p[1]+uy*L;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(x2,y2);cx.stroke();cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-ux*4-uy*2.5,y2-uy*4+ux*2.5);cx.lineTo(x2-ux*4+uy*2.5,y2-uy*4-ux*2.5);cx.fill()}}
+ if(vStr&&FP&&!flRun){const n=FP.x.length;for(let i=0;i<n;i++){const p=w2s(FP.x[i],FP.y[i]);if(FP.st[i]===3)continue;cx.fillStyle=FL.farbe==='herkunft'||FP.c[i]>=6?HERK[FP.c[i]]:FL.farbe==='tempo'?vCol(Math.hypot(...velAt(FP.x[i],FP.y[i]))):tCol(tempFeld?tempFeld[gIdx(FP.x[i],FP.y[i])]||0:0);cx.fillRect(p[0]-1,p[1]-1,2,2)}}
+ // Startpunkt
+ if(!vStr&&ST.seed==='pkt'&&ST.pkt){const p=w2s(ST.pkt[0],ST.pkt[1]);cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(p[0],p[1],9,0,7);cx.stroke();cx.strokeStyle='#c8432b';cx.lineWidth=2;cx.beginPath();cx.arc(p[0],p[1],9,0,7);cx.moveTo(p[0]-14,p[1]);cx.lineTo(p[0]+14,p[1]);cx.moveTo(p[0],p[1]-14);cx.lineTo(p[0],p[1]+14);cx.stroke()}
+ // Beobachtungen
+ if($('lyObs').checked)for(const ob of OBS){const p=w2s(ob.x,ob.y),r=7;cx.fillStyle=OBSCOL[ob.typ]||'#444';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(p[0],p[1]-r);cx.lineTo(p[0]+r,p[1]);cx.lineTo(p[0],p[1]+r);cx.lineTo(p[0]-r,p[1]);cx.closePath();cx.fill();cx.stroke()}
+ if($('lyNetz').checked){cx.font='600 11px system-ui,sans-serif';cx.textAlign='left';for(const s of NETZ.st){const p=w2s(s.x,s.y),q=letzter(s.id,netzPar),r=8;cx.fillStyle=q?parCol(netzPar,q[netzPar]):'#fff';cx.strokeStyle=STYP[s.typ].col;cx.lineWidth=3;cx.beginPath();
+  if(s.typ==='see')cx.arc(p[0],p[1],r,0,7);else if(s.typ==='ufer')cx.rect(p[0]-r+1,p[1]-r+1,2*r-2,2*r-2);else if(s.typ==='zufluss'){cx.moveTo(p[0]-r,p[1]-r+2);cx.lineTo(p[0]+r,p[1]-r+2);cx.lineTo(p[0],p[1]+r);cx.closePath()}else{cx.moveTo(p[0],p[1]-r-2);cx.quadraticCurveTo(p[0]+r+2,p[1]+2,p[0],p[1]+r);cx.quadraticCurveTo(p[0]-r-2,p[1]+2,p[0],p[1]-r-2)}
+  cx.fill();cx.stroke();if(view.s>0.25){const t=s.name+(q?' · '+fmtV(netzPar,q[netzPar]):'');cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=3;cx.strokeText(t,p[0]+12,p[1]+4);cx.fillStyle='#10232b';cx.fillText(t,p[0]+12,p[1]+4)}}}
+ if(pendSt){const p=w2s(pendSt.x,pendSt.y);cx.strokeStyle='#10232b';cx.lineWidth=2;cx.setLineDash([4,3]);cx.beginPath();cx.arc(p[0],p[1],12,0,7);cx.stroke();cx.setLineDash([])}
+ if(pendObs){const p=w2s(pendObs.x,pendObs.y);cx.strokeStyle='#10232b';cx.lineWidth=2;cx.setLineDash([4,3]);cx.beginPath();cx.arc(p[0],p[1],12,0,7);cx.stroke();cx.setLineDash([])}
+ // Orte
+ cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.lineJoin='round';
+ const shown=[];
+ for(const l of D.lm){if(view.s<0.22&&!/Nordstrand|Oststrand|LSC|Zöbigker|Bistumshöhe|Hundestrand/.test(l.n))continue;const p=w2s(l.x,l.y);if(p[0]<-50||p[1]<-20||p[0]>VW+50||p[1]>VH+20)continue;
+  if(shown.some(q=>Math.abs(q[0]-p[0])<90&&Math.abs(q[1]-p[1])<16))continue;shown.push(p);
+  const t=l.n.replace(' (Leipziger Seesportclub)','');cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=3.5;cx.strokeText(t,p[0],p[1]);cx.fillStyle='#10232b';cx.fillText(t,p[0],p[1])}
+ // Maßstab
+ const m=[50,100,200,500,1000,2000].find(v=>v*view.s>70)||2000,L=m*view.s;cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(VW-L-26,VH-30,L+16,20);cx.fillStyle='#10232b';cx.fillRect(VW-L-18,VH-16,L,3);cx.font='11px system-ui';cx.textAlign='center';cx.fillText(m>=1000?m/1000+' km':m+' m',VW-18-L/2,VH-19);
+ // Windanzeige
+ if(W){$('warr').setAttribute('transform',`rotate(${W.d})`);$('wv').textContent=`${Math.round(kn(W.u))} kn · ${bft(W.u)} Bft`;$('wd').textContent=`aus ${rname(W.d)} (${Math.round(W.d)}°)`}
+}
+// Zeiger
+const ptr=new Map();let gest=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(ptr.size===1)gest={t:Date.now(),x:e.offsetX,y:e.offsetY,moved:false,cx:view.cx,cy:view.cy};
+ else if(ptr.size===2){const [a,b]=[...ptr.values()];gest={pinch:true,d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,m:s2w((a[0]+b[0])/2,(a[1]+b[1])/2),moved:true}}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.offsetX,e.offsetY]);if(!gest)return;
+ if(gest.pinch&&ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);view.s=Math.max(0.05,Math.min(4,gest.s*d/gest.d));const mX=(a[0]+b[0])/2,mY=(a[1]+b[1])/2;view.cx=gest.m[0]-(mX-VW/2)/view.s;view.cy=gest.m[1]+(mY-VH/2)/view.s;draw()}
+ else if(!gest.pinch){const dx=e.offsetX-gest.x,dy=e.offsetY-gest.y;if(Math.hypot(dx,dy)>6)gest.moved=true;if(gest.moved){view.cx=gest.cx-dx/view.s;view.cy=gest.cy+dy/view.s;draw()}}});
+const up=e=>{ptr.delete(e.pointerId);if(gest&&!gest.pinch&&!gest.moved&&Date.now()-gest.t<600&&ptr.size===0)tap(...s2w(e.offsetX,e.offsetY));if(ptr.size===0)gest=null;else if(gest&&gest.pinch&&ptr.size===1){const [a]=[...ptr.values()];gest={t:0,x:a[0],y:a[1],moved:true,cx:view.cx,cy:view.cy}}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();const m=s2w(e.offsetX,e.offsetY);view.s=Math.max(0.05,Math.min(4,view.s*Math.exp(-e.deltaY*0.0015)));view.cx=m[0]-(e.offsetX-VW/2)/view.s;view.cy=m[1]+(e.offsetY-VH/2)/view.s;draw()},{passive:false});
+const zoomBy=f=>{view.s=Math.max(0.05,Math.min(4,view.s*f));draw()};
+$('zin').onclick=()=>zoomBy(1.5);$('zout').onclick=()=>zoomBy(1/1.5);$('zres').onclick=()=>{zoomAll();draw()};
+['lyShade','lyDepth','lyObs','lyNetz'].forEach(k=>{$(k).checked=LS.get(k,$(k).checked);$(k).onchange=()=>{LS.set(k,$(k).checked);draw()}});
+let tapMode=null;
+function setTapMode(m,txt){tapMode=m;const b=$('modebar');b.style.display=m?'block':'none';b.textContent=txt||''}
+function tap(x,y){
+ if(!tapMode&&$('lyNetz').checked){for(const s of NETZ.st){const p=w2s(s.x,s.y),q=w2s(x,y);if(Math.hypot(p[0]-q[0],p[1]-q[1])<14){document.querySelector('.tabs button[data-p=mes]').click();verlaufSt=s.id;zeigeVerlauf();setTimeout(()=>$('vlBox').scrollIntoView({behavior:'smooth',block:'nearest'}),50);return}}}
+ if(activeTab==='str'&&!tapMode){if(isWater(x,y)){farbwolke(x,y);if(!flRun)flStart()}return}
+ if(tapMode==='pkt'||(!tapMode&&ST.seed==='pkt'&&activeTab==='sim')){if(!isWater(x,y)){zeigeMsg('Der Startpunkt muss auf dem Wasser liegen.',true);return}ST.pkt=[x,y];save();setTapMode(null);$('pktHint').textContent='Startpunkt gesetzt. Tippe erneut auf die Karte, um ihn zu verschieben.';draw();return}
+ if(tapMode==='obs'){setTapMode(null);neueObs(x,y,'Karte');return}
+ if(tapMode==='stat'){setTapMode(null);neueStelle(x,y,'Karte');return}
+}
+// ---------- Diagramm ----------
+const ch=$('chart'),cg=ch.getContext('2d');
+function drawChart(){
+ const r=ch.getBoundingClientRect(),W=r.width,H=r.height;if(!W)return;ch.width=Math.round(W*DPR);ch.height=Math.round(H*DPR);cg.setTransform(DPR,0,0,DPR,0,0);cg.clearRect(0,0,W,H);
+ const w=sim?sim.w:wind;const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ const ink=dark?'#e4eef0':'#10232b',mut=dark?'#9db2b8':'#5b6f76',lin=dark?'#25404a':'#d5e0e2';
+ if(!w){cg.fillStyle=mut;cg.font='13px system-ui';cg.fillText('Windverlauf erscheint nach der Berechnung.',8,H/2);return}
+ const t0=sim?sim.cfg.t0:w.t[0],t1=sim?sim.cfg.t1:w.t[w.t.length-1];const L=34,Rr=8,T=22,B=18,pw=W-L-Rr,ph=H-T-B;
+ let mx=10;for(let i=0;i<w.t.length;i++)if(w.t[i]>=t0-36e5&&w.t[i]<=t1+36e5)mx=Math.max(mx,kn(w.g[i]||0),kn(w.u[i]));mx=Math.ceil(mx/5)*5;
+ const X=t=>L+(t-t0)/(t1-t0)*pw,Y=v=>T+ph-v/mx*ph;
+ cg.strokeStyle=lin;cg.lineWidth=1;cg.fillStyle=mut;cg.font='11px system-ui';cg.textAlign='right';
+ for(let v=0;v<=mx;v+=mx>20?10:5){cg.beginPath();cg.moveTo(L,Y(v));cg.lineTo(W-Rr,Y(v));cg.stroke();cg.fillText(v,L-5,Y(v)+4)}
+ cg.textAlign='left';cg.fillText('kn',2,T-8);
+ cg.textAlign='center';const hs=(t1-t0)/36e5>30?12:(t1-t0)/36e5>12?6:3;
+ for(let t=Math.ceil(t0/(hs*36e5))*hs*36e5;t<=t1;t+=hs*36e5){const d=new Date(t);cg.fillText(d.getHours()===0?d.toLocaleDateString('de-DE',{weekday:'short'}):d.getHours()+' h',X(t),H-4)}
+ cg.save();cg.beginPath();cg.rect(L,0,pw,H);cg.clip();
+ const line=(arr,col,wd)=>{cg.strokeStyle=col;cg.lineWidth=wd;cg.beginPath();let f=true;for(let i=0;i<w.t.length;i++){const p=[X(w.t[i]),Y(kn(arr[i]||0))];f?cg.moveTo(...p):cg.lineTo(...p);f=false}cg.stroke()};
+ line(w.g,dark?'#4a6a74':'#b9c9cd',1.5);line(w.u,dark?'#6cc3e6':'#0d4f6e',2.2);
+ cg.restore();
+ // Richtungspfeile
+ cg.fillStyle=ink;const ds=(t1-t0)/36e5>30?6:(t1-t0)/36e5>12?3:1;
+ for(let t=Math.ceil(t0/(ds*36e5))*ds*36e5;t<=t1;t+=ds*36e5){const q=windAt(w,t),x=X(t);cg.save();cg.translate(x,10);cg.rotate((q.d+180)*DEG);cg.beginPath();cg.moveTo(0,-6);cg.lineTo(4,4);cg.lineTo(0,2);cg.lineTo(-4,4);cg.closePath();cg.fill();cg.restore()}
+ if(sim){const x=X(sim.snaps[curSnap].t);cg.strokeStyle='#c8432b';cg.lineWidth=2;cg.beginPath();cg.moveTo(x,T-2);cg.lineTo(x,T+ph);cg.stroke()}
+}
+// ---------- Bedienung ----------
+let activeTab='sim';
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
+function save(){LS.set('st',ST)}
+function zeigeMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
+$('matSeg').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
+function syncUI(){
+ document.querySelectorAll('#matSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mat));$('matHint').textContent=MAT[ST.mat].hint;
+ document.querySelectorAll('#zeitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.z===ST.zeit));
+ document.querySelectorAll('#seedSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===ST.seed));
+ $('startW').style.display=ST.zeit==='frei'?'block':'none';$('handRow').style.display=ST.zeit==='hand'?'grid':'none';$('pktRow').style.display=ST.seed==='pkt'?'block':'none';
+ $('dauer').value=ST.dauer;$('hKn').value=ST.hKn;$('hDir').value=ST.hDir;$('fDefl').value=ST.defl;$('fK').value=ST.K;$('fN').value=ST.N;$('laufend').checked=ST.laufend;
+ $('fWind').value=ST.cMat&&ST.cMat[ST.mat]!=null?ST.cMat[ST.mat]:MAT[ST.mat].c;
+}
+$('matSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.mat=b.dataset.m;save();syncUI()};
+$('zeitSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.zeit=b.dataset.z;save();syncUI()};
+$('seedSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.seed=b.dataset.s;save();syncUI();if(ST.seed==='pkt'&&!ST.pkt)setTapMode('pkt','Tippe auf den See, um den Startpunkt zu setzen');else setTapMode(null);draw()};
+const num=(id,k,mn,mx)=>$(id).onchange=()=>{let v=parseFloat($(id).value);if(isNaN(v))v=mn;ST[k]=Math.max(mn,Math.min(mx,v));$(id).value=ST[k];save();draw()};
+num('hKn','hKn',0,60);num('hDir','hDir',0,359);num('fDefl','defl',-45,45);num('fK','K',0,2);num('fN','N',500,12000);
+$('fWind').onchange=()=>{const v=Math.max(0.5,Math.min(8,parseFloat($('fWind').value)||MAT[ST.mat].c));ST.cMat=ST.cMat||{};ST.cMat[ST.mat]=v;save();syncUI()};
+$('dauer').onchange=()=>{ST.dauer=+$('dauer').value;save()};$('laufend').onchange=()=>{ST.laufend=$('laufend').checked;save()};
+const toLocalInput=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
+$('start').value=toLocalInput(Date.now()-48*36e5);
+function zeitraum(){const h=ST.dauer*36e5,now=Math.floor(Date.now()/6e5)*6e5;
+ if(ST.zeit==='rueck')return[now-h,now];if(ST.zeit==='vor')return[now,now+h];
+ if(ST.zeit==='frei'){const s=Date.parse($('start').value);if(isNaN(s))throw new Error('Bitte einen Beginn wählen.');return[s,s+h]}
+ return[now,now+h]}
+async function rechne(){
+ zeigeMsg('');let t0,t1;try{[t0,t1]=zeitraum()}catch(e){zeigeMsg(e.message,true);return}
+ if(ST.seed==='pkt'&&!ST.pkt){zeigeMsg('Bitte zuerst einen Startpunkt auf der Karte setzen.',true);setTapMode('pkt','Tippe auf den See, um den Startpunkt zu setzen');return}
+ $('run').disabled=true;$('busy').style.display='flex';
+ try{
+  let w;
+  if(ST.zeit==='hand')w=handWind(t0,t1,ST.hKn,ST.hDir);
+  else{try{w=await holeWind(t0,t1)}catch(e){throw new Error((e.message||'Keine Verbindung')+' – ohne Netz geht „Wind von Hand“.')}}
+  wind=w;
+  await new Promise(r=>setTimeout(r,20));
+  const M=Object.assign({},MAT[ST.mat]);
+  const cfg={mat:ST.mat,t0,t1,N:ST.N,K:ST.K,defl:ST.defl,pkt:ST.seed==='pkt'?ST.pkt:null,laufend:ST.seed==='pkt'&&ST.laufend,seed:12345};
+  const cOld=MAT[ST.mat].c;MAT[ST.mat].c=ST.cMat&&ST.cMat[ST.mat]!=null?ST.cMat[ST.mat]:cOld;
+  try{sim=simuliere(cfg,w)}finally{MAT[ST.mat].c=cOld}
+  sim.cUsed=ST.cMat&&ST.cMat[ST.mat]!=null?ST.cMat[ST.mat]:cOld;
+  curSnap=sim.snaps.length-1;$('tSl').max=curSnap;$('tSl').value=curSnap;zeitLabel();
+  ergebnis();draw();drawChart();
+  $('hstat').textContent=MAT[ST.mat].n+' · '+fmtT(t1);
+ }catch(e){zeigeMsg(e.message,true)}
+ finally{$('run').disabled=false;$('busy').style.display='none'}
+}
+$('run').onclick=rechne;
+function zeitLabel(){if(!sim)return;const S=sim.snaps[curSnap];$('tlab').textContent=fmtT(S.t)}
+$('tSl').oninput=()=>{curSnap=+$('tSl').value;zeitLabel();draw();drawChart()};
+let playT=0;$('playB').onclick=()=>{if(!sim)return;if(playT){clearInterval(playT);playT=0;$('playB').textContent='▶';return}if(curSnap>=sim.snaps.length-1)curSnap=0;$('playB').textContent='❚❚';
+ playT=setInterval(()=>{curSnap++;if(curSnap>=sim.snaps.length-1){curSnap=sim.snaps.length-1;clearInterval(playT);playT=0;$('playB').textContent='▶'}$('tSl').value=curSnap;zeitLabel();draw();drawChart()},matchMedia('(prefers-reduced-motion: reduce)').matches?250:70)};
+// ---------- Ergebnis ----------
+function auswertung(s){
+ const S=s.snaps[s.snaps.length-1],by={};let bea=0;
+ segs.forEach((g,i)=>{const v=S.seg[i];if(!v)return;bea+=v;const o=by[g.n]||(by[g.n]={n:g.n,v:0,vb:0,vh:0,x:0,y:0,w:0});o.v+=v;if(g.bad)o.vb+=v;if(g.hafen)o.vh+=v;o.x+=g.mx*v;o.y+=g.my*v;o.w+=v});
+ const list=Object.values(by).sort((a,b)=>b.v-a.v);for(const o of list){o.bad=o.vb>=o.v*0.5||/strand/i.test(o.n);o.hafen=o.vh>=o.v*0.5||/Hafen/.test(o.n)}
+ let fl=0,sub=0;for(let i=0;i<s.N;i++){if(S.st[i]===0)fl++;else if(S.st[i]===2)sub++}
+ // mittlerer Wind
+ let ve=0,vn=0,us=0,n=0,Tm=0,Tn=0;for(let t=s.cfg.t0;t<=s.cfg.t1;t+=36e5){const q=windAt(s.w,t);ve+=-q.u*Math.sin(q.d*DEG);vn+=-q.u*Math.cos(q.d*DEG);us+=q.u;n++}
+ for(let i=0;i<s.w.t.length;i++)if(s.w.T[i]!=null&&s.w.t[i]>=s.cfg.t0&&s.w.t[i]<=s.cfg.t1){Tm+=s.w.T[i];Tn++}
+ const md=(Math.atan2(-ve,-vn)/DEG+360)%360,stab=Math.hypot(ve,vn)/Math.max(1e-6,us);
+ return{list,bea,fl,sub,rel:S.rel,um:us/n,md,stab,Tm:Tn?Tm/Tn:null};
+}
+function ergebnis(){
+ const A=auswertung(sim),c=sim.cfg,M=MAT[c.mat],tot=Math.max(1,A.rel);
+ const pct=v=>Math.round(v/tot*100);
+ const top=A.list.slice(0,8),mx=top.length?top[0].v:1;
+ const badeT=A.list.filter(l=>l.bad&&l.v/tot>=0.03);
+ let satz=`Wind im Mittel ${A.stab>0.6?'aus '+rname(A.md)+' ('+Math.round(A.md)+'°)':'aus wechselnden Richtungen'}, ${fmt1(A.um)} m/s (${Math.round(kn(A.um))} kn). `;
+ satz+=`Nach ${Math.round((c.t1-c.t0)/36e5)} Stunden sind ${pct(A.bea)} % am Ufer angekommen, ${pct(A.fl)} % treiben noch`+(A.sub?`, ${pct(A.sub)} % sind abgetaucht`:'')+'.';
+ let h=`<h2>${esc(M.n)}: ${esc(fmtT(c.t0))} bis ${esc(fmtT(c.t1))}</h2><p class="big">${esc(satz)}</p>`;
+ if(top.length){h+=`<h2>Wo es sich sammelt</h2><div class="bars">`+top.map(l=>`<div class="b"><span>${esc(l.n)}${l.bad?'<span class="tag">Badestrand</span>':''}${l.hafen?'<span class="tag" style="background:#cfe3ee;color:#0d4f6e">Hafen</span>':''}</span><span class="t"><i style="width:${Math.max(3,l.v/mx*100)}%"></i></span><span class="v">${pct(l.v)} %</span></div>`).join('')+`</div><p class="hint">Anteil aller freigesetzten Teilchen. Auf der Karte zeigt das Farbband am Ufer, wo genau.</p>`}
+ else h+=`<p class="hint">Bisher ist nichts am Ufer angekommen. Bei wenig Wind bleibt der Stoff auf dem Wasser oder (Blaualgen) taucht ab.</p>`;
+ if(badeT.length)h+=`<div class="msg err" style="display:block">Betroffene Badestellen: ${badeT.map(l=>esc(l.n)+' ('+pct(l.v)+' %)').join(', ')}.${c.mat==='algen'?' Bei sichtbaren Algenteppichen dort nicht baden und Hunde fernhalten.':''}</div>`;
+ if(c.mat==='algen'&&A.Tm!=null)h+=`<p class="hint">Mittlere Lufttemperatur im Zeitraum: ${fmt1(A.Tm)} °C. ${A.Tm<12?'Für eine Blaualgenblüte ist es derzeit eher zu kalt.':A.Tm>20?'Warm genug für Blüten, wenn Nährstoffe da sind.':''}</p>`;
+ h+=`<h2>Einstellungen</h2><table><tr><td>Wind</td><td>${esc(sim.w.quelle)}</td></tr><tr><td>Windfaktor</td><td>${fmt1(sim.cUsed)} %</td></tr><tr><td>Freisetzung</td><td>${c.pkt?(c.laufend?'laufend am Punkt':'einmalig am Punkt'):'gleichmäßig auf dem See'}, ${c.N} Teilchen</td></tr><tr><td>Durchmischung</td><td>K = ${c.K.toLocaleString('de-DE')} m²/s, Ablenkung ${c.defl}°</td></tr></table>`;
+ h+=`<div class="row" style="margin-top:10px"><button class="btn" id="expErg">Ergebnis als CSV</button><button class="btn" id="toBeo">Beobachtung eintragen</button></div>`;
+ $('ergBox').innerHTML=h;
+ $('expErg').onclick=()=>{const rows=[['abschnitt','anteil_prozent','teilchen','badestrand','x_revier','y_revier']].concat(A.list.map(l=>[l.n,pct(l.v),l.v,l.bad?'ja':'nein',Math.round(l.x/l.w),Math.round(l.y/l.w)]));download('driftkoje-ergebnis.csv',csv(rows),'text/csv')};
+ $('toBeo').onclick=()=>document.querySelector('.tabs button[data-p=beo]').click();
+}
+// ---------- Beobachtungen ----------
+let OBS=LS.get('obs',[]);let pendObs=null;
+const OBSCOL={'Blaualgen':'#3f9b2a','Schaum':'#9fb4ba','Laub/Pollen':'#b5822b','Müll/Treibgut':'#d0477a','Ölfilm':'#5b4a8a','Sonstiges':'#555'};
+const OBSMAT={'Blaualgen':'algen','Schaum':'laub','Laub/Pollen':'laub','Müll/Treibgut':'plastik','Ölfilm':'oel','Sonstiges':'plastik'};
+$('obsMap').onclick=()=>{setTapMode('obs','Tippe auf die Stelle der Beobachtung');if(innerWidth<=820)$('mapw').scrollIntoView({behavior:'smooth'})};
+$('obsGps').onclick=()=>{if(!navigator.geolocation){alertBox('Dein Gerät bietet kein GPS an.');return}$('obsGps').disabled=true;
+ navigator.geolocation.getCurrentPosition(p=>{$('obsGps').disabled=false;const [E,N]=ll2utm(p.coords.latitude,p.coords.longitude),x=E-OE,y=N-ON;
+  if(gIdx(x,y)<0){alertBox('Du bist nicht am Cospudener See (oder das GPS ist ungenau). Setz die Stelle lieber auf der Karte.');return}neueObs(x,y,'GPS ±'+Math.round(p.coords.accuracy)+' m')},
+  e=>{$('obsGps').disabled=false;alertBox('Kein GPS-Standort: '+e.message)},{enableHighAccuracy:true,timeout:15000})};
+function alertBox(t){const l=$('obsList');l.insertAdjacentHTML('afterbegin',`<div class="msg err" style="display:block">${esc(t)}</div>`);setTimeout(()=>{const m=l.querySelector('.msg');m&&m.remove()},6000)}
+function neueObs(x,y,quelle){pendObs={x,y,quelle};const [ns,d]=naechsterSeg(x,y);$('obsPos').textContent=`Stelle: ${segs[ns].n}${d>60?' (auf dem Wasser, '+Math.round(d)+' m vom Ufer)':''} · ${quelle}`;$('oZeit').value=toLocalInput(Date.now());$('oNote').value='';$('obsForm').style.display='block';
+ document.querySelector('.tabs button[data-p=beo]').click();if(innerWidth<=820)$('obsForm').scrollIntoView({behavior:'smooth'});draw()}
+$('oAbb').onclick=()=>{pendObs=null;$('obsForm').style.display='none';draw()};
+$('obsForm').onsubmit=e=>{e.preventDefault();if(!pendObs)return;const t=Date.parse($('oZeit').value)||Date.now();
+ OBS.unshift({id:Date.now().toString(36),t,typ:$('oTyp').value,st:+$('oSt').value,x:Math.round(pendObs.x*10)/10,y:Math.round(pendObs.y*10)/10,note:$('oNote').value.trim(),quelle:pendObs.quelle});
+ LS.set('obs',OBS);pendObs=null;$('obsForm').style.display='none';zeigeObs();draw()};
+function zeigeObs(){
+ const l=$('obsList');if(!OBS.length){l.innerHTML='<p class="hint">Noch keine Beobachtungen.</p>';return}
+ const stx=['','wenig','deutlich','viel'];
+ l.innerHTML=OBS.map(o=>{const [ns]=naechsterSeg(o.x,o.y);return`<div class="obs" data-id="${esc(o.id)}"><b style="color:${OBSCOL[o.typ]||'inherit'}">${esc(o.typ)}</b> · ${esc(stx[o.st]||'')} · ${esc(segs[ns].n)}<br><span class="res">${esc(fmtT(o.t))}${o.note?' · '+esc(o.note):''}</span>${o.check?`<div class="res"><b>Modell:</b> ${esc(o.check)}</div>`:''}<div class="a"><button class="btn" data-a="chk">Mit Modell prüfen</button><button class="btn" data-a="zeig">Auf Karte</button><button class="btn" data-a="del">Löschen</button></div></div>`}).join('');
+}
+$('obsList').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.obs').dataset.id,o=OBS.find(q=>q.id===id);if(!o)return;
+ if(b.dataset.a==='del'){if(b.dataset.sure){OBS=OBS.filter(q=>q!==o);LS.set('obs',OBS);zeigeObs();draw()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?'}return}
+ if(b.dataset.a==='zeig'){view.cx=o.x;view.cy=o.y;view.s=Math.max(view.s,0.6);draw();if(innerWidth<=820)$('mapw').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.a==='chk'){b.disabled=true;b.textContent='Rechne …';try{o.check=await pruefeObs(o);LS.set('obs',OBS)}catch(err){o.check='nicht möglich: '+err.message}zeigeObs()}
+};
+async function pruefeObs(o){
+ const t1=o.t,t0=t1-24*36e5,w=await holeWind(t0,t1);const mat=OBSMAT[o.typ]||'plastik';
+ const s=simuliere({mat,t0,t1,N:3000,K:0.15,defl:ST.defl,pkt:null,laufend:false,seed:777},w);const S=s.snaps[s.snaps.length-1];
+ const [ns,d]=naechsterSeg(o.x,o.y);
+ if(d<=60){
+  // Abschnitt ±1 im selben Ring gegen alle anderen Fenster
+  const win=i=>{const r=segs[i].ring;let v=S.seg[i];for(const j of [i-1,i+1])if(segs[j]&&segs[j].ring===r)v+=S.seg[j];return v};
+  const mine=win(ns),all=segs.map((_,i)=>win(i)),rank=1+all.filter(v=>v>mine).length,pc=Math.round(rank/segs.length*100);
+  return `${mine?'Hier sammeln sich '+fmt1(mine/30)+' % der Teilchen':'Hier kam im Modell nichts an'}. Rang ${rank} von ${segs.length} Uferabschnitten (${pc<=10?'Treffer, obere 10 %':pc<=25?'gut, obere 25 %':pc<=50?'mittel':'Modell sieht hier wenig'}). Wind 24 h vorher im Mittel ${Math.round(kn(auswertung(s).um))} kn aus ${rname(auswertung(s).md)}.`;
+ }else{
+  let near=0,fl=0;for(let i=0;i<s.N;i++)if(S.st[i]===0){fl++;if(Math.hypot(S.x[i]-o.x,S.y[i]-o.y)<150)near++}
+  const area=4.39e6,exp=fl*Math.PI*150*150/area,f=exp>0?near/exp:0;
+  return `Auf dem Wasser: ${near} Teilchen im Umkreis von 150 m, das ist ${fmt1(f)}-mal so dicht wie im Seemittel (${f>=1.5?'Treffer':f>=0.7?'durchschnittlich':'Modell sieht hier wenig'}).`;
+ }
+}
+function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n')}
+let DLC=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLC=d}).catch(()=>{})}catch(e){}
+function download(name,text,type){if(DLC){DLC.save({filename:name,data:text}).catch(()=>{});return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('expCsv').onclick=()=>{const rows=[['zeit','typ','menge','x_revier','y_revier','ostwert_utm33','nordwert_utm33','breite','laenge','uferabschnitt','notiz','quelle','modell']];
+ for(const o of OBS){const E=o.x+OE,N=o.y+ON,[la,lo]=utm2ll(E,N);rows.push([new Date(o.t).toISOString(),o.typ,o.st,o.x,o.y,E.toFixed(1),N.toFixed(1),la.toFixed(6),lo.toFixed(6),segs[naechsterSeg(o.x,o.y)[0]].n,o.note,o.quelle,o.check||''])}
+ download('driftkoje-beobachtungen.csv',csv(rows),'text/csv')};
+$('expJson').onclick=()=>download('driftkoje-beobachtungen.json',JSON.stringify({app:'Driftkoje',crs:'EPSG:25833',ursprung:[OE,ON],beobachtungen:OBS},null,1),'application/json');
+$('impJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=(j.beobachtungen||j).filter(o=>o&&typeof o.x==='number'&&typeof o.y==='number'&&o.t);let n=0;
+ for(const o of arr)if(!OBS.some(q=>q.id===o.id)){OBS.push({id:String(o.id||Date.now().toString(36)+n),t:+o.t||Date.parse(o.t),typ:String(o.typ||'Sonstiges'),st:+o.st||2,x:o.x,y:o.y,note:String(o.note||''),quelle:String(o.quelle||'Import'),check:o.check?String(o.check):undefined});n++}
+ OBS.sort((a,b)=>b.t-a.t);LS.set('obs',OBS);zeigeObs();draw();alertBox(n+' Beobachtungen eingelesen.')}catch(err){alertBox('Datei nicht lesbar: '+err.message)}e.target.value=''};
+// ---------- Strömung ----------
+const FL=Object.assign({dir:240,kn:12,ebene:'saeule',farbe:'herkunft',zr:5,n:innerWidth<820?6000:10000,pfeile:true},LS.get('fl',{}));
+let flow=null,flRun=false,flRaf=0,FP=null;
+function wetIndex(){
+ if(wetIndex.c)return wetIndex.c;const n=NX*NY,id=new Int32Array(n).fill(-1),list=[];
+ for(let i=0;i<n;i++)if(cls[i]===8){id[i]=list.length;list.push(i)}
+ return wetIndex.c={id,list:Int32Array.from(list)};
+}
+function flowField(dir,knv){
+ const key=Math.round(dir)+'_'+Math.round(knv*10);if(flow&&flow.key===key)return flow;
+ const {id,list}=wetIndex(),m=list.length,W=knv/1.943844,F=shelter(Math.round(dir/5)%72);
+ const H=new Float32Array(m);for(let k=0;k<m;k++)H[k]=Math.max(1,dep[list[k]]);
+ const ang=(dir+180)*DEG,ex=Math.sin(ang),ey=Math.cos(ang);
+ const tH=new Float32Array(m);for(let k=0;k<m;k++){const f=F[list[k]];tH[k]=1.2*1.3e-3*(W*f)*(W*f)/1000/H[k]}
+ const nb=(k,dc,dr)=>{const i=list[k],c=i%NX+dc,r=(i/NX|0)+dr;if(c<0||r<0||c>=NX||r>=NY)return -1;return id[r*NX+c]};
+ // Nachbarn: O, W, N, S
+ const NB=new Int32Array(m*4);for(let k=0;k<m;k++){NB[k*4]=nb(k,1,0);NB[k*4+1]=nb(k,-1,0);NB[k*4+2]=nb(k,0,1);NB[k*4+3]=nb(k,0,-1)}
+ // rechte Seite: Rotation von tau/(rho H)
+ const rhs=new Float64Array(m),dx=CS;
+ for(let k=0;k<m;k++){const e=NB[k*4],w=NB[k*4+1],nN=NB[k*4+2],s=NB[k*4+3];
+  const ty=j=>(j<0?tH[k]:tH[j])*ey,tx=j=>(j<0?tH[k]:tH[j])*ex;
+  rhs[k]=(ty(e)-ty(w))/(2*dx)-(tx(nN)-tx(s))/(2*dx)}
+ // Matrix: (A psi)_k = sum a (psi_k - psi_j)/dx²,  a = r/Hf²
+ const r=FLR,co=new Float64Array(m*4),dg=new Float64Array(m);
+ for(let k=0;k<m;k++)for(let q=0;q<4;q++){const j=NB[k*4+q],hf=j<0?H[k]:0.5*(H[k]+H[j]),a=r/(hf*hf)/(dx*dx);co[k*4+q]=a;dg[k]+=a}
+ const Ax=(x,y)=>{for(let k=0;k<m;k++){let s=dg[k]*x[k];for(let q=0;q<4;q++){const j=NB[k*4+q];if(j>=0)s-=co[k*4+q]*x[j]}y[k]=s}};
+ const psi=new Float64Array(m),R=Float64Array.from(rhs),z=new Float64Array(m),p=new Float64Array(m),Ap=new Float64Array(m);
+ let bn=0;for(let k=0;k<m;k++)bn+=rhs[k]*rhs[k];bn=Math.sqrt(bn)||1;
+ for(let k=0;k<m;k++){z[k]=R[k]/dg[k];p[k]=z[k]}
+ let rz=0;for(let k=0;k<m;k++)rz+=R[k]*z[k];let it=0;
+ for(;it<3000;it++){Ax(p,Ap);let pAp=0;for(let k=0;k<m;k++)pAp+=p[k]*Ap[k];const al=rz/pAp;let rn=0;
+  for(let k=0;k<m;k++){psi[k]+=al*p[k];R[k]-=al*Ap[k];rn+=R[k]*R[k]}
+  if(Math.sqrt(rn)<1e-7*bn)break;let rz2=0;for(let k=0;k<m;k++){z[k]=R[k]/dg[k];rz2+=R[k]*z[k]}const be=rz2/rz;rz=rz2;for(let k=0;k<m;k++)p[k]=z[k]+be*p[k]}
+ // Geschwindigkeit u = (dpsi/dy)/H, v = -(dpsi/dx)/H
+ const u=new Float32Array(NX*NY),v=new Float32Array(NX*NY);let mx=0;
+ const ps=j=>j<0?0:psi[j];
+ for(let k=0;k<m;k++){const i=list[k];const uu=(ps(NB[k*4+2])-ps(NB[k*4+3]))/(2*dx)/H[k],vv=-(ps(NB[k*4])-ps(NB[k*4+1]))/(2*dx)/H[k];u[i]=uu;v[i]=vv;const s=Math.hypot(uu,vv);if(s>mx)mx=s}
+ const sp=[];for(let k=0;k<m;k++){const i=list[k];sp.push(Math.hypot(u[i],v[i]))}sp.sort((a,b)=>a-b);
+ return flow={key,dir,kn:knv,u,v,mx,it,F,W,p50:sp[m>>1],p95:sp[Math.floor(m*.95)]};
+}
+const FLR=6e-4;
+function velAt(x,y){const fx=(x-X0)/CS-0.5,fy=(y-Y0)/CS-0.5,c=Math.floor(fx),r=Math.floor(fy),tx=fx-c,ty=fy-r;
+ if(c<0||r<0||c>=NX-1||r>=NY-1)return[0,0];const i=r*NX+c,U=flow.u,V=flow.v;
+ return[(U[i]*(1-tx)+U[i+1]*tx)*(1-ty)+(U[i+NX]*(1-tx)+U[i+NX+1]*tx)*ty,(V[i]*(1-tx)+V[i+1]*tx)*(1-ty)+(V[i+NX]*(1-tx)+V[i+NX+1]*tx)*ty]}
+const HERK=['#2b6cb0','#2aa5a0','#4f9a2f','#d9a521','#e0662f','#c2306b','#ff2bd6','#00c2f0','#8a3ffc'];
+function flSpawn(){
+ const n=FL.n,R=rng(99),x=new Float32Array(n),y=new Float32Array(n),c=new Uint8Array(n),st=new Uint8Array(n);
+ for(let i=0;i<n;i++){for(;;){const px=MK.x0+R()*MK.nx*MK.cs,py=MK.y0+R()*MK.ny*MK.cs;if(isWater(px,py)){x[i]=px;y[i]=py;break}}}
+ FP={x,y,c,st,R,t:0};flFarben(true);fxClear();if(FL.quellen)flQuellenInit();
+}
+function flFarben(neu){
+ if(!FP)return;const a=(FL.dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a);
+ if(neu){let lo=1e9,hi=-1e9;for(const q of D.lake){const s=q[0]*ex+q[1]*ey;lo=Math.min(lo,s);hi=Math.max(hi,s)}
+  for(let i=0;i<FP.x.length;i++){const s=(FP.x[i]*ex+FP.y[i]*ey-lo)/(hi-lo);FP.c[i]=Math.min(5,Math.floor(s*6))}}
+}
+function farbwolke(x,y){if(!FP)flSpawn();const n=Math.min(900,FP.x.length);for(let k=0;k<n;k++){const i=Math.floor(FP.R()*FP.x.length);for(let t=0;t<20;t++){const a=FP.R()*2*Math.PI,rr=Math.sqrt(FP.R())*60,px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;if(isWater(px,py)){FP.x[i]=px;FP.y[i]=py;FP.c[i]=6;FP.st[i]=0;break}}}}
+// Auftrieb-Abschätzung (Wedderburn)
+function fetchLen(dir){const a=(dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a);let lo=1e9,hi=-1e9;for(const q of D.lake){const s=q[0]*ex+q[1]*ey;lo=Math.min(lo,s);hi=Math.max(hi,s)}return{L:hi-lo,lo,hi,ex,ey}}
+function rhoW(T){return 1000*(1-(T+288.9414)/(508929.2*(T+68.12963))*(T-3.9863)**2)}
+function wedderburn(Ts,Th,h,Ums,dir){
+ const f=fetchLen(dir),drho=rhoW(Th)-rhoW(Ts),gp=9.81*Math.max(drho,0)/1000,us2=1.2*1.3e-3*Ums*Ums/1000;
+ if(us2<=0)return{W:Infinity,L:f.L,dh:0,f};const W=gp*h*h/(us2*f.L);return{W,L:f.L,dh:h/W,f,gp,us2};
+}
+function schichtLage(){ // aktuelle Schichtung aus Modell oder Sommer-Annahme
+ if(lake1&&lake1.rec.length){const r=lake1.rec[Math.min(lake1.rec.length-1,curDay)];if(r.th!=null)return{Ts:r.T[0],Th:r.T[r.T.length-1],h:r.mix,quelle:'Schichtungsmodell, '+fmtT(r.t)};return{Ts:r.T[0],Th:r.T[0],h:null,quelle:'Schichtungsmodell, '+fmtT(r.t)}}
+ return{Ts:22,Th:7,h:7,quelle:'typische Sommerlage (Schichtung noch nicht berechnet)'};
+}
+let tempFeld=null;
+function bauTempFeld(){
+ const L=schichtLage(),{id,list}=wetIndex();tempFeld=new Float32Array(NX*NY);
+ if(L.h==null){tempFeld.fill(L.Ts);return{L,wb:null}}
+ const wb=wedderburn(L.Ts,L.Th,L.h,FL.kn/1.943844,FL.dir),f=wb.f,mid=(f.lo+f.hi)/2;
+ for(const i of list){const x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,s=((x*f.ex+y*f.ey)-mid)/(f.L/2);
+  const hz=L.h+s*Math.min(wb.dh/2,L.h*3);const k=Math.max(0,Math.min(1,(hz+1)/3));tempFeld[i]=L.Th+(L.Ts-L.Th)*k}
+ return{L,wb};
+}
+const tCol=t=>{const k=Math.max(0,Math.min(1,(t-4)/22));return`hsl(${230-230*k},75%,${45+8*Math.sin(k*3)}%)`};
+const vCol=s=>{const k=Math.max(0,Math.min(1,s/Math.max(0.005,flow.p95)));return`hsl(${220-170*k},80%,${40+20*k}%)`};
+// Overlay-Canvas für Spuren
+const fx=$('fx'),fxc=fx.getContext('2d');
+function fxClear(){fx.width=cv.width;fx.height=cv.height}
+function flStep(){
+ if(FP.qs)flQuellenEmit();
+ const dt=FL.zr*60,W=flow.W,F=flow.F,a=(FL.dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a),surf=FL.ebene==='oben',sig=Math.sqrt(2*0.03*dt);
+ const n=FP.x.length;fxc.setTransform(DPR,0,0,DPR,0,0);
+ fxc.globalCompositeOperation='destination-out';fxc.fillStyle='rgba(0,0,0,.10)';fxc.fillRect(0,0,VW,VH);fxc.globalCompositeOperation='source-over';
+ fxc.lineWidth=1.3;const groups={};
+ for(let i=0;i<n;i++){if(FP.st[i])continue;const x0=FP.x[i],y0=FP.y[i];
+  let [u1,v1]=velAt(x0,y0);let [u2,v2]=velAt(x0+u1*dt/2,y0+v1*dt/2);
+  let wx=0,wy=0;if(surf){const gi=gIdx(x0,y0),f=gi<0?1:F[gi];wx=ex*0.02*W*f;wy=ey*0.02*W*f}
+  const nx=x0+(u2+wx)*dt+(FP.R()-.5)*sig*1.7,ny=y0+(v2+wy)*dt+(FP.R()-.5)*sig*1.7;
+  if(isWater(nx,ny)){FP.x[i]=nx;FP.y[i]=ny}else if(surf){FP.st[i]=1;continue}else continue;
+  const col=FL.farbe==='herkunft'||FP.c[i]>=6?HERK[FP.c[i]]:FL.farbe==='tempo'?vCol(Math.hypot(u2,v2)):tCol(tempFeld?tempFeld[gIdx(nx,ny)]||0:0);
+  (groups[col]||(groups[col]=[])).push(x0,y0,nx,ny)}
+ for(const col in groups){const g=groups[col];fxc.strokeStyle=col;fxc.beginPath();for(let k=0;k<g.length;k+=4){const p=w2s(g[k],g[k+1]),q=w2s(g[k+2],g[k+3]);fxc.moveTo(p[0],p[1]);fxc.lineTo(q[0]+.01,q[1])}fxc.stroke()}
+ if(surf){fxc.fillStyle='rgba(16,35,43,.55)';for(let i=0;i<n;i++)if(FP.st[i]===1){const p=w2s(FP.x[i],FP.y[i]);fxc.fillRect(p[0]-1,p[1]-1,2,2)}}
+ FP.t+=dt;$('flZeit').textContent=`${Math.floor(FP.t/3600)} h ${String(Math.floor(FP.t%3600/60)).padStart(2,'0')} min simuliert`;
+}
+function flTick(){if(!flRun||activeTab!=='str'){flRaf=0;return}flStep();flRaf=requestAnimationFrame(flTick)}
+function flStart(){if(!FP)flSpawn();flowField(FL.dir,FL.kn);if(FL.farbe==='temp')bauTempFeld();flRun=true;$('flPlay').textContent='❚❚ Pause';if(!flRaf)flRaf=requestAnimationFrame(flTick)}
+function flStop(){flRun=false;$('flPlay').textContent='▶ Start'}
+function flInfo(){
+ const f=flowField(FL.dir,FL.kn),T=bauTempFeld(),wb=T.wb;
+ let h=`Strömung typisch ${fmt1(f.p50*100)} cm/s, an Kanten und in flachen Ecken bis ${fmt1(f.p95*100)} cm/s. Strömungsschatten hinter Ufer, Wald und Halbinseln drehen das Wasser zu Wirbeln.`;
+ if(wb){const W=wb.W;h+=` Wedderburn-Zahl ${W>99?'>99':fmt1(W)}: `+(W<0.5?'kaltes, sauerstoffarmes Tiefenwasser kann am Luv-Ufer aufsteigen (Auftrieb).':W<3?'die Sprungschicht kippt deutlich, am Luv-Ufer kommt sie nahe an die Oberfläche.':W<10?'die Sprungschicht neigt sich leicht.':'die Schichtung bleibt stabil.')+` Annahme: ${T.L.quelle}. Den Tag wählst du im Reiter Schichtung.`}
+ else h+=` Der See ist durchmischt (${T.L.quelle}), es gibt keine Sprungschicht, die kippen könnte. Wähl im Reiter Schichtung einen Sommertag, um Auftrieb zu sehen.`;
+ $('flInfo').textContent=h;draw();
+}
+// ---------- Schichtung (1D-Seemodell) ----------
+const SC=Object.assign({secchi:4,troph:'meso',Ck:2.0},LS.get('sc',{}));
+const TROPH={oligo:{n:'nährstoffarm (oligotroph)',P:0.15,R:0.03,S:0.25},meso:{n:'mittel (mesotroph)',P:0.3,R:0.06,S:0.5},eu:{n:'nährstoffreich (eutroph)',P:1.0,R:0.15,S:1.0}};
+let lake1=null,curDay=0,MESS=LS.get('mess',[]);
+function hypso(){
+ if(hypso.c)return hypso.c;const dz=0.5,{list}=wetIndex();let zmax=0;for(const i of list)zmax=Math.max(zmax,dep[i]);const nz=Math.ceil(zmax/dz);
+ const A=new Float64Array(nz+1);for(let k=0;k<=nz;k++){const z=k*dz;let c=0;for(const i of list){const d=dep[i]+0.5;if(k===0||d>z)c++}A[k]=c*CS*CS}A[nz]=0;
+ const V=new Float64Array(nz),zc=new Float64Array(nz);for(let k=0;k<nz;k++){V[k]=dz*(A[k]+A[k+1])/2;zc[k]=(k+.5)*dz}
+ return hypso.c={dz,nz,A,V,zc,zmax};
+}
+const Cs=T=>{const K=T+273.15;return 0.987*Math.exp(-139.34411+1.575701e5/K-6.642308e7/K**2+1.2438e10/K**3-8.621949e11/K**4)};
+async function holeMet(t0,t1){
+ const now=Date.now(),v='temperature_2m,dew_point_2m,wind_speed_10m,wind_direction_10m,shortwave_radiation,cloud_cover',ll=`latitude=${CENTER[0].toFixed(4)}&longitude=${CENTER[1].toFixed(4)}`;
+ const d=x=>new Date(x).toISOString().slice(0,10),out={};
+ const add=j=>{const h=j.hourly;h.time.forEach((s,i)=>{if(h.temperature_2m[i]==null)return;out[Date.parse(s+'Z')]=[h.temperature_2m[i],h.dew_point_2m[i],h.wind_speed_10m[i],h.wind_direction_10m[i],h.shortwave_radiation[i],h.cloud_cover[i]]})};
+ const aEnd=Math.min(t1,now-6*864e5);
+ if(aEnd>t0){const key='met_'+d(t0)+'_'+d(aEnd);let j=null;try{j=JSON.parse(localStorage.getItem('drk_'+key))}catch(e){}
+  if(!j){const r=await fetch(`https://archive-api.open-meteo.com/v1/archive?${ll}&start_date=${d(t0)}&end_date=${d(aEnd)}&hourly=${v}&wind_speed_unit=ms&timezone=GMT`);if(!r.ok)throw new Error('Open-Meteo-Archiv antwortet nicht ('+r.status+')');j=await r.json();
+   try{for(const k of Object.keys(localStorage))if(k.startsWith('drk_met_'))localStorage.removeItem(k);localStorage.setItem('drk_'+key,JSON.stringify(j))}catch(e){}}
+  add(j)}
+ if(t1>now-8*864e5){const r=await fetch(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=${v}&wind_speed_unit=ms&timezone=GMT&past_days=10&forecast_days=7`);if(!r.ok)throw new Error('Open-Meteo antwortet nicht ('+r.status+')');add(await r.json())}
+ const ts=Object.keys(out).map(Number).filter(t=>t>=t0&&t<=t1).sort((a,b)=>a-b);
+ if(ts.length<48)throw new Error('Zu wenige Wetterdaten für diesen Zeitraum.');
+ // Lücken stündlich auffüllen
+ const M={t:[],v:[]};let k=0;for(let t=ts[0];t<=ts[ts.length-1];t+=36e5){while(k<ts.length-1&&ts[k+1]<=t)k++;M.t.push(t);M.v.push(out[t]||out[ts[k]])}
+ return M;
+}
+function simLake(M,cfg){
+ const {dz,nz,A,V,zc}=hypso(),T=new Float64Array(nz).fill(cfg.T0||4),C=new Float64Array(nz);for(let i=0;i<nz;i++)C[i]=0.97*Cs(T[i]);
+ const kd=1.7/cfg.secchi,TR=TROPH[cfg.troph],sig=5.67e-8,rc=4.18e6,dt=3600;let Er=0;const rec=[];let eis=0,Ta24=M.v[0][0];const SRC=cfg.src||[];
+ const mixRange=(a,b)=>{let vs=0,ts=0,cs=0;for(let i=a;i<=b;i++){vs+=V[i];ts+=T[i]*V[i];cs+=C[i]*V[i]}const tm=ts/vs,cm=cs/vs;for(let i=a;i<=b;i++){T[i]=tm;C[i]=cm}};
+ for(let h=0;h<M.t.length;h++){
+  const [Ta,Td0,U0,Wd,SW0,CC]=M.v[h],U=Math.max(0.5,U0||0),SW=Math.max(0,SW0||0),cc=(CC==null?60:CC)/100,Td=Td0==null?Ta-3:Td0,Ts=T[0];
+  const ea=6.112*Math.exp(17.67*Td/(Td+243.5)),es=6.112*Math.exp(17.67*Ts/(Ts+243.5)),TaK=Ta+273.15,TsK=Ts+273.15;
+  const epsA=Math.min(1,1.24*Math.pow(ea/TaK,1/7)*(1+0.17*cc*cc)),LWi=0.97*epsA*sig*TaK**4,LWo=0.97*sig*TsK**4;
+  const Hs=1.2*1005*1.3e-3*U*(Ts-Ta),LE=1.2*2.45e6*1.3e-3*U*0.622*(es-ea)/1013;
+  const SWn=SW*0.93,pen=0.55*SWn,Qs=0.45*SWn+LWi-LWo-Hs-LE;
+  T[0]+=Qs*A[0]*dt/(rc*V[0]);
+  for(let i=0;i<nz;i++){const F0=pen*Math.exp(-kd*i*dz),F1=pen*Math.exp(-kd*(i+1)*dz);T[i]+=(F0*A[i]-F1*A[i+1])*dt/(rc*V[i])}
+  if(T[0]<0){T[0]=0;eis++}
+  Ta24=Ta24*23/24+Ta/24;
+  for(const q of SRC){const vin=q.Q*dt;if(vin<=0)continue;const Tin=q.Tf(M.t[h],Ta24),Cin=q.Cf(Tin),rin=rhoW(Tin);let k=Math.min(nz-1,Math.floor((q.z0||0)/dz));
+   if(rin>rhoW(T[k])){while(k<nz-1&&rhoW(T[k+1])<rin)k++}else{while(k>0&&rhoW(T[k-1])>rin)k--}
+   T[k]=(T[k]*V[k]+Tin*vin)/(V[k]+vin);C[k]=(C[k]*V[k]+Cin*vin)/(V[k]+vin)}
+  // Sauerstoff: Produktion, Zehrung, Sediment
+  for(let i=0;i<nz;i++){const th=Math.pow(1.07,T[i]-20),I=pen*Math.exp(-kd*zc[i]);
+   const P=TR.P/12*th*I/(I+50),R=TR.R/24*th*C[i]/(C[i]+0.5),S=TR.S/24*th*(A[i]-A[i+1])/V[i]*C[i]/(C[i]+1);C[i]=Math.max(0,C[i]+P-R-S)}
+  const k600=(2.07+0.215*Math.pow(U,1.7))/100,Sc=Math.max(100,1800.6-120.1*T[0]+3.7818*T[0]**2-0.047608*T[0]**3),kO=k600*Math.sqrt(600/Sc);
+  C[0]+=Math.min(1,kO*A[0]/V[0])*(Cs(T[0])-C[0]);
+  // Konvektion
+  for(let i=0;i<nz-1;i++){if(rhoW(T[i])>rhoW(T[i+1])+1e-7){let b=i+1;let j=i;while(j>0&&rhoW(T[j-1])>=rhoW(T[j])-1e-7)j--;mixRange(j,b);let rm=rhoW(T[b]);while(b<nz-1&&rhoW(T[b+1])<rm){b++;mixRange(j,b);rm=rhoW(T[b])}i=b}}
+  // Windmischung (Energiebilanz)
+  const us=Math.sqrt(1.2*1.3e-3*U*U/1000);Er=Er*0.5+cfg.Ck*1000*us**3*A[0]*dt;
+  let m=0;while(m<nz-1&&Math.abs(T[m+1]-T[0])<0.02)m++;
+  while(m<nz-1){let vs=0,ts=0;for(let i=0;i<=m+1;i++){vs+=V[i];ts+=T[i]*V[i]}const rm=rhoW(ts/vs);let cost=0;for(let i=0;i<=m+1;i++)cost+=9.81*V[i]*zc[i]*(rhoW(T[i])-rm);
+   if(cost>Er)break;Er-=Math.max(0,cost);m++;mixRange(0,m)}
+  // Diffusion unterhalb
+  const Kz=cfg.Kz*dt/dz;for(let i=m;i<nz-1;i++){const a=Kz*A[i+1],ft=a*(T[i]-T[i+1]),fc=a*(C[i]-C[i+1]);T[i]-=ft/V[i];T[i+1]+=ft/V[i+1];C[i]-=fc/V[i];C[i+1]+=fc/V[i+1]}
+  if(M.t[h]%(6*36e5)===0){
+   let gmax=0,gi=-1;for(let i=0;i<nz-1;i++){const g=(T[i]-T[i+1])/dz;if(g>gmax){gmax=g;gi=i}}
+   let mix=0;while(mix<nz-1&&T[0]-T[mix+1]<0.5)mix++;
+   rec.push({t:M.t[h],T:Float32Array.from(T),C:Float32Array.from(C),th:gmax>=1?(gi+1)*dz:null,mix:(mix+1)*dz,U,Wd,eis:eis>0});
+  }
+ }
+ return{rec,cfg,nz,dz,M};
+}
+function lakeKenn(r){const {nz}=hypso(),f=v=>fmt1(v);
+ let cmin=99,zmin=0;for(let i=0;i<nz;i++)if(r.C[i]<cmin){cmin=r.C[i];zmin=(i+.5)*0.5}
+ return{Ts:r.T[0],Tb:r.T[nz-1],Cs0:r.C[0],Cb:r.C[nz-1],cmin,zmin,sat:r.C[0]/Cs(r.T[0])*100};
+}
+function seitWann(){if(!lake1)return'';let k=curDay;const st=lake1.rec[k].th!=null;while(k>0&&(lake1.rec[k-1].th!=null)===st)k--;return k>0?fmtD(lake1.rec[k].t):''}
+const fmtD=ms=>new Date(ms).toLocaleDateString('de-DE',{day:'numeric',month:'long'});
+function beispielWetter(t0,t1){ // typisches Leipziger Jahr, nur als Ersatz ohne Netz
+ const R=rng(7),t=[],v=[];let cc=0.6,u=4;
+ for(let x=Math.floor(t0/36e5)*36e5;x<=t1;x+=36e5){const d=new Date(x),doy=(x-Date.UTC(d.getUTCFullYear(),0,1))/864e5,hr=d.getUTCHours()+1;
+  const Ta=9.8-10*Math.cos(2*Math.PI*(doy-18)/365)+4*Math.sin(2*Math.PI*(hr-9)/24);cc=Math.max(0,Math.min(1,cc+(R()-.5)*0.15));u=Math.max(0.3,u+(R()-.5)*0.8+(3.6+1.2*Math.cos(2*Math.PI*doy/365)-u)*0.03);
+  const de=23.44*Math.sin(2*Math.PI*(doy-81)/365)*DEG,la=51.27*DEG,ha=(hr-12.2)*15*DEG,el=Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(ha));
+  t.push(x);v.push([Ta,Ta-3-3*Math.max(0,Math.sin(2*Math.PI*(hr-9)/24)),u,240,Math.max(0,1000*Math.sin(el))*(1-0.7*cc),cc*100])}
+ return{t,v,beispiel:true};
+}
+let nutzeBeispiel=false;
+async function rechneLake(){
+ const msg=$('scMsg');msg.style.display='none';$('scRun').disabled=true;$('scRun').textContent='Lade Wetter und rechne …';
+ try{
+  const now=Date.now(),d=new Date(now),y=d.getMonth()<2?d.getFullYear()-1:d.getFullYear(),t0=Date.UTC(y,0,1),t1=now+7*864e5;
+  let M;if(nutzeBeispiel)M=beispielWetter(t0,t1);else M=await holeMet(t0,t1);
+  const src=quellen().map(q=>{const gw=q.s.typ==='gw',ts=q.ts;return{Q:q.Q/1000,z0:gw?(q.s.tz||0):0,name:q.s.name,
+   Tf:(t,ta)=>{if(gw)return q.Tm!=null?q.Tm:10;let b=null,bd=30*864e5;for(const m of ts){const d=Math.abs(m.t-t);if(d<bd){bd=d;b=m}}return b?b.T:Math.max(0.5,ta)},
+   Cf:T=>q.O2!=null?q.O2:gw?2:Cs(T)}});
+  lake1=simLake(M,{secchi:SC.secchi,troph:SC.troph,Ck:SC.Ck,Kz:3e-6,T0:4,src});lake1.beispiel=!!M.beispiel;$('scHinweis').textContent=(M.beispiel?'Achtung: gerechnet mit Beispielwetter, nicht mit echten Daten. ':'')+(src.length?`Mit ${src.length} Zufluss/Grundwasser-Quelle${src.length>1?'n':''} aus deinem Messnetz (${fmt1(src.reduce((a,q)=>a+q.Q*1000,0))} l/s).`:'');
+  curDay=0;let best=1e18;lake1.rec.forEach((r,i)=>{const dd=Math.abs(r.t-now);if(dd<best){best=dd;curDay=i}});
+  $('scSl').max=lake1.rec.length-1;$('scSl').value=curDay;lake1.now=curDay;
+  $('scOut').style.display='block';scZeige();
+ }catch(e){msg.innerHTML=esc(e.message)+'. Ohne Zugriff auf Open-Meteo kann das Modell mit echtem Wetter nicht rechnen. <button class="btn" id="scBsp" style="margin-top:6px;width:100%">Mit typischem Leipziger Jahr rechnen (Beispielwetter)</button>';msg.className='msg err';msg.style.display='block';$('scBsp').onclick=()=>{nutzeBeispiel=true;rechneLake().finally(()=>{nutzeBeispiel=false})}}
+ finally{$('scRun').disabled=false;$('scRun').textContent='Jahresverlauf berechnen'}
+}
+const o2Col=c=>{const k=Math.max(0,Math.min(1,c/12));return k<0.33?`hsl(${0+30*k/0.33},80%,${40+10*k}%)`:`hsl(${30+170*(k-0.33)/0.67},65%,${50-8*(k-0.33)}%)`};
+const tColS=t=>{const k=Math.max(0,Math.min(1,t/26));return`hsl(${235-235*k},70%,${38+14*Math.sin(k*Math.PI)}%)`};
+function heat(cvId,key,colf){
+ const c=$(cvId),r=c.getBoundingClientRect(),W=r.width,H=r.height;c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+ const L=30,B=16,pw=W-L-4,ph=H-B-4,rec=lake1.rec,nz=lake1.nz,dz=lake1.dz,zmax=nz*dz;
+ const cw=pw/rec.length,rh=ph/nz;
+ for(let k=0;k<rec.length;k++){const a=rec[k][key];for(let i=0;i<nz;i++){g.fillStyle=colf(a[i]);g.fillRect(L+k*cw,4+i*rh,cw+0.6,rh+0.6)}}
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.beginPath();let on=false;
+ rec.forEach((r,k)=>{if(r.th==null){on=false;return}const x=L+(k+.5)*cw,y=4+r.th/zmax*ph;on?g.lineTo(x,y):g.moveTo(x,y);on=true});g.stroke();
+ const mut=getComputedStyle(document.body).getPropertyValue('color');g.fillStyle=mut;g.font='10px system-ui';g.textAlign='right';
+ for(let z=0;z<=zmax;z+=10)g.fillText(z+' m',L-3,4+z/zmax*ph+3);
+ g.textAlign='center';let lm=-1;rec.forEach((r,k)=>{const d=new Date(r.t);if(d.getMonth()!==lm&&d.getDate()<=2){lm=d.getMonth();g.fillText(d.toLocaleDateString('de-DE',{month:'narrow'}),L+k*cw,H-3)}});
+ {const t0=rec[0].t,t1=rec[rec.length-1].t;for(const p of messPunkte()){const v=key==='T'?p.T:p.O2;if(v==null||p.t<t0||p.t>t1)continue;const x=L+(p.t-t0)/(t1-t0)*pw,y=4+Math.min(zmax,p.z)/zmax*ph;g.fillStyle=colf(v);g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,3.5,0,7);g.fill();g.stroke()}}
+ if(lake1.now!=null){g.strokeStyle='rgba(0,0,0,.35)';g.setLineDash([3,3]);g.beginPath();g.moveTo(L+(lake1.now+.5)*cw,4);g.lineTo(L+(lake1.now+.5)*cw,4+ph);g.stroke();g.setLineDash([])}
+ g.strokeStyle='#c8432b';g.lineWidth=2;g.beginPath();g.moveTo(L+(curDay+.5)*cw,2);g.lineTo(L+(curDay+.5)*cw,4+ph);g.stroke();
+}
+function profil(){
+ const c=$('scProf'),r=c.getBoundingClientRect(),W=r.width,H=r.height;c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+ const rr=lake1.rec[curDay],nz=lake1.nz,dz=lake1.dz,zmax=nz*dz,L=34,T=24,B=22,pw=W-L-10,ph=H-T-B;
+ const X=t=>L+t/28*pw,XC=c_=>L+c_/14*pw,Y=z=>T+z/zmax*ph;const ink=getComputedStyle(document.body).getPropertyValue('color');
+ g.strokeStyle='rgba(128,128,128,.25)';g.lineWidth=1;g.font='10px system-ui';g.fillStyle=ink;
+ for(let z=0;z<=zmax;z+=10){g.beginPath();g.moveTo(L,Y(z));g.lineTo(L+pw,Y(z));g.stroke();g.textAlign='right';g.fillText(z+' m',L-4,Y(z)+3)}
+ g.textAlign='center';for(let t=0;t<=28;t+=7){g.fillStyle='#c8432b';g.fillText(t+' °C',X(t),H-6)}for(let c_=0;c_<=14;c_+=3.5){g.fillStyle='#1f6fb2';g.fillText(fmt1(c_)+' mg/l',XC(c_),12)}
+ if(rr.th!=null){g.fillStyle='rgba(200,67,43,.08)';g.fillRect(L,Y(rr.th-1),pw,Y(rr.th+1)-Y(rr.th-1));g.fillStyle=ink;g.textAlign='left';g.fillText('Sprungschicht',L+4,Y(rr.th)-4)}
+ const ln=(arr,X_,col)=>{g.strokeStyle=col;g.lineWidth=2.4;g.beginPath();for(let i=0;i<nz;i++){const p=[X_(arr[i]),Y((i+.5)*dz)];i?g.lineTo(...p):g.moveTo(...p)}g.stroke()};
+ g.save();g.beginPath();g.rect(L,T-4,pw,ph+8);g.clip();ln(rr.T,X,'#c8432b');ln(rr.C,XC,'#1f6fb2');g.restore();
+ // Messungen nahe am Tag
+ for(const q of NETZ.mw){const s=NETZ.st.find(o=>o.id===q.st);if(!s||s.typ!=='see'||Math.abs(q.t-rr.t)>1.5*864e5)continue;const z=q.z||0;g.strokeStyle='#fff';g.lineWidth=1.5;if(q.T!=null){g.fillStyle='#c8432b';g.beginPath();g.arc(X(q.T),Y(z),4,0,7);g.fill();g.stroke()}if(q.O2!=null){g.fillStyle='#1f6fb2';g.beginPath();g.arc(XC(q.O2),Y(z),4,0,7);g.fill();g.stroke()}}
+ for(const m of MESS){if(Math.abs(m.t-rr.t)>1.5*864e5)continue;for(const p of m.pts){g.fillStyle='#c8432b';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(X(p[1]),Y(p[0]),4,0,7);g.fill();g.stroke();if(p[2]!=null){g.fillStyle='#1f6fb2';g.beginPath();g.arc(XC(p[2]),Y(p[0]),4,0,7);g.fill();g.stroke()}}}
+}
+function scZeige(){
+ if(!lake1)return;const r=lake1.rec[curDay],K=lakeKenn(r),f=fmt1;
+ $('scTag').textContent=fmtT(r.t)+(r.t>Date.now()?' (Vorhersage)':'');
+ const wb=r.th!=null?wedderburn(r.T[0],r.T[r.T.length-1],r.mix,r.U,r.Wd):null;
+ const kz=[[`${f(K.Ts)} °C`,'Oberfläche'],[r.th!=null?`${f(r.th)} m`:'keine','Sprungschicht'],[`${f(K.Tb)} °C`,'am Grund'],[`${f(K.Cb)} mg/l`,'O₂ am Grund'],[`${Math.round(K.sat)} %`,'O₂-Sättigung oben'],[wb?(wb.W>99?'>99':f(wb.W)):'–','Wedderburn']];
+ $('scKz').innerHTML=kz.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+ const seit=seitWann();
+ let s=r.th!=null?`Der See ist geschichtet${seit?' seit etwa '+seit:''}. Oben ${f(K.Ts)} °C warmes Wasser bis etwa ${f(r.mix)} m, die Sprungschicht liegt um ${f(r.th)} m, in der Tiefe ${f(K.Tb)} °C.`:`Der See ist durchmischt${seit?' seit etwa '+seit:''}: von oben bis unten ${f(K.Ts)}–${f(K.Tb)} °C, Wind und Abkühlung wälzen ihn ganz um.`;
+ s+=` Sauerstoff: oben ${f(K.Cs0)} mg/l, am Grund ${f(K.Cb)} mg/l`+(K.cmin<4?`, am wenigsten in ${f(K.zmin)} m Tiefe mit ${f(K.cmin)} mg/l. Unter 4 mg/l wird es für Fische eng.`:'.');
+ if(wb)s+=wb.W<0.5?' Der Wind ist stark genug, um kaltes Tiefenwasser am Luv-Ufer nach oben zu holen.':wb.W<3?' Der Wind kippt die Sprungschicht spürbar.':'';
+ if(r.eis)s+=' Hinweis: In sehr kalten Phasen hält das Modell die Oberfläche bei 0 °C, Eis rechnet es nicht.';
+ $('scText').textContent=s;
+ heat('scHT','T',tColS);heat('scHO','C',o2Col);profil();
+ // Vergleich Messungen
+ const vg=MESS.map(m=>{let bi=0,bd=1e18;lake1.rec.forEach((q,i)=>{const d_=Math.abs(q.t-m.t);if(d_<bd){bd=d_;bi=i}});if(bd>1.5*864e5)return null;const q=lake1.rec[bi];let se=0,n=0;for(const p of m.pts){const i=Math.min(lake1.nz-1,Math.floor(p[0]/lake1.dz));se+=(q.T[i]-p[1])**2;n++}return{m,rmse:Math.sqrt(se/n),i:bi}}).filter(Boolean);
+ $('messVg').innerHTML=vg.length?vg.map(v=>`<div class="obs"><b>${esc(fmtD(v.m.t))}</b>${v.m.ort?' · '+esc(v.m.ort):''}: Modell liegt im Mittel ${fmt1(v.rmse)} °C daneben <button class="btn" data-mi="${v.i}" style="min-height:32px;padding:2px 10px;font-size:13px">zeigen</button></div>`).join(''):'';
+ if(activeTab==='str'&&FL.farbe==='temp')flInfo();
+}
+function parseMess(text,datum,ort){
+ // Zeilen: tiefe;temperatur[;sauerstoff] oder mit Kopfzeile inkl. datum
+ const rows=text.trim().split(/\r?\n/).map(l=>l.split(/[;\t]/.test(l)?/[;\t]/:/,/).map(s=>s.trim().replace(/^"|"$/g,''))).filter(r=>r.length>=2);
+ if(!rows.length)throw new Error('Keine Zeilen erkannt.');
+ let hd=rows[0].map(s=>s.toLowerCase()),start=0,iz=0,it=1,io=2,id=-1;
+ if(hd.some(s=>/[a-zäöü]/.test(s))){start=1;iz=hd.findIndex(s=>/tief|depth/.test(s));it=hd.findIndex(s=>/temp/.test(s));io=hd.findIndex(s=>/o2|sauer|oxy/.test(s));id=hd.findIndex(s=>/datum|zeit|date|time/.test(s));if(iz<0||it<0)throw new Error('Spalten „Tiefe“ und „Temperatur“ nicht gefunden.')}
+ const num=s=>s==null||s===''?null:parseFloat(String(s).replace(',','.'));const by={};
+ for(const r of rows.slice(start)){const z=num(r[iz]),T=num(r[it]);if(z==null||T==null||isNaN(z)||isNaN(T))continue;let t=datum;if(id>=0&&r[id]){const p=Date.parse(r[id])||Date.parse(r[id].replace(/(\d+)\.(\d+)\.(\d+)/,'$3-$2-$1'));if(!isNaN(p))t=p}
+  if(!t)throw new Error('Bitte ein Datum angeben.');const day=new Date(t).toDateString();(by[day]||(by[day]={t,ort,pts:[]})).pts.push([z,T,io>=0?num(r[io]):null])}
+ const out=Object.values(by).filter(m=>m.pts.length);if(!out.length)throw new Error('Keine gültigen Messwerte.');return out;
+}
+function zeigeMessListe(){$('messList').innerHTML=MESS.length?MESS.map((m,i)=>`<div class="obs"><b>${esc(fmtD(m.t))} ${new Date(m.t).getFullYear()}</b>${m.ort?' · '+esc(m.ort):''} · ${m.pts.length} Werte bis ${fmt1(Math.max(...m.pts.map(p=>p[0])))} m <button class="btn" data-md="${i}" style="min-height:32px;padding:2px 10px;font-size:13px">Löschen</button></div>`).join(''):'<p class="hint">Noch keine Messprofile.</p>'}
+// ---------- Bedienung Strömung/Schichtung ----------
+function flSync(){
+ $('flDir').value=FL.dir;$('flDirN').value=FL.dir;$('flKn').value=FL.kn;$('flKnN').textContent=FL.kn+' kn · '+bft(FL.kn/1.943844)+' Bft';$('flN').value=FL.n;$('flZr').value=FL.zr;$('flPf').checked=FL.pfeile;
+ document.querySelectorAll('#flEb button').forEach(b=>b.classList.toggle('on',b.dataset.v===FL.ebene));
+ document.querySelectorAll('#flFa button').forEach(b=>b.classList.toggle('on',b.dataset.v===FL.farbe));
+ $('flLeg').innerHTML=FL.farbe==='herkunft'?HERK.slice(0,6).map((c,i)=>`<i style="background:${c}"></i>`).join('')+'<span>von Luv nach Lee · Farbwolke pink · Zufluss hellblau · Grundwasser violett</span>':FL.farbe==='tempo'?'<i style="background:hsl(220,80%,40%)"></i><i style="background:hsl(135,80%,50%)"></i><i style="background:hsl(50,80%,60%)"></i><span>langsam → schnell</span>':[6,10,14,18,22,26].map(t=>`<i style="background:${tCol(t)}"></i>`).join('')+'<span>6 → 26 °C Oberflächentemperatur</span>';
+}
+function flSet(k,v,re){FL[k]=v;LS.set('fl',FL);flSync();if(re)flInfo();if(k==='farbe'&&v==='temp')bauTempFeld()}
+let flDeb=0;const flWind=()=>{clearTimeout(flDeb);flDeb=setTimeout(()=>{flowField(FL.dir,FL.kn);flInfo();fxClear()},120)};
+$('flDir').oninput=()=>{FL.dir=+$('flDir').value;$('flDirN').value=FL.dir;LS.set('fl',FL);draw();flWind()};
+$('flDirN').onchange=()=>{FL.dir=((+$('flDirN').value||0)%360+360)%360;LS.set('fl',FL);flSync();flWind()};
+$('flKn').oninput=()=>{FL.kn=+$('flKn').value;flSync();LS.set('fl',FL);flWind()};
+$('flEb').onclick=e=>{const b=e.target.closest('button');if(!b)return;flSet('ebene',b.dataset.v);if(FP)FP.st.fill(0)};
+$('flFa').onclick=e=>{const b=e.target.closest('button');if(!b)return;flSet('farbe',b.dataset.v,true)};
+$('flN').onchange=()=>{FL.n=Math.max(1000,Math.min(40000,+$('flN').value||12000));LS.set('fl',FL);flSpawn()};
+$('flZr').onchange=()=>{FL.zr=+$('flZr').value;LS.set('fl',FL)};
+$('flQu').checked=!!FL.quellen;$('flQu').onchange=()=>{FL.quellen=$('flQu').checked;LS.set('fl',FL);if(FL.quellen&&!quellen().length){$('flInfo').textContent='Noch keine Zuflüsse oder Grundwasser-Austritte mit Schüttung im Messnetz.'}if(!FP)flSpawn();else flQuellenInit();if(!flRun)flStart()};
+$('flPf').onchange=()=>{FL.pfeile=$('flPf').checked;LS.set('fl',FL);draw()};
+$('flPlay').onclick=()=>flRun?flStop():flStart();
+$('flNeu').onclick=()=>{flSpawn();FP.t=0;$('flZeit').textContent='neu verteilt';if(!flRun)flStart()};
+$('flJetzt').onclick=async()=>{const b=$('flJetzt');b.disabled=true;try{const now=Date.now(),w=await holeWind(now-36e5,now+36e5),q=windAt(w,now);FL.dir=Math.round(q.d/5)*5;FL.kn=Math.round(kn(q.u));LS.set('fl',FL);flSync();flWind()}catch(e){$('flInfo').textContent='Wind nicht abrufbar: '+e.message}b.disabled=false};
+// Schichtung
+$('scSecchi').value=SC.secchi;$('scTroph').value=SC.troph;$('scCk').value=SC.Ck;
+$('scSecchi').onchange=()=>{SC.secchi=Math.max(0.5,Math.min(15,parseFloat($('scSecchi').value)||4));LS.set('sc',SC)};
+$('scTroph').onchange=()=>{SC.troph=$('scTroph').value;LS.set('sc',SC)};
+$('scCk').onchange=()=>{SC.Ck=Math.max(0.1,Math.min(5,parseFloat($('scCk').value)||1));LS.set('sc',SC)};
+$('scRun').onclick=rechneLake;
+$('scSl').oninput=()=>{curDay=+$('scSl').value;scZeige()};
+$('scHeute').onclick=()=>{if(!lake1)return;curDay=lake1.now;$('scSl').value=curDay;scZeige()};
+$('messVg').onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;curDay=+b.dataset.mi;$('scSl').value=curDay;scZeige()};
+$('messList').onclick=e=>{const b=e.target.closest('[data-md]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';return}MESS.splice(+b.dataset.md,1);LS.set('mess',MESS);zeigeMessListe();scZeige()};
+$('messDat').value=toLocalInput(Date.now()).slice(0,10);
+$('messAdd').onclick=()=>{try{const d=Date.parse($('messDat').value+'T12:00');const neu=parseMess($('messTxt').value,isNaN(d)?null:d,$('messOrt').value.trim());MESS.push(...neu);MESS.sort((a,b)=>a.t-b.t);LS.set('mess',MESS);$('messTxt').value='';zeigeMessListe();scZeige();$('messMsg').style.display='none'}catch(e){$('messMsg').textContent=e.message;$('messMsg').className='msg err';$('messMsg').style.display='block'}};
+$('messFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('messTxt').value=await f.text();e.target.value=''};
+// ---------- Messnetz ----------
+let NETZ=LS.get('netz',{st:[],mw:[]});
+const STYP={see:{n:'Seestelle',col:'#0d4f6e'},zufluss:{n:'Zufluss',col:'#00a8d6'},gw:{n:'Grundwasser-Austritt',col:'#7b3fc4'},ufer:{n:'Uferstelle',col:'#8a6d2f'}};
+const PAR={T:{n:'Temperatur',u:'°C'},pH:{n:'pH-Wert',u:''},O2:{n:'Sauerstoff',u:'mg/l'},LF:{n:'Leitfähigkeit',u:'µS/cm'},ST:{n:'Sichttiefe',u:'m'},Q:{n:'Abfluss / Schüttung',u:'l/s'}};
+const phCol=v=>`hsl(${v<=7?Math.max(0,(v-4)/3*120):Math.min(280,120+(v-7)/2.5*160)},70%,45%)`;
+const lfCol=v=>{const k=Math.max(0,Math.min(1,(v-200)/1800));return`hsl(${200-170*k},65%,${45}%)`};
+const parCol=(p,v)=>p==='pH'?phCol(v):p==='T'?tCol(v):p==='LF'?lfCol(v):p==='O2'?o2Col(v):'#0d4f6e';
+let netzPar=LS.get('netzPar','pH'),pendSt=null,editSt=null,verlaufSt=null,verlaufPar='T';
+const saveNetz=()=>LS.set('netz',NETZ);
+const mwVon=id=>NETZ.mw.filter(m=>m.st===id).sort((a,b)=>a.t-b.t);
+function letzter(id,p){const a=mwVon(id).filter(m=>m[p]!=null&&(p!=='T'||!(m.z>0.5)));return a.length?a[a.length-1]:null}
+function fmtV(p,v){return v==null?'–':(p==='pH'?v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:2}):p==='LF'||p==='Q'?Math.round(v).toLocaleString('de-DE'):fmt1(v))+(PAR[p].u?' '+PAR[p].u:'')}
+function neueStelle(x,y,quelle){pendSt={x,y};editSt=null;$('stForm').style.display='block';$('stName').value='';$('stTyp').value='see';$('stQ').value='';$('stZ').value='';stTypSync();
+ $('stPos').textContent=`Position: ${isWater(x,y)?'auf dem See':'an Land / Ufer'} · ${quelle}`;document.querySelector('.tabs button[data-p=mes]').click();if(innerWidth<=820)$('stForm').scrollIntoView({behavior:'smooth'});draw()}
+function stTypSync(){const t=$('stTyp').value;$('stQW').style.display=t==='zufluss'||t==='gw'?'block':'none';$('stZW').style.display=t==='gw'?'block':'none'}
+$('stTyp').onchange=stTypSync;
+$('stMap').onclick=()=>{setTapMode('stat','Tippe auf die Stelle der Messstelle');if(innerWidth<=820)$('mapw').scrollIntoView({behavior:'smooth'})};
+$('stGps').onclick=()=>{if(!navigator.geolocation)return netzMsg('Dein Gerät bietet kein GPS an.',true);$('stGps').disabled=true;
+ navigator.geolocation.getCurrentPosition(p=>{$('stGps').disabled=false;const [E,N]=ll2utm(p.coords.latitude,p.coords.longitude),x=E-OE,y=N-ON;if(gIdx(x,y)<0)return netzMsg('Du bist nicht am Cospudener See. Setz die Stelle auf der Karte.',true);neueStelle(x,y,'GPS ±'+Math.round(p.coords.accuracy)+' m')},
+ e=>{$('stGps').disabled=false;netzMsg('Kein GPS-Standort: '+e.message,true)},{enableHighAccuracy:true,timeout:15000})};
+function netzMsg(t,err){const m=$('netzMsg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none';if(t)setTimeout(()=>m.style.display='none',7000)}
+$('stAbb').onclick=()=>{pendSt=null;editSt=null;$('stForm').style.display='none';draw()};
+$('stForm').onsubmit=e=>{e.preventDefault();const typ=$('stTyp').value,name=$('stName').value.trim()||STYP[typ].n+' '+(NETZ.st.filter(s=>s.typ===typ).length+1);
+ const q=parseFloat(String($('stQ').value).replace(',','.')),z=parseFloat(String($('stZ').value).replace(',','.'));
+ if(editSt){Object.assign(editSt,{name,typ,q:isNaN(q)?null:q,tz:isNaN(z)?null:z})}
+ else{if(!pendSt)return;NETZ.st.push({id:'s'+Date.now().toString(36),name,typ,x:Math.round(pendSt.x),y:Math.round(pendSt.y),q:isNaN(q)?null:q,tz:isNaN(z)?null:z})}
+ saveNetz();pendSt=null;editSt=null;$('stForm').style.display='none';zeigeNetz();draw();netzEffekt()};
+function mwForm(id){const s=NETZ.st.find(q=>q.id===id);if(!s)return;$('mwForm').style.display='block';$('mwForm').dataset.st=id;$('mwTitel').textContent='Messwert: '+s.name;
+ $('mwZeit').value=toLocalInput(Date.now());['mwZ','mwT','mwPH','mwO2','mwLF','mwST','mwQ','mwNote'].forEach(k=>$(k).value='');$('mwZ').value=s.typ==='see'?'0':'';
+ $('mwQW').style.display=s.typ==='zufluss'||s.typ==='gw'?'block':'none';$('mwSTW').style.display=s.typ==='see'?'block':'none';if(innerWidth<=820)$('mwForm').scrollIntoView({behavior:'smooth'})}
+const numIn=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isNaN(v)?null:v};
+function mwSpeichern(weiter){const id=$('mwForm').dataset.st,t=Date.parse($('mwZeit').value)||Date.now();
+ const m={id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e3),st:id,t,z:numIn('mwZ'),T:numIn('mwT'),pH:numIn('mwPH'),O2:numIn('mwO2'),LF:numIn('mwLF'),ST:numIn('mwST'),Q:numIn('mwQ'),note:$('mwNote').value.trim()};
+ if(['T','pH','O2','LF','ST','Q'].every(k=>m[k]==null)&&!m.note){netzMsg('Bitte mindestens einen Wert eintragen.',true);return}
+ if(m.pH!=null&&(m.pH<0||m.pH>14)){netzMsg('pH muss zwischen 0 und 14 liegen.',true);return}
+ NETZ.mw.push(m);saveNetz();
+ if(weiter){const z=m.z||0;$('mwZ').value=String(z+(z<10?1:2)).replace('.',',');['mwT','mwPH','mwO2','mwLF','mwQ','mwNote'].forEach(k=>$(k).value='');$('mwT').focus();netzMsg(`Gespeichert (${fmt1(z)} m). Nächste Tiefe eintragen.`)}
+ else{$('mwForm').style.display='none';netzMsg('Messwert gespeichert.')}
+ zeigeNetz();draw();if(verlaufSt===id)zeigeVerlauf();netzEffekt()}
+$('mwOk').onclick=()=>mwSpeichern(false);$('mwWeiter').onclick=()=>mwSpeichern(true);$('mwAbb').onclick=()=>{$('mwForm').style.display='none'};
+function zeigeNetz(){
+ $('netzPar').value=netzPar;
+ const l=$('stList');if(!NETZ.st.length){l.innerHTML='<p class="hint">Noch keine Messstellen. Leg zuerst eine an, zum Beispiel deine Seestelle vor dem Hafen oder eine Stelle, an der Grundwasser austritt.</p>';return}
+ l.innerHTML=NETZ.st.map(s=>{const mw=mwVon(s.id),last={};for(const p of Object.keys(PAR)){const q=letzter(s.id,p);if(q)last[p]=q}
+  const vals=Object.entries(last).map(([p,q])=>`<span style="white-space:nowrap">${esc(PAR[p].n.split(' ')[0])} <b style="color:${p==='pH'?phCol(q.pH):'inherit'}">${esc(fmtV(p,q[p]))}</b></span>`).join(' · ');
+  const tag=mw.length?fmtD(mw[mw.length-1].t)+' '+new Date(mw[mw.length-1].t).getFullYear():'';
+  return`<div class="obs" data-s="${esc(s.id)}"><b style="color:${STYP[s.typ].col}">${esc(s.name)}</b> · ${esc(STYP[s.typ].n)}${s.q!=null?' · '+esc(fmt1(s.q))+' l/s':''}${s.tz!=null?' · tritt in '+esc(fmt1(s.tz))+' m aus':''}<div class="res">${mw.length} Werte${tag?', zuletzt '+esc(tag):''}${vals?'<br>'+vals:''}</div><div class="a"><button class="btn" data-a="mw">+ Messwert</button><button class="btn" data-a="vl">Verlauf</button><button class="btn" data-a="kt">Karte</button><button class="btn" data-a="ed">Bearbeiten</button><button class="btn" data-a="dl">Löschen</button></div></div>`}).join('');
+ zeigeEffekt();
+}
+$('stList').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('[data-s]').dataset.s,s=NETZ.st.find(q=>q.id===id);if(!s)return;
+ const a=b.dataset.a;
+ if(a==='mw')mwForm(id);
+ else if(a==='vl'){verlaufSt=id;zeigeVerlauf();$('vlBox').scrollIntoView({behavior:'smooth',block:'nearest'})}
+ else if(a==='kt'){view.cx=s.x;view.cy=s.y;view.s=Math.max(view.s,0.6);draw();if(innerWidth<=820)$('mapw').scrollIntoView({behavior:'smooth'})}
+ else if(a==='ed'){editSt=s;pendSt=null;$('stForm').style.display='block';$('stName').value=s.name;$('stTyp').value=s.typ;$('stQ').value=s.q??'';$('stZ').value=s.tz??'';stTypSync();$('stPos').textContent='Messstelle bearbeiten'}
+ else if(a==='dl'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Mit allen Werten löschen?';return}NETZ.st=NETZ.st.filter(q=>q!==s);NETZ.mw=NETZ.mw.filter(m=>m.st!==id);saveNetz();if(verlaufSt===id){verlaufSt=null;$('vlBox').style.display='none'}zeigeNetz();draw();netzEffekt()}
+};
+$('netzPar').onchange=()=>{netzPar=$('netzPar').value;LS.set('netzPar',netzPar);draw()};
+// Verlauf
+function zeigeVerlauf(){
+ const s=NETZ.st.find(q=>q.id===verlaufSt);if(!s){$('vlBox').style.display='none';return}$('vlBox').style.display='block';$('vlTitel').textContent='Verlauf: '+s.name;
+ const mw=mwVon(s.id),avail=Object.keys(PAR).filter(p=>mw.some(m=>m[p]!=null));if(avail.length&&!avail.includes(verlaufPar))verlaufPar=avail[0];
+ $('vlPar').innerHTML=Object.keys(PAR).map(p=>`<button data-v="${p}" class="${p===verlaufPar?'on':''}" ${avail.includes(p)?'':'disabled style="opacity:.4"'}>${PAR[p].n.split(' ')[0]}</button>`).join('');
+ const rows=mw.filter(m=>m[verlaufPar]!=null);
+ $('vlTab').innerHTML=rows.length?'<table><tr><th>Zeit</th><th>Tiefe</th><th>'+esc(PAR[verlaufPar].n)+'</th><th></th></tr>'+rows.slice().reverse().slice(0,40).map(m=>`<tr><td>${esc(new Date(m.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}))}</td><td>${m.z!=null?esc(fmt1(m.z))+' m':''}</td><td style="text-align:right">${esc(fmtV(verlaufPar,m[verlaufPar]))}</td><td><button class="btn" data-del="${esc(m.id)}" style="min-height:28px;padding:0 8px;font-size:12px" aria-label="Wert löschen">✕</button></td></tr>`).join('')+'</table>':'<p class="hint">Noch keine Werte für diesen Parameter.</p>';
+ vlChart(s,rows);
+}
+$('vlPar').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;verlaufPar=b.dataset.v;zeigeVerlauf()};
+$('vlTab').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='?';return}NETZ.mw=NETZ.mw.filter(m=>m.id!==b.dataset.del);saveNetz();zeigeVerlauf();zeigeNetz();draw();netzEffekt()};
+function vlChart(s,rows){
+ const c=$('vlCv'),r=c.getBoundingClientRect(),W=r.width,H=r.height;if(!W)return;c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+ const p=verlaufPar,ink=getComputedStyle(document.body).getPropertyValue('color');g.font='11px system-ui';g.fillStyle=ink;
+ // Modellreihe
+ let mod=null;if(lake1&&s.typ==='see'&&(p==='T'||p==='O2'||p==='pH')){mod=lake1.rec.map(q=>({t:q.t,v:p==='T'?q.T[0]:p==='O2'?q.C[0]:q.C[0]/Cs(q.T[0])*100}))}
+ const pts=rows.map(m=>({t:m.t,v:m[p],z:m.z}));if(!pts.length&&!mod){g.fillText('Noch keine Werte.',8,H/2);return}
+ let t0=Math.min(...pts.map(q=>q.t),...(mod?[mod[0].t]:[])),t1=Math.max(...pts.map(q=>q.t),...(mod?[mod[mod.length-1].t]:[]));if(pts.length&&!mod){t0-=864e5;t1+=864e5}
+ if(mod&&pts.length){t0=Math.max(t0,Math.min(...pts.map(q=>q.t))-60*864e5)}
+ let lo=Math.min(...pts.map(q=>q.v)),hi=Math.max(...pts.map(q=>q.v));if(mod&&p!=='pH'){for(const q of mod)if(q.t>=t0){lo=Math.min(lo,q.v);hi=Math.max(hi,q.v)}}
+ if(p==='pH'){lo=Math.min(lo,6);hi=Math.max(hi,9)}if(!isFinite(lo)){lo=0;hi=1}if(hi-lo<1){lo-=.5;hi+=.5}const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+ const L=40,R=mod&&p==='pH'?40:10,T=10,B=20,pw=W-L-R,ph=H-T-B,X=t=>L+(t-t0)/Math.max(1,t1-t0)*pw,Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
+ if(p==='pH'){g.fillStyle='rgba(79,154,47,.14)';g.fillRect(L,Y(8.5),pw,Y(6.5)-Y(8.5));g.strokeStyle='rgba(79,154,47,.7)';g.setLineDash([4,3]);g.beginPath();g.moveTo(L,Y(7));g.lineTo(L+pw,Y(7));g.stroke();g.setLineDash([])}
+ g.strokeStyle='rgba(128,128,128,.25)';g.textAlign='right';const st=(hi-lo)>20?10:(hi-lo)>5?2:(hi-lo)>2?0.5:0.25;
+ for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){g.beginPath();g.moveTo(L,Y(v));g.lineTo(L+pw,Y(v));g.stroke();g.fillStyle=ink;g.fillText(fmt1(v),L-4,Y(v)+4)}
+ g.textAlign='center';const days=(t1-t0)/864e5,stepD=days>300?60:days>90?30:days>20?7:1;
+ for(let t=Math.ceil(t0/(stepD*864e5))*stepD*864e5;t<=t1;t+=stepD*864e5)g.fillText(new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}),X(t),H-5);
+ if(mod){g.strokeStyle=p==='pH'?'rgba(31,111,178,.7)':'rgba(200,67,43,.6)';g.lineWidth=1.6;g.setLineDash(p==='pH'?[5,3]:[]);g.beginPath();let f=true;
+  let smx=130;if(p==='pH')for(const q of mod)if(q.t>=t0)smx=Math.max(smx,Math.ceil(q.v/10)*10);g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();
+  const mlo=p==='pH'?70:lo,mhi=p==='pH'?smx:hi,Ym=v=>T+ph-(v-mlo)/(mhi-mlo)*ph;
+  for(const q of mod){if(q.t<t0)continue;const y=p==='pH'?Ym(q.v):Y(q.v);f?g.moveTo(X(q.t),y):g.lineTo(X(q.t),y);f=false}g.stroke();g.setLineDash([]);g.restore();
+  if(p==='pH'){g.fillStyle='#1f6fb2';g.textAlign='left';for(let v=80;v<=mhi;v+=mhi>160?40:20)g.fillText(v+' %',L+pw+4,Ym(v)+4)}}
+ for(const q of pts){g.fillStyle=parCol(p,q.v);g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(X(q.t),Y(q.v),q.z>0.5?3:4.5,0,7);g.fill();g.stroke()}
+ $('vlHint').textContent=mod?(p==='T'?'Linie: Modell-Oberflächentemperatur. Punkte: deine Werte (kleine Punkte = tiefer gemessen).':p==='O2'?'Linie: Modell-Sauerstoff an der Oberfläche.':'Grünes Band: pH 6,5–8,5, gestrichelt pH 7. Blaue Linie: Sauerstoffsättigung im Modell (rechte Achse). Wenn Algen im Licht Kohlendioxid verbrauchen, steigen Sättigung und pH meist gemeinsam.'):p==='pH'?'Grünes Band: pH 6,5–8,5, gestrichelt neutral (7).':'';
+}
+// Import / Export
+$('netzCsv').onclick=()=>{const rows=[['messstelle','typ','zeit','tiefe_m','temperatur_c','ph','sauerstoff_mgl','leitfaehigkeit_uscm','sichttiefe_m','abfluss_ls','notiz','x_revier','y_revier','breite','laenge']];
+ for(const m of NETZ.mw.slice().sort((a,b)=>a.t-b.t)){const s=NETZ.st.find(q=>q.id===m.st);if(!s)continue;const [la,lo]=utm2ll(s.x+OE,s.y+ON);rows.push([s.name,STYP[s.typ].n,new Date(m.t).toISOString(),m.z,m.T,m.pH,m.O2,m.LF,m.ST,m.Q,m.note,s.x,s.y,la.toFixed(6),lo.toFixed(6)].map(v=>typeof v==='number'?String(v).replace('.',','):v))}
+ download('driftkoje-messnetz.csv',csv(rows),'text/csv')};
+$('netzJson').onclick=()=>download('driftkoje-messnetz.json',JSON.stringify({app:'Driftkoje',art:'messnetz',crs:'EPSG:25833',ursprung:[OE,ON],...NETZ},null,1),'application/json');
+$('netzImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value='';
+ try{if(/^\s*\{/.test(txt)){const j=JSON.parse(txt);let a=0,b=0;for(const s of j.st||[])if(s&&s.id&&typeof s.x==='number'&&!NETZ.st.some(q=>q.id===s.id)){NETZ.st.push({id:String(s.id),name:String(s.name||'Stelle'),typ:STYP[s.typ]?s.typ:'see',x:s.x,y:s.y,q:typeof s.q==='number'?s.q:null,tz:typeof s.tz==='number'?s.tz:null});a++}
+   for(const m of j.mw||[])if(m&&m.id&&m.st&&!NETZ.mw.some(q=>q.id===m.id)){const o={id:String(m.id),st:String(m.st),t:+m.t,note:String(m.note||'')};for(const k of ['z','T','pH','O2','LF','ST','Q'])o[k]=typeof m[k]==='number'?m[k]:null;NETZ.mw.push(o);b++}
+   saveNetz();zeigeNetz();draw();netzEffekt();netzMsg(`${a} Stellen und ${b} Werte eingelesen.`)}
+  else{const st=NETZ.st.find(q=>q.id===$('netzImpSt').value);if(!st)throw new Error('Für CSV erst oben eine Messstelle wählen.');const n=csvWerte(txt,st.id);saveNetz();zeigeNetz();draw();netzEffekt();netzMsg(`${n} Werte für ${st.name} eingelesen.`)}}
+ catch(err){netzMsg('Datei nicht lesbar: '+err.message,true)}};
+function csvWerte(txt,sid){
+ const L=txt.trim().split(/\r?\n/).map(l=>l.split(/[;\t]/.test(l)?/[;\t]/:/,/).map(s=>s.trim().replace(/^"|"$/g,'')));const hd=L[0].map(s=>s.toLowerCase());
+ const col=re=>hd.findIndex(s=>re.test(s)),ix={t:col(/datum|zeit|date|time/),z:col(/tief|depth/),T:col(/temp/),pH:col(/^ph|ph[-_ ]?wert/),O2:col(/o2|sauer|oxy/),LF:col(/leitf|cond|lf|µs|us\/cm/),ST:col(/sicht|secchi/),Q:col(/abfluss|schütt|flow|l\/s/)};
+ if(ix.t<0)throw new Error('Spalte „Datum“ oder „Zeit“ fehlt.');const num=s=>{if(s==null||s==='')return null;const v=parseFloat(String(s).replace(',','.'));return isNaN(v)?null:v};let n=0;
+ for(const r of L.slice(1)){let t=Date.parse(r[ix.t]);if(isNaN(t))t=Date.parse(String(r[ix.t]).replace(/(\d{1,2})\.(\d{1,2})\.(\d{4})/,'$3-$2-$1').replace(' ','T'));if(isNaN(t))continue;
+  const m={id:'m'+Date.now().toString(36)+n+Math.floor(Math.random()*1e4),st:sid,t,note:'CSV'};for(const k of ['z','T','pH','O2','LF','ST','Q'])m[k]=ix[k]>=0?num(r[ix[k]]):null;
+  if(['T','pH','O2','LF','ST','Q'].every(k=>m[k]==null))continue;NETZ.mw.push(m);n++}
+ if(!n)throw new Error('Keine gültigen Zeilen.');return n;
+}
+function netzImpSel(){$('netzImpSt').innerHTML='<option value="">Messstelle für CSV …</option>'+NETZ.st.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}
+// Quellen für Modelle
+function quellen(){
+ return NETZ.st.filter(s=>s.typ==='zufluss'||s.typ==='gw').map(s=>{const mw=mwVon(s.id),qs=mw.filter(m=>m.Q!=null),ts=mw.filter(m=>m.T!=null),os=mw.filter(m=>m.O2!=null);
+  const Q=qs.length?qs[qs.length-1].Q:s.q;return{s,Q:Q||0,ts,Tm:ts.length?ts.reduce((a,m)=>a+m.T,0)/ts.length:null,O2:os.length?os.reduce((a,m)=>a+m.O2,0)/os.length:null}}).filter(q=>q.Q>0);
+}
+function zeigeEffekt(){
+ netzImpSel();const Q=quellen(),el=$('netzEff');if(!Q.length){el.innerHTML='<p class="hint">Sobald du bei einem Zufluss oder Grundwasser-Austritt eine Schüttung (l/s) einträgst, rechnet die Driftkoje sie in Schichtung und Strömung mit.</p>';return}
+ const {V}=hypso(),vol=V.reduce((a,b)=>a+b,0),qs=Q.reduce((a,q)=>a+q.Q,0)/1000,jahre=vol/(qs*31557600);
+ el.innerHTML=`<p class="big">${Q.length} Quelle${Q.length>1?'n':''} mit zusammen ${fmt1(qs*1000)} l/s. Allein damit würde sich das Seewasser (Modellvolumen ${fmt1(vol/1e6)} Mio. m³) rechnerisch in etwa ${jahre>1000?'über 1000':fmt1(jahre)} Jahren einmal austauschen. Grundwasser ohne Messwert rechnet die Driftkoje mit 10 °C und 2 mg/l Sauerstoff.</p>`;
+}
+function netzEffekt(){zeigeEffekt();if(lake1)$('scHinweis').textContent='Messnetz geändert – „Jahresverlauf berechnen“ übernimmt die neuen Werte.';if(FP&&FL.quellen)flQuellenInit()}
+// Messpunkte für Schichtung
+function messPunkte(){
+ const out=[];for(const m of NETZ.mw){const s=NETZ.st.find(q=>q.id===m.st);if(!s||s.typ!=='see')continue;if(m.T==null&&m.O2==null)continue;out.push({t:m.t,z:m.z||0,T:m.T,O2:m.O2})}
+ for(const p of MESS)for(const q of p.pts)out.push({t:p.t,z:q[0],T:q[1],O2:q[2]});return out;
+}
+function sichtMess(){const v=NETZ.mw.filter(m=>m.ST!=null&&new Date(m.t).getMonth()>=4&&new Date(m.t).getMonth()<=8).map(m=>m.ST).sort((a,b)=>a-b);return v.length?v[v.length>>1]:null}
+function fehler(L,pts){let se=0,n=0,so=0,no=0;const {dz,nz}=hypso(),t0=L.rec[0].t,t1=L.rec[L.rec.length-1].t;
+ for(const p of pts){if(p.t<t0||p.t>t1)continue;const k=Math.min(L.rec.length-1,Math.max(0,Math.round((p.t-t0)/(6*36e5))));const r=L.rec[k],i=Math.min(nz-1,Math.floor(p.z/dz));
+  if(p.T!=null){se+=(r.T[i]-p.T)**2;n++}if(p.O2!=null){so+=(r.C[i]-p.O2)**2;no++}}
+ return{T:n?Math.sqrt(se/n):null,nT:n,O:no?Math.sqrt(so/no):null,nO:no}}
+async function kalibriere(){
+ const pts=messPunkte(),out=$('kalOut');if(!lake1||!lake1.M){out.textContent='Erst „Jahresverlauf berechnen“.';return}
+ const vor=fehler(lake1,pts);if(!vor.nT){out.textContent='Für die Anpassung brauche ich Temperaturwerte von Seestellen aus dem berechneten Zeitraum.';return}
+ $('kalRun').disabled=true;const sm=sichtMess(),secs=sm?[sm]:[2,3,4,6,8],cks=[0.75,1,1.5,2,3,4];let best=null,k=0;
+ for(const sc of secs)for(const ck of cks){k++;out.textContent=`Probiere ${k} von ${secs.length*cks.length} …`;await new Promise(r=>setTimeout(r,0));
+  const L=simLake(lake1.M,{...lake1.cfg,secchi:sc,Ck:ck});const f=fehler(L,pts);if(!best||f.T<best.f.T)best={sc,ck,f}}
+ let tr=SC.troph;if(vor.nO){let bo=null;for(const t of Object.keys(TROPH)){const L=simLake(lake1.M,{...lake1.cfg,secchi:best.sc,Ck:best.ck,troph:t});const f=fehler(L,pts);if(!bo||f.O<bo.o)bo={t,o:f.O}}tr=bo.t}
+ SC.secchi=best.sc;SC.Ck=best.ck;SC.troph=tr;LS.set('sc',SC);$('scSecchi').value=SC.secchi;$('scCk').value=SC.Ck;$('scTroph').value=SC.troph;
+ await rechneLake();const nach=fehler(lake1,pts);
+ out.textContent=`Angepasst: Windmischung ${fmt1(best.ck)}, Sichttiefe ${fmt1(best.sc)} m${sm?' (aus deinen Messungen)':''}${vor.nO?', Nährstofflage '+TROPH[tr].n:''}. Temperatur-Abweichung vorher ${fmt1(vor.T)} °C, jetzt ${fmt1(nach.T)} °C (${nach.nT} Werte)`+(nach.O!=null?`, Sauerstoff ${fmt1(nach.O)} mg/l.`:'.');
+ $('kalRun').disabled=false;
+}
+// Quellen-Teilchen in der Strömung
+function flQuellenInit(){
+ if(!FP)return;const n=FP.x.length,Q=quellen();FP.qs=null;
+ const s0=Math.floor(n*0.75);for(let i=s0;i<n;i++)if(FP.c[i]>=7){FP.st[i]=3}
+ if(!FL.quellen||!Q.length){for(let i=s0;i<n;i++)if(FP.st[i]===3){FP.st[i]=0;FP.c[i]=Math.min(5,FP.c[i]%6)}return}
+ // Einleitpunkt: nächstes Wasser
+ const pk=Q.map(q=>{let bx=q.s.x,by=q.s.y;if(!isWater(bx,by)){let bd=1e9;for(let r=10;r<=250&&bd>1e8;r+=10)for(let a=0;a<36;a++){const x=q.s.x+Math.cos(a/36*2*Math.PI)*r,y=q.s.y+Math.sin(a/36*2*Math.PI)*r;if(isWater(x,y)&&r<bd){bd=r;bx=x;by=y}}}return{x:bx,y:by,c:q.s.typ==='gw'?8:7,w:Math.sqrt(q.Q)}});
+ for(let i=s0;i<n;i++){FP.st[i]=3}FP.qs={s0,ptr:s0,pk,acc:0,sum:pk.reduce((a,p)=>a+p.w,0)};
+}
+function flQuellenEmit(){
+ const Q=FP.qs;if(!Q)return;const n=FP.x.length,per=Math.max(4,Math.round((n-Q.s0)/250));
+ for(const p of Q.pk){const k=Math.max(1,Math.round(per*p.w/Q.sum));for(let j=0;j<k;j++){const i=Q.ptr;Q.ptr++;if(Q.ptr>=n)Q.ptr=Q.s0;
+  for(let t=0;t<10;t++){const a=FP.R()*2*Math.PI,r=FP.R()*25,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if(isWater(x,y)){FP.x[i]=x;FP.y[i]=y;FP.c[i]=p.c;FP.st[i]=0;break}}}}
+}
+$('kalRun').onclick=kalibriere;
+// ---------- Start ----------
+(async()=>{
+ try{await ladeDaten()}catch(e){$('busy').style.display='flex';$('busy').textContent='Seedaten fehlen (seedaten.json).';return}
+ baueBasis();syncUI();zoomAll();resize();zeigeObs();zeigeMessListe();flSync();zeigeNetz();$('legT').innerHTML=[0,5,10,15,20,25].map(t=>`<i style="background:${tColS(t)}"></i>`).join('')+'<span>0 → 25 °C</span>';$('legO').innerHTML=[0,2,4,6,8,10,12].map(c=>`<i style="background:${o2Col(c)}"></i>`).join('')+'<span>0 → 12 mg/l</span>';
+ new ResizeObserver(resize).observe($('mapw'));
+ if(ST.seed==='pkt'&&ST.pkt)$('pktHint').textContent='Startpunkt gesetzt. Tippe erneut auf die Karte, um ihn zu verschieben.';
+ window.__T={get sim(){return sim},get NETZ(){return NETZ},quellen,kalibriere,messPunkte,flowField,simLake,hypso,wedderburn,get lake1(){return lake1},rechneLake,flStart,flStop,get FP(){return FP},FL,SC,simuliere,shelter,segs:()=>segs,isWater,ll2utm,utm2ll,handWind,rechne,ST,view,draw:drawNow,auswertung};
+})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

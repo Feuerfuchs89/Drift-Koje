@@ -142,6 +142,67 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
 #grip button{border:0;background:none;color:var(--mut);font-size:12px;padding:0 6px;min-height:22px;cursor:pointer}
 @media(max-width:820px){#grip{display:flex}}
 .tab td,.tab th{padding:5px 4px;border-bottom:1px solid var(--lin);text-align:left;vertical-align:middle}
+
+/* ===== Modernes Erscheinungsbild (Dez. 2026) ===== */
+:root{--see:#0b5a7a;--see2:#0f7f8c;--alge:#1f9d6b;--acc2:#16b3a3;--r:14px;--sh:0 1px 2px rgba(10,30,40,.06),0 4px 14px rgba(10,30,40,.08);
+ --bg:light-dark(#f2f6f7,#0a161b);--pan:light-dark(#ffffff,#10212a);--card:light-dark(#ffffff,#152a34);--lin:light-dark(#e1e9eb,#22404b);--mut:light-dark(#617680,#94aab2)}
+body{font:15px/1.5 "Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(120deg,#083d55 0%,#0b5a7a 55%,#0f7f8c 100%);box-shadow:0 2px 10px rgba(0,30,45,.25);position:relative;z-index:5}
+header h1{font-weight:750;letter-spacing:-.01em}
+header h1::before{content:"";display:inline-block;width:18px;height:18px;margin-right:7px;vertical-align:-3px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7fe3d6,#16b3a3 55%,#0b5a7a 100%);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+#seeWahl{border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);backdrop-filter:blur(6px)}
+#side{background:var(--bg);border-left:0}
+.tabs{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:0;padding:8px 10px;gap:6px}
+.tabs button{flex:0 0 auto;border:0;border-radius:999px;padding:8px 14px;font-weight:550;color:var(--mut);background:transparent;transition:background .15s,color .15s}
+.tabs button.on{background:var(--see);color:#fff;border-bottom:0;box-shadow:0 2px 8px rgba(11,90,122,.3)}
+.pg{padding:6px 14px 18px}
+.pg>h2,.pg>h3{letter-spacing:-.01em}
+h2{font-size:18px;font-weight:700}
+select,input[type=number],input[type=datetime-local],input[type=text],textarea{border-radius:12px;border-color:var(--lin);background:var(--card)}
+select:focus,input:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--acc2) 60%,transparent);outline-offset:1px}
+.seg{gap:6px}
+.seg button{border-radius:999px;background:var(--card);border-color:var(--lin);font-weight:550;transition:all .15s}
+.seg button.on{background:var(--see);border-color:var(--see);box-shadow:0 2px 8px rgba(11,90,122,.28)}
+.btn{border-radius:12px;background:var(--card);box-shadow:var(--sh);border-color:transparent;font-weight:550;transition:transform .08s,box-shadow .15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:linear-gradient(135deg,#1f9d6b,#16b3a3);border:0;border-radius:14px;box-shadow:0 4px 14px rgba(22,179,163,.35);letter-spacing:.01em}
+.msg{border-radius:12px}
+details{border-top:0;background:var(--card);border-radius:var(--r);padding:4px 12px;box-shadow:var(--sh)}
+.obs{background:var(--card);border:0;border-radius:var(--r);box-shadow:var(--sh)}
+.kz div{border-radius:12px}
+table{background:var(--card);border-radius:12px;overflow:hidden}
+.mapui button{border-radius:14px;background:color-mix(in srgb,#fff 82%,transparent);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,30,45,.2)}
+#windui,#layui{border-radius:16px;background:color-mix(in srgb,#fff 85%,transparent);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,30,45,.2)}
+.pill{border-radius:999px!important;box-shadow:0 4px 14px rgba(0,30,45,.25)!important}
+#gpsInfo{border-radius:16px;background:color-mix(in srgb,#0b2633 88%,transparent);backdrop-filter:blur(8px)}
+#grip{background:var(--bg)}
+/* Kurzübersicht */
+.kHead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 10px}
+.kHead h2{margin:0;font-size:22px}
+.kOrt{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:var(--acc2)}
+.kRef{min-height:40px;width:40px;padding:0;border-radius:999px;font-size:18px}
+.kRef.dreht{animation:kDreh 1s linear infinite}@keyframes kDreh{to{transform:rotate(360deg)}}
+#kGrp{margin-bottom:10px}
+.kGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kCard{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;margin:10px 0}
+.kGrid .kCard{margin:0}
+.kLab{font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kIdx .kBig{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kIdx .kBig small{font-size:16px;font-weight:600;color:var(--mut);margin-left:2px}
+.kBar{height:8px;border-radius:99px;background:light-dark(#e6eef0,#1d3540);margin:10px 0 6px;overflow:hidden}.kBar i{display:block;height:100%;border-radius:99px}
+.kIdx.gut .kBar i{background:linear-gradient(90deg,#16b3a3,#1f9d6b)}.kIdx.mittel .kBar i{background:linear-gradient(90deg,#f2c94c,#e7a33c)}.kIdx.schwach .kBar i{background:linear-gradient(90deg,#e98b6d,#c8432b)}
+.kIdx.gut .kBig{color:#1f9d6b}.kIdx.mittel .kBig{color:#d08a1e}.kIdx.schwach .kBig{color:#c8432b}
+.kSub{font-size:13px;color:var(--mut);font-weight:550}
+.kList{list-style:none;margin:0;padding:0;font-size:13px}.kList li{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px dashed var(--lin)}.kList li:last-child{border:0}.kList span{color:var(--mut)}
+.kWin{display:grid;gap:6px}.kWin div{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;font-size:14px;background:light-dark(#f1f6f7,#1a313b)}
+.kWin div span{font-weight:750;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:99px;color:#fff;background:#c8432b}.kWin .gut span{background:#1f9d6b}.kWin .mittel span{background:#d08a1e}
+.kSpot{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--lin)}.kSpot:last-child{border:0}
+.kSpot>div{flex:1}.kSpot b{display:block;font-size:14px}.kSpot small{color:var(--mut);font-size:12.5px}
+.kNr{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#c8321e;background:#fff;box-shadow:inset 0 0 0 3px #c8321e}
+.kGo{min-height:38px;width:42px;padding:0;border-radius:999px;background:var(--see);color:#fff;font-size:17px}
+.kArten{display:flex;flex-wrap:wrap;gap:6px}.kArt{font-size:13px;padding:5px 10px;border-radius:99px;background:light-dark(#f1f6f7,#1a313b)}.kArt b{margin-left:3px}
+.kArt.gut{background:light-dark(#e1f5ec,#163a2d)}.kArt.gut b{color:#1f9d6b}.kArt.mittel b{color:#d08a1e}.kArt.schwach b{color:#c8432b}.kArt em{font-style:normal;font-size:11px;color:#fff;background:#c8432b;border-radius:99px;padding:1px 6px;margin-left:4px}
+@media(max-width:380px){.kGrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -178,9 +239,9 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
  <div id="grip" role="separator" aria-label="Kartenhöhe ziehen" aria-orientation="horizontal"><button id="gripKl" aria-label="Karte kleiner">▲ klein</button><i></i><button id="gripGr" aria-label="Karte größer">▼ groß</button></div>
  <aside id="side">
   <nav class="tabs" role="tablist" aria-label="Bereiche">
-   <button class="on" data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="aus">Aussicht</button><button data-p="pla">Plankton</button><button data-p="lzt">Langzeit</button><button data-p="abg">Abgleich</button><button data-p="erg">Ergebnis</button><button data-p="str">Strömung</button><button data-p="sch">Schichtung</button><button data-p="mes">Messnetz</button><button data-p="beo">Beobachtung</button><button data-p="met">Methode</button>
+   <button class="on" data-p="kurz">🎣 Angeln</button><button data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="aus">Aussicht</button><button data-p="pla">Plankton</button><button data-p="lzt">Langzeit</button><button data-p="abg">Abgleich</button><button data-p="erg">Ergebnis</button><button data-p="str">Strömung</button><button data-p="sch">Schichtung</button><button data-p="mes">Messnetz</button><button data-p="beo">Beobachtung</button><button data-p="met">Methode</button>
   </nav>
-  <section class="pg on" id="p-sim">
+  <section class="pg" id="p-sim">
    <h2>Was treibt?</h2>
    <div class="seg" id="matSeg"></div>
    <p class="hint" id="matHint"></p>
@@ -484,6 +545,12 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
    <div class="step"><b>6</b>Tiefenlücken</div>
    <p class="hint">Eigene Echolotfahrten durch die schwarzen Lücken der C-MAP-Karte kannst du im Messnetz unter „Tiefenlotungen“ laden. Dann ersetzen echte Werte die geschätzten.</p>
   </section>
+  <section class="pg on" id="p-kurz">
+   <div class="kHead"><div><div class="kOrt" id="kOrt"></div><h2 id="kTitel">Angeln heute</h2></div><button class="btn kRef" id="kRef" type="button" aria-label="Neu laden">↻</button></div>
+   <div class="seg" id="kGrp" role="group" aria-label="Zielfisch"></div>
+   <div id="kOut"><p class="hint">Lade Wetter und rechne die Karte …</p></div>
+   <div class="msg" id="kMsg"></div>
+  </section>
   <section class="pg" id="p-aus">
    <h2>Wo und wann sind die Chancen am besten?</h2>
    <p class="hint">Die Driftkoje wertet Luftdruck, Wind, Licht und Temperatur der letzten drei Tage und die Vorhersage für die nächsten zwei Tage aus. Dazu kommt die Fischkarte für jetzt, mit Plankton, Boden und deiner Eichung aus dem Fangbuch.</p>
@@ -592,6 +659,8 @@ const GEN_ARTEN={hecht:{ev:0,hint:'Lauerjäger an Kanten, Krautkanten, Schilf un
  karpfen:{ev:0,hint:'Gründelt über weichem Grund und in Pflanzenzonen, im Sommer im warmen Flachwasser, im Winter träge in der Tiefe.'},brassen:{ev:0,hint:'Bodenwühler über weichem Grund.'},
  schleie:{ev:0,hint:'Braucht Pflanzen und weichen Grund.'},sonnenbarsch:{ev:0,hint:'Eingeschleppter Barschverwandter. Warmes, flaches Ufer mit Pflanzen und Stegen.'},
  rotauge:{ev:0},doebel:{ev:0},rotfeder:{ev:0,hint:'Oberflächenfisch an Ufer und Pflanzen.'}};
+const WELS={id:'wels',st:{stg:.5,pf:.3},sub:[1,.7,.4],ss:.45,n:'Wels',ev:2,mode:'bot',T:[20,28],Tl:[4,35],o:[2,4],ws:5,hint:'Großer Bodenräuber, vor allem nachts und bei warmem Wasser aktiv. Tagsüber an tiefen, ruhigen Stellen, unter Stegen, Brücken und an Kaimauern. Laut Angler-App im Saale-Leipzig-Kanal gefangen.',
+ cl:[{n:'klein',cm:'< 80 cm',z:[1,8],zn:[.5,5],w:[.6,.9,.3],f:['ben',.5]},{n:'mittel',cm:'80–150 cm',z:[2,12],zn:[.5,6],w:[.5,.9,.5],f:['fut',.6]},{n:'groß',cm:'> 150 cm',z:[3,15],zn:[1,8],w:[.4,.8,.7],f:['fut',.6]}]};
 const SEEN={
  cospudener:{name:'Cospudener See',am:'am Cospudener See',ll:[51.2668,12.3365],datei:'seedaten.json',lz:'langzeit.dat',
   lit:{A:'4,36 km²',zmax:'49–55 m',zmean:'25 m',V:'109 Mio. m³'},
@@ -613,6 +682,24 @@ const SEEN={
   kraut:(d,sd,x,y)=>(d<0.4?.3:d<=3.5?1:d<8?.4*(8-d)/4.5:0)*(x>8380&&y>11150&&y<11400?.3:.75),
   segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene'],
   arten:Object.assign({},GEN_ARTEN,{karpfen:{ev:2,hint:'Im Autobahnsee laut Angler-App gefangen (bis 86 cm gemeldet), in der Kiesgrube nicht belegt. Gründelt über weichem Grund und in Pflanzenzonen.'},barsch:{ev:2,hint:'Im Autobahnsee laut Angler-App gefangen. An Kanten und im Kraut, große jagen im Freiwasser.'},hecht:{ev:1,hint:'Lauerjäger an Kanten und Pflanzen. Für beide Seen nicht einzeln belegt.'}})},
+ lindenau:{name:'Lindenauer Hafen + Kanäle',am:'am Lindenauer Hafen',ll:[51.3340,12.2990],datei:'seedaten-lindenau.json',lz:'langzeit-lindenau.dat',
+  lit:{A:'Hafen ca. 7,8 ha',zmax:'unbekannt (geplant 6 m, Modell 5 m)',zmean:'–',V:'–'},sc:{secchi:1.5,troph:'eu'},stege:[],seerosen:[],sued:()=>false,
+  // Hafen mit Kaimauer: wenig Schilf; Kanäle mit Böschung: schmaler Röhrichtsaum
+  schilf:(sd,x,y)=>sd!==0,
+  kraut:(d)=>(d<0.4?.3:d<=2.5?.8:d<5?.3*(5-d)/2.5:0),
+  segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene','sonnenbarsch'],
+  arten:Object.assign({},GEN_ARTEN,{
+   hecht:{ev:3,hint:'Laut Angler-App einer der Hauptfische im Hafen (bis 99 cm gemeldet). Lauert an der Landzunge, an Stegen und Kaimauer-Ecken.'},
+   barsch:{ev:4,hint:'Der typische Hafenfisch: laut Angler-App am häufigsten gefangen, abends gut. Steht an Kaimauern, Stegen, Brückenpfeilern und der Landzunge.'},
+   karpfen:{ev:3,hint:'Laut Angler-App im Hafen und im Saale-Leipzig-Kanal gefangen. Sucht weichen Grund in ruhigen Ecken.'},
+   rotfeder:{ev:3,hint:'Laut Angler-App im Hafen häufig. Oberflächennah an Ufern und Pflanzen.'},
+   brassen:{ev:3,hint:'Laut Angler-App im Hafen und Kanal (Brachse). Über weichem Grund in der Mitte.'},
+   zander:{ev:2,hint:'Laut Angler-App im Hafen gefangen (68 cm). Dämmerungsjäger an Kanten und im trüben Wasser.'},
+   aal:{ev:1,hint:'Bodenfisch, nachts aktiv. An Kaimauern und unter Stegen. Nicht einzeln belegt.'},
+   rotauge:{ev:2,hint:'Schwarmfisch, in Hafen und Kanälen verbreitet.'},
+   schleie:{ev:1,hint:'Braucht Pflanzen und weichen Grund, eher im Kanal.'},
+   doebel:{ev:1,hint:'Kommt über den Karl-Heine-Kanal aus der Weißen Elster.'}}),
+  extra:[]},
  eilenburg:{name:'Kiesgrube Eilenburg',am:'an der Kiesgrube Eilenburg',ll:[51.4777,12.6923],datei:'seedaten-eilenburg.json',lz:'langzeit-eilenburg.dat',
   lit:{A:'ca. 1,5 km²',zmax:'ca. 18–20 m (C-MAP)',zmean:'–',V:'–'},
   sc:{secchi:4,troph:'meso'},
@@ -646,15 +733,17 @@ const SEEN={
 };
 // eigene Seen (aus Seekoje-Dateien in der App angelegt)
 const RICHT8=['Nordufer','Nordostufer','Ostufer','Südostufer','Südufer','Südwestufer','Westufer','Nordwestufer'];
-let LAKEC=[8550,10900],RCEN=[];
+let LAKEC=[8550,10900],RCEN=[],KREF=[];
+let activeTabStart=null;const ausTabAn=()=>activeTab==='aus'||activeTab==='kurz';
 const RINGE=()=>[D.lake].concat(D.weitere||[]);
 const ringMitte=R=>{let a=0,b=0;for(const q of R){a+=q[0];b+=q[1]}return[a/R.length,b/R.length]};
 // allgemeine Ufernamen: Himmelsrichtung zur Mitte des jeweiligen Gewässers, bei mehreren Gewässern mit dessen Namen davor
-const segGen=s=>{const c=RCEN[s.ring]||LAKEC,r=RICHT8[Math.round(((Math.atan2(s.mx-c[0],s.my-c[1])/DEG+360)%360)/45)%8];return(D.weitere&&D.weitere.length&&D.namen?D.namen[s.ring]+' – ':'')+r};
+const segGen=s=>{if(D.typ&&D.typ[s.ring]==='kanal'&&KREF[s.ring]){const k=Math.hypot(s.mx-KREF[s.ring][0],s.my-KREF[s.ring][1])/1000;return D.namen[s.ring]+' · ca. km '+fmt1(k)}const c=RCEN[s.ring]||LAKEC,r=RICHT8[Math.round(((Math.atan2(s.mx-c[0],s.my-c[1])/DEG+360)%360)/45)%8];return(D.weitere&&D.weitere.length&&D.namen?D.namen[s.ring]+' – ':'')+r};
 const EIGENE=(()=>{try{return JSON.parse(localStorage.getItem('drk_eigeneSeen'))||[]}catch(e){return[]}})();
 for(const e of EIGENE)if(e&&e.id&&!SEEN[e.id])SEEN[e.id]={name:e.name,am:'am Gewässer „'+e.name+'“',ll:e.ll,idb:'see_'+e.id,eigen:true,lz:'langzeit-'+e.id+'.dat',
  lit:{A:e.A||'–',zmax:'Modell: '+e.maxT+' m',zmean:'–',V:'–'},sc:{secchi:4,troph:'meso'},stege:[],seerosen:[],sued:()=>false,schilf:(sd)=>sd!==0,
  kraut:(d)=>(d<0.4?.3:d<=4?1:d<10?.4*(10-d)/6:0)*.7,segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene'],arten:GEN_ARTEN};
+SEEN.lindenau.extra=[{...SEEN.eilenburg.extra[0],ev:2,hint:'Laut Angler-App im Hafen gefangen (125 cm gemeldet). Frisst Wasserpflanzen, zieht im Sommer durch warme, flache Ecken.'},WELS];
 const SEE_ID=(()=>{try{const v=JSON.parse(localStorage.getItem('drk_see'));return SEEN[v]?v:'cospudener'}catch(e){return'cospudener'}})(),SEE=SEEN[SEE_ID];
 const LSK=k=>'drk_'+(SEE_ID==='cospudener'||/^(see|mh|ly|intro)/.test(k)?'':SEE_ID+'_')+k;
 const LS={get(k,d){try{const v=localStorage.getItem(LSK(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LSK(k),JSON.stringify(v))}catch(e){}}};
@@ -702,6 +791,7 @@ function pip(x,y,P){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const
 async function ladeDaten(){
  D=SEE.idb?await idbGet(SEE.idb,true):await (await fetch(SEE.datei)).json();if(!D)throw new Error('Seedaten fehlen');
  LAKEC=ringMitte(D.lake);RCEN=RINGE().map(ringMitte);
+ KREF=RINGE().map(R=>{let b=null,bd=1e18;for(const q of R)for(const p of D.lake){const d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;b=q}}return b});
  if(D.origin){OE=D.origin[0];ON=D.origin[1];CENTER=utm2ll(OE+8550,ON+10900)}
  G=D.grid;NX=G.nx;NY=G.ny;X0=G.x0;Y0=G.y0;CS=G.cs;obst=b64u8(G.obst);cls=b64u8(G.cls);{const sc=G.dsc||1;dep=Float32Array.from(b64u8(G.dep),v=>v*sc)}HARDG=G.hard?b64u8(G.hard):null;
  MK=D.mask;mask=new Uint8Array(MK.nx*MK.ny);let q=0;for(let i=0;i<MK.rle.length;i+=2){mask.fill(MK.rle[i],q,q+MK.rle[i+1]);q+=MK.rle[i+1]}
@@ -724,7 +814,7 @@ function bauSegmente(){
   // Abtastpunkte alle ~10 m
   for(let k=1;k<s.pts.length;k++){const a=s.pts[k-1],b=s.pts[k],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/10));for(let j=0;j<n;j++)segSmp.push(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,i)}
   let best=null,bd=380;for(const c of cand){const d=Math.hypot(c.x-s.mx,c.y-s.my);if(d<bd){bd=d;best=c}}
-  if(s.ring>=nW)s.n='Insel'+(D.islands.length>1?' '+(s.ring-nW+1):'');
+  if(s.ring>=nW)s.n=(D.inselName&&D.inselName[s.ring-nW])||('Insel'+(D.islands.length>1?' '+(s.ring-nW+1):''));
   else if(best)s.n=best.n;
   else s.n=SEE.segName(s);
   s.bad=false;s.hafen=false;
@@ -839,13 +929,13 @@ function shadeBild(b){
 const w2s=(x,y)=>[VW/2+(x-view.cx)*view.s,VH/2-(y-view.cy)*view.s];
 const s2w=(X,Y)=>[view.cx+(X-VW/2)/view.s,view.cy-(Y-VH/2)/view.s];
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);fxClear();draw();drawChart()}
-function zoomAll(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of RINGE().flat()){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.s=Math.min(VW/((x1-x0)*1.25+300),VH/((y1-y0)*1.15+300))}
+let ZWEIT=false;function zoomAll(weit){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const nurHaupt=D.typ&&D.typ.includes('kanal')&&!weit;for(const q of (nurHaupt?D.lake.concat(D.lake.map(p=>[p[0]-250,p[1]-250]),D.lake.map(p=>[p[0]+250,p[1]+250])):RINGE().flat())){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.s=Math.min(VW/((x1-x0)*1.25+300),VH/((y1-y0)*1.15+300))}
 function lakePath(){cx.beginPath();for(const R of RINGE()){R.forEach((q,i)=>{const p=w2s(q[0],q[1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.closePath()}}
 let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawNow()})}
 function drawNow(){
  if(!base)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#d6dbc8';cx.fillRect(0,0,VW,VH);
  const sc=view.s*2.5,o=w2s(X0,Y0+NY*CS);cx.imageSmoothingEnabled=view.s<0.4;
- cx.drawImage($('lyDepth').checked&&!(PL.on&&PLIMG&&$('lyPl').checked&&activeTab==='pla')&&!(LZON&&LZIMG&&activeTab==='lzt')&&!(AUS.on&&AIMG&&activeTab==='aus')?base:base.flach,o[0],o[1],base.width*sc,base.height*sc);
+ cx.drawImage($('lyDepth').checked&&!(PL.on&&PLIMG&&$('lyPl').checked&&activeTab==='pla')&&!(LZON&&LZIMG&&activeTab==='lzt')&&!(AUS.on&&AIMG&&ausTabAn())?base:base.flach,o[0],o[1],base.width*sc,base.height*sc);
  if($('lyLines').checked)zeichneKontur();
  zeichneGrund();
  zeichnePfl();
@@ -855,7 +945,7 @@ function drawNow(){
  zeichneFang();
  zeichneFische();
  const vStr=activeTab==='str',S=sim&&(activeTab==='sim'||activeTab==='erg')?sim.snaps[curSnap]:null;if(!(activeTab==='pla'&&ptRun))fxClear();
- const W=vStr?{u:FL.kn/1.943844,d:FL.dir}:activeTab==='aus'&&AR?{u:AR.W.u[AR.i0],d:AR.W.d[AR.i0]}:activeTab==='pla'&&PLR?PLR.W:S?windAt(sim.w,S.t):wind?windAt(wind,wind.t[Math.min(wind.t.length-1,1)]):null;
+ const W=vStr?{u:FL.kn/1.943844,d:FL.dir}:ausTabAn()&&AR?{u:AR.W.u[AR.i0],d:AR.W.d[AR.i0]}:activeTab==='pla'&&PLR?PLR.W:S?windAt(sim.w,S.t):wind?windAt(wind,wind.t[Math.min(wind.t.length-1,1)]):null;
  if($('lyShade').checked){const b=Math.round(((W?W.d:ST.hDir)%360)/5)%72,img=shadeBild(b);cx.save();lakePath();cx.clip();cx.imageSmoothingEnabled=true;const o2=w2s(X0,Y0+NY*CS);cx.drawImage(img,o2[0],o2[1],NX*CS*view.s,NY*CS*view.s);cx.restore()}
  // Ufer-Sammelstellen
  if(S){let mx=1;for(const v of sim.snaps[sim.snaps.length-1].seg)mx=Math.max(mx,v);
@@ -903,14 +993,14 @@ const up=e=>{ptr.delete(e.pointerId);if(gest&&!gest.pinch&&!gest.moved&&Date.now
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();const m=s2w(e.offsetX,e.offsetY);view.s=Math.max(0.05,Math.min(4,view.s*Math.exp(-e.deltaY*0.0015)));view.cx=m[0]-(e.offsetX-VW/2)/view.s;view.cy=m[1]+(e.offsetY-VH/2)/view.s;draw()},{passive:false});
 const zoomBy=f=>{view.s=Math.max(0.05,Math.min(4,view.s*f));draw()};
-$('zin').onclick=()=>zoomBy(1.5);$('zout').onclick=()=>zoomBy(1/1.5);$('zres').onclick=()=>{zoomAll();draw()};
+$('zin').onclick=()=>zoomBy(1.5);$('zout').onclick=()=>zoomBy(1/1.5);$('zres').onclick=()=>{ZWEIT=D.typ&&D.typ.includes('kanal')?!ZWEIT:false;zoomAll(ZWEIT);draw();if(D.typ&&D.typ.includes('kanal'))toast(ZWEIT?'Ganzes Gebiet mit Kanälen':'Hauptgewässer')};
 ['lyShade','lyDepth','lyLines','lyObs','lyNetz','lyGrund','lyPfl','lyFang'].forEach(k=>{$(k).checked=LS.get(k,$(k).checked);$(k).onchange=()=>{LS.set(k,$(k).checked);draw()}});
 let tapMode=null;
 function setTapMode(m,txt){tapMode=m;const b=$('modebar');b.style.display=m?'block':'none';b.textContent=txt||''}
 function tap(x,y){
  if(!tapMode&&activeTab==='fis'&&$('lyFish').checked&&FI.res&&!(NETZ.st.some(s=>{const p=w2s(s.x,s.y),q=w2s(x,y);return $('lyNetz').checked&&Math.hypot(p[0]-q[0],p[1]-q[1])<14}))){if(isWater(x,y))fiTapp(x,y);return}
  if(!tapMode&&$('lyNetz').checked){for(const s of NETZ.st){const p=w2s(s.x,s.y),q=w2s(x,y);if(Math.hypot(p[0]-q[0],p[1]-q[1])<14){document.querySelector('.tabs button[data-p=mes]').click();verlaufSt=s.id;zeigeVerlauf();setTimeout(()=>$('vlBox').scrollIntoView({behavior:'smooth',block:'nearest'}),50);return}}}
- if(!tapMode&&activeTab==='aus'&&AUS.on&&AR){if(isWater(x,y))ausTapp(x,y);return}
+ if(!tapMode&&ausTabAn()&&AUS.on&&AR){if(isWater(x,y))ausTapp(x,y);return}
  if(!tapMode&&activeTab==='lzt'&&LZON&&LZ){if(isWater(x,y))lzTapp(x,y);return}
  if(!tapMode&&activeTab==='pla'&&PL.on&&PLR){if(isWater(x,y))plTapp(x,y);return}
  if(activeTab==='str'&&!tapMode){if(isWater(x,y)){farbwolke(x,y);if(!flRun)flStart()}return}
@@ -946,8 +1036,8 @@ function drawChart(){
  if(sim){const x=X(sim.snaps[curSnap].t);cg.strokeStyle='#c8432b';cg.lineWidth=2;cg.beginPath();cg.moveTo(x,T-2);cg.lineTo(x,T+ph);cg.stroke()}
 }
 // ---------- Bedienung ----------
-let activeTab='sim';
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
+let activeTab='kurz';
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
 function save(){LS.set('st',ST)}
 function zeigeMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
 $('matSeg').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
@@ -1770,7 +1860,7 @@ function fiKarte(par,rec){
  return{P,Z,mx,G,par};
 }
 // eigene Fisch-Sichtungen (Raubfisch jagt, Kleinfischschwarm …) heben die Karte für einige Stunden an
-const RAUB=['hecht','zander','barsch','aal','doebel'];
+const RAUB=['hecht','zander','barsch','aal','doebel','wels'];
 function fiObsBoost(par,rec,C){
  const L=OBS.filter(o=>OBSFISCH[o.typ]&&Math.abs((rec.t||Date.now())-o.t)<8*36e5);if(!L.length)return null;
  const raub=RAUB.includes(par.sid),B=new Float32Array(C.m).fill(1);let any=false;
@@ -2025,7 +2115,7 @@ function plFutter(){
  return plNorm(plGlatt(V,2));
 }
 // Häufigkeit (grob) für die Gesamt-Fischkarte
-const FAB={maraene:3,kmaraene:2,barsch:1.5,rotauge:1.2,brassen:.6,hecht:.25,zander:.25,aal:.15,doebel:.25,schleie:.1,rotfeder:.4,sonnenbarsch:.4,karpfen:.4,graskarpfen:.25};
+const FAB={maraene:3,kmaraene:2,barsch:1.5,rotauge:1.2,brassen:.6,hecht:.25,zander:.25,aal:.15,doebel:.25,schleie:.1,rotfeder:.4,sonnenbarsch:.4,karpfen:.4,graskarpfen:.25,wels:.12};
 function plFischGesamt(){
  const C=fiPrep(),V=new Float32Array(C.m),SH=[.55,.33,.12];
  for(const sp of FZ)sp.cl.forEach((c,ci)=>{const R=fiKarteFuer(sp,ci);let s=0;for(let k=0;k<C.m;k++)s+=R.P[C.list[k]];if(!s)return;const w=(FAB[sp.id]||.3)*SH[ci]*C.m/s;for(let k=0;k<C.m;k++)V[k]+=w*R.P[C.list[k]]});
@@ -2571,11 +2661,11 @@ $('fiUns').onclick=()=>{if(!FI.res){$('fiUnsOut').innerHTML='<p class="hint">Ers
 
 // ---------- Aussicht: Erfolgsaussicht aus den letzten Tagen, Luftdruck und Vorhersage ----------
 const AUS=Object.assign({sp:'zander',gr:-1},LS.get('aus',{}));AUS.on=false;if(!FZ.some(s=>s.id===AUS.sp)&&!['raub','fried','mar'].includes(AUS.sp))AUS.sp='zander';
-const AGRP={raub:{n:'Raubfische',ids:['hecht','zander','barsch']},fried:{n:'Friedfische',ids:['karpfen','graskarpfen','rotauge','brassen','schleie','rotfeder','doebel']},mar:{n:'Maränen',ids:['maraene','kmaraene']}};
+const AGRP={raub:{n:'Raubfische',ids:['hecht','zander','barsch','wels']},fried:{n:'Friedfische',ids:['karpfen','graskarpfen','rotauge','brassen','schleie','rotfeder','doebel']},mar:{n:'Maränen',ids:['maraene','kmaraene']}};
 for(const k of Object.keys(AGRP)){AGRP[k].ids=AGRP[k].ids.filter(id=>FZ.some(s=>s.id===id));if(!AGRP[k].ids.length)delete AGRP[k]}
 if(!AGRP[AUS.sp]&&!FZ.some(s=>s.id===AUS.sp))AUS.sp='raub';
 // Verhaltenstyp je Art für Licht und Wind
-const ATYP={zander:'daem',aal:'daem',hecht:'tag',barsch:'tag',maraene:'pel',kmaraene:'pel',rotauge:'fried',brassen:'daem',schleie:'daem',rotfeder:'fried',doebel:'fried',sonnenbarsch:'warm',karpfen:'daem',graskarpfen:'warm'};
+const ATYP={zander:'daem',aal:'daem',hecht:'tag',barsch:'tag',maraene:'pel',kmaraene:'pel',rotauge:'fried',brassen:'daem',schleie:'daem',rotfeder:'fried',doebel:'fried',sonnenbarsch:'warm',karpfen:'daem',graskarpfen:'warm',wels:'daem'};
 let AW=null,AR=null,AIMG=null;
 async function holeAussichtWetter(){
  if(AW&&Date.now()-AW.at<20*6e4)return AW;
@@ -2628,8 +2718,8 @@ async function ausRechne(){
   // beste Zeitfenster in den nächsten 48 h (gleitendes 2-h-Mittel, mindestens 5 h Abstand)
   const fen=[];for(let i=i0;i<Math.min(W.t.length-1,i0+48);i++)fen.push({i,v:(idx[i]+idx[i+1])/2});fen.sort((a,b)=>b.v-a.v);const best=[];for(const f of fen){if(best.length>=3)break;if(best.some(b=>Math.abs(b.i-f.i)<5))continue;best.push(f)}best.sort((a,b)=>a.i-b.i);
   const Kb=best.length?ausKarte(W.t[best.slice().sort((a,b)=>b.v-a.v)[0].i]):null;
-  AR={W,idx,i0,typ,Kn,Kb,best,teile:ausTeile(W,i0,typ)};AUS.on=true;ausBild(Kn);ausZeige();ausDiagramm();draw();
- }catch(e){ausMsg(e.message+'. Ohne Internet gibt es keine aktuellen Luftdruck- und Wetterdaten.',true)}
+  AR={W,idx,i0,typ,Kn,Kb,best,teile:ausTeile(W,i0,typ)};AUS.on=true;ausBild(Kn);ausZeige();ausDiagramm();kurzZeige();draw();
+ }catch(e){ausMsg(e.message+'. Ohne Internet gibt es keine aktuellen Luftdruck- und Wetterdaten.',true);if(activeTab==='kurz'){$('kOut').innerHTML='';const m=$('kMsg');m.textContent='Keine aktuellen Wetterdaten ('+e.message+'). Ohne Internet geht die Kurzübersicht nicht.';m.className='msg err';m.style.display='block'}}
  finally{$('ausRun').disabled=false;$('ausRun').textContent='Jetzt auswerten'}
 }
 const note=v=>v>=8?'sehr gut':v>=6.5?'gut':v>=5?'mittel':v>=3.5?'mäßig':'schlecht';
@@ -2656,7 +2746,7 @@ function ausBild(K){
  const top=Array.from({length:C.m},(_,k)=>k).sort((a,b)=>K.P[b]-K.P[a]),pts=[];for(const k of top){if(pts.length>=3)break;const [x,y]=plXY(k);if(pts.some(q=>Math.hypot(q.x-x,q.y-y)<360))continue;pts.push({x,y,k})}AR.pts=pts;
 }
 function zeichneAussicht(){
- if(!AUS.on||!AIMG||activeTab!=='aus')return;const a=w2s(MK.x0,MK.y0+MK.ny*MK.cs);cx.imageSmoothingEnabled=true;cx.drawImage(AIMG,a[0],a[1],MK.nx*MK.cs*view.s,MK.ny*MK.cs*view.s);
+ if(!AUS.on||!AIMG||!ausTabAn())return;const a=w2s(MK.x0,MK.y0+MK.ny*MK.cs);cx.imageSmoothingEnabled=true;cx.drawImage(AIMG,a[0],a[1],MK.nx*MK.cs*view.s,MK.ny*MK.cs*view.s);
  (AR.pts||[]).forEach((q,n)=>{const p=w2s(q.x,q.y);cx.beginPath();cx.arc(p[0],p[1],13,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle='#c8321e';cx.stroke();cx.fillStyle='#c8321e';cx.font='bold 14px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(String(n+1),p[0],p[1]+1)});cx.textAlign='left';cx.textBaseline='alphabetic';
 }
 function ausDiagramm(){
@@ -2726,7 +2816,7 @@ function gpsStart(){
  GPS.on=true;GPS.follow=true;GPS.t=0;gpsKnopf();gpsInfo('Suche GPS …');gpsWach(true);
  GPS.id=navigator.geolocation.watchPosition(gpsFix,e=>{gpsInfo(e.code===1?'GPS ist für diese Seite nicht erlaubt. Bitte in den Browser-Einstellungen den Standort freigeben.':'Kein GPS-Empfang ('+e.message+').')},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
 }
-function gpsStop(){if(GPS.id!=null)navigator.geolocation.clearWatch(GPS.id);GPS.id=null;GPS.on=false;GPS.follow=false;GPS.x=null;gpsWach(false);gpsKnopf();$('gpsInfo').style.display='none';draw()}
+function gpsStop(){GPS.ziel=null;if(GPS.id!=null)navigator.geolocation.clearWatch(GPS.id);GPS.id=null;GPS.on=false;GPS.follow=false;GPS.x=null;gpsWach(false);gpsKnopf();$('gpsInfo').style.display='none';draw()}
 $('zgps').onclick=()=>{if(!GPS.on)return gpsStart();if(GPS.x!=null&&!GPS.follow){GPS.follow=true;view.cx=GPS.x;view.cy=GPS.y;if(view.s<0.6)view.s=0.6;gpsKnopf();draw();return}gpsStop()};
 function gpsFix(p){
  const c=p.coords,[E,N]=ll2utm(c.latitude,c.longitude);GPS.x=E-OE;GPS.y=N-ON;GPS.acc=c.accuracy;GPS.head=(c.heading!=null&&!isNaN(c.heading)&&c.speed>0.4)?c.heading:null;GPS.spd=c.speed;const erst=!GPS.t;GPS.t=Date.now();GPS.ll=[c.latitude,c.longitude];
@@ -2736,7 +2826,8 @@ function gpsFix(p){
 }
 function gpsZiele(){
  const Z=[];
- if(activeTab==='aus'&&AUS.on&&AR&&AR.pts)AR.pts.forEach((q,n)=>Z.push({n:'Stelle '+(n+1),x:q.x,y:q.y}));
+ if(GPS.ziel){const q=GPS.ziel,n=AR&&AR.pts?AR.pts.indexOf(q):-1;return[{n:n>=0?'Stelle '+(n+1):'Ziel',x:q.x,y:q.y}]}
+ if(ausTabAn()&&AUS.on&&AR&&AR.pts)AR.pts.forEach((q,n)=>Z.push({n:'Stelle '+(n+1),x:q.x,y:q.y}));
  if(!Z.length&&FIV&&$('lyFish').checked&&FI.res){const C=fiPrep();let best=[];for(const i of C.list){const v=FIV[i];if(v>.85)best.push(i)}
   best.sort((a,b)=>FIV[b]-FIV[a]);const pts=[];for(const i of best){const x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS;if(pts.some(q=>Math.hypot(q.x-x,q.y-y)<300))continue;pts.push({n:'bester Bereich '+FI.res.sp.n,x,y});if(pts.length>=3)break}Z.push(...pts)}
  return Z;
@@ -2752,8 +2843,8 @@ function gpsInfo(txt){
   const b=$('gpsWechsel');if(b)b.onclick=()=>{try{localStorage.setItem('drk_see',JSON.stringify(nah.k));localStorage.setItem('drk_gpsAuto','1')}catch(e){}location.reload()};return}
  const gi=gIdx(GPS.x,GPS.y);let h='📍 ';
  if(cls[gi]===8){const C=fiPrep(),k=C.kOf[gi];h+=`<b>${fmt1(C.d[k])} m tief</b>, ${Math.round(C.dsh[k])} m vom Ufer`+(HARDG?', Grund '+grundTxt(k):'');
-  if(FIV&&FI.res&&$('lyFish').checked&&activeTab!=='aus'){const v=FIV[gi]||0;h+=` · ${esc(FI.res.sp.n)} hier: <b>${v>.75?'sehr gut':v>.5?'gut':v>.25?'mäßig':'schwach'}</b>`}
-  if(activeTab==='aus'&&AUS.on&&AR&&AR.Kn&&AR.Kn.P){const P=AR.Kn.P;if(!AR.Kn.mx){let m=0;for(const i of fiPrep().list)m=Math.max(m,P[i]);AR.Kn.mx=m||1}h+=` · Platz hier: <b>${Math.round(100*(P[gi]||0)/AR.Kn.mx)} %</b> vom besten`}}
+  if(FIV&&FI.res&&$('lyFish').checked&&!ausTabAn()){const v=FIV[gi]||0;h+=` · ${esc(FI.res.sp.n)} hier: <b>${v>.75?'sehr gut':v>.5?'gut':v>.25?'mäßig':'schwach'}</b>`}
+  if(ausTabAn()&&AUS.on&&AR&&AR.Kn&&AR.Kn.P){const P=AR.Kn.P;if(!AR.Kn.mx){let m=0;for(const i of fiPrep().list)m=Math.max(m,P[i]);AR.Kn.mx=m||1}h+=` · Platz hier: <b>${Math.round(100*(P[gi]||0)/AR.Kn.mx)} %</b> vom besten`}}
  else h+='an Land';
  h+=gen;
  const Z=gpsZiele().map(z=>({...z,d:Math.hypot(z.x-GPS.x,z.y-GPS.y),r:(Math.atan2(z.x-GPS.x,z.y-GPS.y)/DEG+360)%360})).sort((a,b)=>a.d-b.d);
@@ -2790,7 +2881,7 @@ function sdLies(inp,cb){inp.onchange=async()=>{const f=inp.files[0];if(!f)return
 function sdGewaesser(j){const F=(j.features||[]).filter(f=>f.geometry&&/Polygon/.test(f.geometry.type));if(!F.length)return null;
  const g=F.find(f=>(f.properties||{}).type==='gewaesser')||F[0];let rings=g.geometry.type==='Polygon'?g.geometry.coordinates:null;
  if(!rings){let best=null,ba=-1;for(const P of g.geometry.coordinates){const a=Math.abs(ringFl(P[0]));if(a>ba){ba=a;best=P}}rings=best}
- const andere=F.filter(f=>f!==g&&((f.properties||{}).type==='gewaesser'||!F.some(q=>(q.properties||{}).type==='gewaesser'))).map(f=>({ring:f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0],name:(f.properties||{}).name||'',osm:((f.properties||{}).osm||{}).id||null}));
+ const andere=F.filter(f=>f!==g&&((f.properties||{}).type==='gewaesser'||!F.some(q=>(q.properties||{}).type==='gewaesser'))).map(f=>{const pr=f.properties||{};return{ring:f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0],name:pr.name||'',osm:(pr.osm||{}).id||null,maxT:pr.maxT,neig:pr.neig,typ:pr.typ}});
  return{f:g,rings,name:(g.properties||{}).name||'',osm:((g.properties||{}).osm||{}).id||null,andere,pts:(j.features||[]).filter(f=>f.geometry&&f.geometry.type==='Point')}}
 function ringFl(R){let a=0;for(let i=0,j=R.length-1;i<R.length;j=i++)a+=(R[j][0]+R[i][0])*(R[j][1]-R[i][1]);return a/2}
 sdLies($('sdGew'),(j,n)=>{const g=sdGewaesser(j);if(!g)return sdMsg('In der Datei ist keine Gewässerfläche.',true);SD.gew={j,g};$('sdGewI').textContent='✓ '+(g.name||n)+(g.rings.length>1?` (${g.rings.length-1} Insel${g.rings.length>2?'n':''})`:'')+(g.andere.length?` + ${g.andere.length} weitere${g.andere.length>1?'':'s'} Gewässer`:'');if(!$('sdName').value)$('sdName').value=g.name;sdMsg('')});
@@ -2823,7 +2914,13 @@ function seeBauen(g,umg,name,maxT,neig,id){
  const at=(r,c)=>r<0||c<0||r>=mny||c>=mnx?0:DT[r*mnx+c];
  for(let r=0;r<mny;r++)for(let c=0;c<mnx;c++){const i=r*mnx+c;if(!M[i])continue;DT[i]=Math.min(DT[i],at(r-1,c)+3,at(r,c-1)+3,at(r-1,c-1)+4,at(r-1,c+1)+4)}
  for(let r=mny-1;r>=0;r--)for(let c=mnx-1;c>=0;c--){const i=r*mnx+c;if(!M[i])continue;DT[i]=Math.min(DT[i],at(r+1,c)+3,at(r,c+1)+3,at(r+1,c+1)+4,at(r+1,c-1)+4)}
- const dm=i=>Math.min(maxT,0.4+DT[i]/3*5*neig/100);
+ // je Gewässer eigene größte Tiefe und Uferneigung (rot = Tiefe·4, grün = Neigung)
+ const cT=document.createElement('canvas');cT.width=mnx;cT.height=mny;const gT=cT.getContext('2d');gT.imageSmoothingEnabled=false;
+ const malT=(rs,t,n)=>{gT.fillStyle=`rgb(${Math.min(255,Math.round(t*4))},${Math.min(255,Math.round(n*2))},0)`;gT.beginPath();for(const R of rs){R.forEach((q,i)=>{const px=(q[0]-mx0)/5,py=mny-(q[1]-my0)/5;i?gT.lineTo(px,py):gT.moveTo(px,py)});gT.closePath()}gT.fill('evenodd')};
+ malT([lake,...isl],maxT,neig);(g.andere||[]).forEach((a,k)=>malT([weit[k]],a.maxT||maxT,a.neig||neig));
+ const tI=gT.getImageData(0,0,mnx,mny).data,MT=new Float32Array(mnx*mny),NG=new Float32Array(mnx*mny);
+ for(let r=0;r<mny;r++)for(let c=0;c<mnx;c++){const o=((mny-1-r)*mnx+c)*4;MT[r*mnx+c]=tI[o]?tI[o]/4:maxT;NG[r*mnx+c]=tI[o+1]?tI[o+1]/2:neig}
+ const dm=i=>Math.min(MT[i],0.4+DT[i]/3*5*NG[i]/100);
  // RLE
  const rle=[];let cur=M[0],n=0;for(let i=0;i<M.length;i++){if(M[i]===cur)n++;else{rle.push(cur,n);cur=M[i];n=1}}rle.push(cur,n);
  // 20-m-Gitter
@@ -2845,7 +2942,7 @@ function seeBauen(g,umg,name,maxT,neig,id){
    if((pr.cls==='harbor'||t.man_made==='pier')&&G.type==='LineString'){const R=G.coordinates.map(q=>{const [E,N]=ll2utm(q[1],q[0]);return[E-oE,N-oN]});let a=0,b=0;R.forEach(q=>{a+=q[0];b+=q[1]});a/=R.length;b/=R.length;
     stege.push({n:t.name||'Steg',x:Math.round(a),y:Math.round(b),r:40});lm.push({n:t.name||'Steg',x:Math.round(a),y:Math.round(b)});
     const xs=R.map(q=>q[0]),ys=R.map(q=>q[1]),ax=Math.min(...xs)-8,bx=Math.max(...xs)+8,ay=Math.min(...ys)-8,by=Math.max(...ys)+8;beaches.push({k:'harbor',n:t.name||'Steg',p:[[ax,ay],[bx,ay],[bx,by],[ax,by]].map(q=>q.map(Math.round))})}
-   if(t.name&&(t.leisure||t.tourism||t.sport||t.amenity)&&pr.cls!=='beach'&&G.type!=='LineString'){const R=G.type==='Point'?[G.coordinates]:G.type==='Polygon'?G.coordinates[0]:G.coordinates[0][0];let a=0,b=0;R.forEach(q=>{const [E,N]=ll2utm(q[1],q[0]);a+=E-oE;b+=N-oN});lm.push({n:t.name,x:Math.round(a/R.length),y:Math.round(b/R.length),w:1})}}
+   if(t.name&&(t.tourism||t.sport||/marina|slipway|swimming|beach|park|nature_reserve|water_park/.test(t.leisure||''))&&!/pitch|paintball|fitness|tennis|soccer/.test((t.leisure||'')+(t.sport||''))&&pr.cls!=='beach'&&G.type!=='LineString'){const R=G.type==='Point'?[G.coordinates]:G.type==='Polygon'?G.coordinates[0]:G.coordinates[0][0];let a=0,b=0;R.forEach(q=>{const [E,N]=ll2utm(q[1],q[0]);a+=E-oE;b+=N-oN});lm.push({n:t.name,x:Math.round(a/R.length),y:Math.round(b/R.length),w:1})}}
   const im=g5.getImageData(0,0,W5,H5).data;
   for(let r=0;r<ny;r++)for(let c=0;c<nx;c++){const cnt=new Uint8Array(13),hs=[];for(let a=0;a<4;a++)for(let b=0;b<4;b++){const py=H5-1-(r*4+a),px=c*4+b,o=(py*W5+px)*4,k=im[o];if(k<13)cnt[k]++;hs.push(im[o+1])}
    let bk=3,bn=-1;for(let k=0;k<13;k++)if(cnt[k]>bn){bn=cnt[k];bk=k}hs.sort((p,q)=>q-p);cls[r*nx+c]=bk;obst[r*nx+c]=Math.min(40,hs[2])}}
@@ -2855,11 +2952,46 @@ function seeBauen(g,umg,name,maxT,neig,id){
   let w=0,s_=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++){const i=(mr+a)*mnx+mc+b;if(M[i]){w++;s_+=dm(i)}}
   if(w>=8){const i=r*nx+c;cls[i]=8;obst[i]=0;dep[i]=Math.max(1,Math.min(255,Math.round(s_/w*2)))}}
  const [la,lo]=utm2ll(cE,cN);
- const D_={v:1,id,crs:'EPSG:25833',origin:[oE,oN],pegel:0,lake,islands:isl,weitere:weit,namen:[g.name||name].concat((g.andere||[]).map((a,i)=>a.name||'Gewässer '+(i+2))),grid:{x0:gx0,y0:gy0,cs:20,nx,ny,obst:b64(obst),cls:b64(cls),dep:b64(dep),dsc:0.5},
+ const D_={v:1,id,crs:'EPSG:25833',origin:[oE,oN],pegel:0,lake,islands:isl,weitere:weit,namen:[g.name||name].concat((g.andere||[]).map((a,i)=>a.name||'Gewässer '+(i+2))),typ:['see'].concat((g.andere||[]).map(a=>a.typ||'see')),grid:{x0:gx0,y0:gy0,cs:20,nx,ny,obst:b64(obst),cls:b64(cls),dep:b64(dep),dsc:0.5},
   mask:{x0:mx0,y0:my0,cs:5,nx:mnx,ny:mny,rle},beaches,lm,lsc:null,blds:[],struk:{stege,seerosen:[]},
   quellen:['Ufer, Umgebung, Strände und Stege: © OpenStreetMap-Mitwirkende, ODbL 1.0 (über die Seekoje)',`Tiefen: MODELL aus dem Uferabstand (max. ${maxT} m, Uferneigung ${neig} %), KEINE Messung – eigene Lotungen verbessern es`]};
  return{D:D_,ll:[Math.round(la*1e4)/1e4,Math.round(lo*1e4)/1e4],A:(fl/1e6).toLocaleString('de-DE',{maximumFractionDigits:2})+' km²'};
 }
+// ---------- Kurzübersicht Angeln ----------
+let kurzLauf=false;
+function kurzGruppen(){$('kGrp').innerHTML=Object.entries(AGRP).map(([k,v])=>`<button type="button" data-g="${k}" class="${AUS.sp===k?'on':''}">${esc(v.n)}</button>`).join('')}
+$('kGrp').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;AUS.sp=b.dataset.g;LS.set('aus',{sp:AUS.sp,gr:AUS.gr});kurzGruppen();kurzRechne()};
+$('kRef').onclick=()=>{AW=null;kurzRechne()};
+async function kurzRechne(){if(kurzLauf)return;kurzLauf=true;$('kMsg').style.display='none';$('kRef').classList.add('dreht');if(!AR)$('kOut').innerHTML='<p class="hint">Lade Wetter und rechne die Karte …</p>';try{await ausRechne()}finally{kurzLauf=false;$('kRef').classList.remove('dreht')}}
+function kurzOeffnen(){$('kOrt').textContent=SEE.name;if(!AGRP[AUS.sp])AUS.sp=Object.keys(AGRP)[0];kurzGruppen();if(!AR||Date.now()-(AW?AW.at:0)>20*6e4)kurzRechne();else kurzZeige();draw()}
+function kurzZeige(){
+ if(!AR)return;const {W,i0,Kn,best,teile:t}=AR,f=fmt1,v=ausWert(i0,Kn),C=fiPrep();
+ const zt=x=>new Date(x).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}),uhr=x=>new Date(x).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ const pTr=t.d12<=-6?'fällt schnell':t.d12<=-1?'fällt':t.d12<1?'stabil':t.d12<3?'steigt':'steigt schnell',pPf=t.d12<=-1?'↘':t.d12<1?'→':'↗';
+ const farbe=x=>x>=7?'gut':x>=5?'mittel':'schwach',kn=W.u[i0]*1.944;
+ const name=AGRP[AUS.sp]?AGRP[AUS.sp].n:'';
+ const wT=(()=>{try{const r=fiRec();return r?r.T[0]:null}catch(e){return null}})();
+ // Arten nach Wetter heute (ohne Karte)
+ const arten=FZ.map(sp=>{const typ=ATYP[sp.id]||'fried';let m=0;for(let i=i0;i<Math.min(W.t.length-1,i0+14);i++)m=Math.max(m,(ausIndex(ausTeile(W,i,typ))+ausIndex(ausTeile(W,i+1,typ)))/2);const T=sp.T||[8,24],tf=wT==null?1:wT<T[0]?Math.max(.45,1-(T[0]-wT)/14):wT>T[1]?Math.max(.3,1-(wT-T[1])/8):1;return{sp,v:Math.round(m*100*tf*(FAB[sp.id]!=null?.8+.2*Math.min(1,FAB[sp.id]):1))/10}}).sort((a,b)=>b.v-a.v).slice(0,6);
+ let h=`<div class="kGrid">
+  <div class="kCard kIdx ${farbe(v)}"><div class="kLab">Beißindex jetzt · ${esc(name)}</div><div class="kBig">${f(v)}<small>/10</small></div><div class="kBar"><i style="width:${Math.round(v*10)}%"></i></div><div class="kSub">${note(v)}</div></div>
+  <div class="kCard"><div class="kLab">Bedingungen</div><ul class="kList">
+   <li><span>Wind</span><b>${Math.round(kn)} kn ${rname(W.d[i0])}</b></li>
+   <li><span>Luftdruck</span><b>${Math.round(W.p[i0])} hPa ${pPf}</b></li>
+   <li><span>Trend 12 h</span><b>${pTr}</b></li>
+   <li><span>Luft</span><b>${f(W.T[i0])} °C</b></li>${wT!=null?`<li><span>Wasser oben</span><b>${f(wT)} °C</b></li>`:''}
+   <li><span>Wolken</span><b>${Math.round(W.cc[i0])} %</b></li></ul></div></div>`;
+ if(best&&best.length){h+=`<div class="kCard"><div class="kLab">Beste Zeitfenster (48 h)</div><div class="kWin">${best.map(b=>{const x=Math.round(10*b.v*(.55+.45*clamp(Kn.act,0,1))*10)/10;return`<div class="${farbe(x)}"><b>${zt(W.t[b.i])}–${uhr(W.t[b.i]+2*36e5)}</b><span>${f(x)}</span></div>`}).join('')}</div></div>`}
+ const pts=AR.pts||[];
+ if(pts.length){h+=`<div class="kCard"><div class="kLab">Top-Stellen auf der Karte</div>${pts.map((q,n)=>{const k=q.k,ent=GPS.x!=null?Math.hypot(q.x-GPS.x,q.y-GPS.y):null;
+   return`<div class="kSpot"><span class="kNr">${n+1}</span><div><b>${esc(plOrt(k))}</b><small>${f(C.d[k])} m tief · Fisch in ~${f(Kn.Z[k])} m${HARDG?' · Grund '+grundTxt(k):''}${ent!=null?` · ${ent<1000?Math.round(ent)+' m':f(ent/1000)+' km'} von dir`:''}</small></div><button class="btn kGo" data-go="${n}" type="button" aria-label="Zu Stelle ${n+1} führen">➜</button></div>`}).join('')}</div>`}
+ h+=`<div class="kCard"><div class="kLab">Heute am ehesten</div><div class="kArten">${arten.map(a=>`<span class="kArt ${farbe(a.v)}">${esc(a.sp.n)} <b>${f(a.v)}</b>${schonAktiv(a.sp.id)?' <em>Schonzeit</em>':''}</span>`).join('')}</div>
+  <p class="hint">Index aus Luftdruck, Wind, Licht und Lufttemperatur der nächsten 14 Stunden, dazu die Wassertemperatur, die jede Art mag. Die Karte oben zeigt, wo ${esc(name)} gerade am ehesten stehen.</p></div>`;
+ const schon=FZ.filter(sp=>schonAktiv(sp.id));if(schon.length)h+=`<div class="msg err" style="display:block">⚠ Schonzeit: ${schon.map(sp=>esc(sp.n)+' ('+esc(schonTxt(sp.id))+')').join(', ')}</div>`;
+ h+=`<p class="cap">Stand ${uhr(W.at)} · Modellschätzung, keine Garantie. Gewässerordnung beachten.</p>`;
+ $('kOut').innerHTML=h;
+}
+$('kOut').onclick=e=>{const b=e.target.closest('[data-go]');if(!b||!AR||!AR.pts)return;const q=AR.pts[+b.dataset.go];GPS.ziel=q;if(!GPS.on)gpsStart();view.cx=q.x;view.cy=q.y;if(view.s<0.8)view.s=0.8;GPS.follow=false;gpsKnopf();draw();karteZeigen&&karteZeigen()};
 // ---------- Beißfenster-Hinweis ----------
 const BW=Object.assign({an:false,sp:'raub',min:7,vor:6,last:''},LS.get('bw',{}));
 const bwName=sp=>AGRP[sp]?AGRP[sp].n:(FZ.find(s=>s.id===sp)||{n:sp}).n;
@@ -2893,7 +3025,7 @@ setInterval(bwPruefen,30*6e4);document.addEventListener('visibilitychange',()=>{
   w.onchange=()=>{if(w.value==='__neu'){w.value=SEE_ID;seeDialog();return}try{localStorage.setItem('drk_see',JSON.stringify(w.value))}catch(e){}location.reload()};
   document.title='Driftkoje · '+SEE.name;document.querySelectorAll('[data-see]').forEach(e=>e.hidden=e.dataset.see!==SEE_ID);document.querySelectorAll('.lzName').forEach(e=>e.textContent=SEE.lz)}
  try{await ladeDaten()}catch(e){$('busy').style.display='flex';$('busy').textContent='Seedaten fehlen ('+(SEE.datei||'eigener See')+').';return}
- bwSync();setTimeout(bwPruefen,4000);
+ bwSync();setTimeout(bwPruefen,4000);kurzOeffnen();
  try{if(localStorage.getItem('drk_gpsAuto')){localStorage.removeItem('drk_gpsAuto');setTimeout(gpsStart,800)}}catch(e){}
  wendeLotungAn();baueBasis();syncUI();zoomAll();resize();zeigeTiefenCheck();fiSync();plSync();$('lyPl').checked=false;$('introFi').style.display=LS.get('introFi2',0)?'none':'block';$('introOk').onclick=()=>{$('introFi').style.display='none';LS.set('introFi2',1)};const lo=LS.get('layOpen',innerWidth>820);$('layui').classList.toggle('zu',!lo);$('layTog').setAttribute('aria-expanded',lo);$('layTog').textContent='Ebenen '+(lo?'▾':'▸');$('layTog').onclick=()=>{const z=$('layui').classList.toggle('zu');LS.set('layOpen',!z);$('layTog').setAttribute('aria-expanded',!z);$('layTog').textContent='Ebenen '+(z?'▸':'▾')};zeigeObs();zeigeMessListe();flSync();zeigeNetz();$('legT').innerHTML=[0,5,10,15,20,25].map(t=>`<i style="background:${tColS(t)}"></i>`).join('')+'<span>0 → 25 °C</span>';$('legO').innerHTML=[0,2,4,6,8,10,12].map(c=>`<i style="background:${o2Col(c)}"></i>`).join('')+'<span>0 → 12 mg/l</span>';
  new ResizeObserver(resize).observe($('mapw'));

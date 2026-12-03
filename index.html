@@ -728,7 +728,7 @@ const SEEN={
    zander:{ev:1,hint:'Im sehr klaren Wasser tagsüber tief, nicht sicher belegt.'},maraene:{ev:1,hint:'Freiwasserfisch, für diesen See nicht sicher belegt.'}}),
   extra:[]},
  zwenkau:{gross:1,name:'Zwenkauer See',am:'am Zwenkauer See',ll:[51.2355,12.3057],datei:'seedaten-zwenkau.json',lz:'langzeit-zwenkau.dat',
-  lit:{A:'9,7 km²',zmax:'48,5 m',zmean:'17,7 m',V:'172 Mio. m³'},sc:{secchi:4,troph:'oligo'},stege:[],seerosen:[],sued:()=>false,
+  lit:{A:'9,7 km²',zmax:'48,5 m; Karte nach C-MAP bis ca. 45 m',zmean:'17,7 m',V:'172 Mio. m³'},sc:{secchi:4,troph:'oligo'},stege:[],seerosen:[],sued:()=>false,
   schilf:(sd,x,y)=>sd!==0,kraut:(d)=>(d<0.4?.2:d<=5?.8:d<12?.4*(12-d)/7:0),segName:s=>segGen(s),lmWichtig:null,ohne:['kmaraene','sonnenbarsch'],
   arten:Object.assign({},GEN_ARTEN,{
    barsch:{ev:4,hint:'Laut Angler-App der häufigste Fang. Junger See mit steilen Kippenböschungen: Barsche jagen an Kanten.'},

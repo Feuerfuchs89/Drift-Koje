@@ -339,7 +339,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flBild"> Strömungsbild: dunkle Karte, leuchtende Strömungslinien (Farbe = Wassertemperatur, Helligkeit = Tempo)</label>
    <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
    <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-   <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 28)</small></p>
+   <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 29)</small></p>
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flQu"> Wasser aus Zuflüssen und Grundwasser verfolgen</label>
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flSchicht" checked> Sprungschicht berücksichtigen (Strömung nur in der Deckschicht)</label>
    <div class="row" style="margin-top:12px"><button class="btn" id="flPlay" style="background:var(--alge);color:#fff;border-color:var(--alge);font-weight:600">▶ Start</button><button class="btn" id="flNeu">Gleichmäßig neu verteilen</button></div>
@@ -1386,12 +1386,15 @@ function flStep(){
  const n=FP.x.length;fxc.setTransform(DPR,0,0,DPR,0,0);
  fxc.globalCompositeOperation='destination-out';fxc.fillStyle=FL.bild?'rgba(0,0,0,.04)':'rgba(0,0,0,.10)';fxc.fillRect(0,0,VW,VH);fxc.globalCompositeOperation='source-over';
  fxc.lineWidth=1.3;const groups={};
- for(let i=0;i<n;i++){if(FP.st[i])continue;const x0=FP.x[i],y0=FP.y[i];
+ const bmA=FL.bild&&!fsm;for(let i=0;i<n;i++){if(FP.st[i]){if(bmA)FP.st[i]=0;else continue}const x0=FP.x[i],y0=FP.y[i];
   let [u1,v1]=velAt(x0,y0);let [u2,v2]=velAt(x0+u1*dt/2,y0+v1*dt/2);
   let wx=0,wy=0;if(surf){const gi=gIdx(x0,y0),f=gi<0?1:F[gi];wx=ex*0.03*W*f;wy=ey*0.03*W*f}
   let tb=sig;if(fsm){const k=fsZelle(x0,y0);tb=k>=0?Math.sqrt(2*FS.K[k]*dt):.5;if(k>=0&&FS.sink[k]&&FP.R()<.2){const q=fsQuelle(FP.R);FP.x[i]=q[0];FP.y[i]=q[1];FP.c[i]=q[2];continue}if(FP.R()<.002){const q=fsQuelle(FP.R);FP.x[i]=q[0];FP.y[i]=q[1];FP.c[i]=q[2];continue}}
-  const nx=x0+(u2+(fsm?wx*.3:wx))*dt+(FP.R()-.5)*tb*rw,ny=y0+(v2+(fsm?wy*.3:wy))*dt+(FP.R()-.5)*tb*rw;
-  if(isWater(nx,ny)&&!(fsm&&fsZelle(nx,ny)<0&&fsZelle(x0,y0)>=0)){FP.x[i]=nx;FP.y[i]=ny}else if(surf&&!fsm){FP.st[i]=1;continue}else continue;
+  const bm=FL.bild&&!fsm;let dtp=dt;if(bm){const v0=Math.hypot(u1+wx,v1+wy),vm=Math.hypot(u2+wx,v2+wy),vx=Math.max(v0,vm,1e-5);dtp=Math.min(dt,CS*.6/vx);if(dtp<dt){[u2,v2]=velAt(x0+u1*dtp/2,y0+v1*dtp/2)}}
+  const nx=x0+(u2+(fsm?wx*.3:wx))*dtp+(FP.R()-.5)*tb*rw,ny=y0+(v2+(fsm?wy*.3:wy))*dtp+(FP.R()-.5)*tb*rw;
+  if(isWater(nx,ny)&&!(fsm&&fsZelle(nx,ny)<0&&fsZelle(x0,y0)>=0)){FP.x[i]=nx;FP.y[i]=ny}
+  else if(bm){if(FP.st2===undefined)FP.st2=new Uint8Array(n);if(++FP.st2[i]>2||surf){FP.st2[i]=0;for(let t=0;t<30;t++){const px=MK.x0+FP.R()*MK.nx*MK.cs,py=MK.y0+FP.R()*MK.ny*MK.cs;if(isWater(px,py)){FP.x[i]=px;FP.y[i]=py;break}}}continue}
+  else if(surf&&!fsm){FP.st[i]=1;continue}else continue;
   if(FL.bild&&!fsm&&FP.R()<.004){for(let t=0;t<30;t++){const px=MK.x0+FP.R()*MK.nx*MK.cs,py=MK.y0+FP.R()*MK.ny*MK.cs;if(isWater(px,py)){FP.x[i]=px;FP.y[i]=py;break}}continue}
   if(i>=nDr)continue;
   const col=FL.bild?bildCol(ZR.an?zrT(nx,ny):(tempFeld?tempFeld[gIdx(nx,ny)]||12:12),Math.hypot(u2,v2)):FL.farbe==='herkunft'||FP.c[i]>=6?HERK[FP.c[i]]:FL.farbe==='tempo'?vCol(Math.hypot(u2,v2)):tCol(tempFeld?tempFeld[gIdx(nx,ny)]||0:0);
@@ -1452,7 +1455,7 @@ async function zrStart2(){
  if(!FL.bild){FL.bild=true;$('flBild').checked=true;ZR.auto=true}else ZR.auto=false;
  ZR.an=true;btn.disabled=false;btn.textContent='■ Zeitraffer beenden';
  $('zrInfo').textContent='Läuft: Strömung mit dem Wind des jeweiligen Zeitpunkts. Mit dem Schieber springst du zu einem Datum. Die Wassertemperatur ist eine grobe Schätzung aus der Lufttemperatur.';
- zrAnzeige();if(!flRun)flStart();draw()}
+ if(FP){FP.st.fill(0);FP.st2=undefined}zrAnzeige();if(!flRun)flStart();draw()}
 function zrStop(){ZR.an=false;flow=null;if(ZR.alt){FL.dir=ZR.alt.dir;FL.kn=ZR.alt.kn}if(ZR.auto){FL.bild=false;$('flBild').checked=false}
  $('zrPlay').textContent='▶ Letztes Jahr im Zeitraffer';$('zrInfo').textContent='Zeitraffer beendet. Die Strömung zeigt wieder den eingestellten Wind.';try{flSync();flWind()}catch(e){}draw()}
 $('flBild').checked=!!FL.bild;

@@ -587,6 +587,11 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--lin);text-align:left}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ---------- Seen ----------
+const GEN_ARTEN={hecht:{ev:0,hint:'Lauerjäger an Kanten, Krautkanten, Schilf und Stegen.'},barsch:{ev:0,hint:'Junge Barsche im Schwarm an Stegen und im Kraut, große jagen an Kanten und an der Sprungschicht.'},
+ zander:{ev:0,hint:'Dämmerungsjäger. Meidet helles Licht und steht im klaren Wasser tagsüber tief.'},aal:{ev:0,hint:'Bodenfisch, nachts aktiv. Tagsüber in Spalten, unter Stegen und an tieferen Hängen.'},
+ karpfen:{ev:0,hint:'Gründelt über weichem Grund und in Pflanzenzonen, im Sommer im warmen Flachwasser, im Winter träge in der Tiefe.'},brassen:{ev:0,hint:'Bodenwühler über weichem Grund.'},
+ schleie:{ev:0,hint:'Braucht Pflanzen und weichen Grund.'},sonnenbarsch:{ev:0,hint:'Eingeschleppter Barschverwandter. Warmes, flaches Ufer mit Pflanzen und Stegen.'},
+ rotauge:{ev:0},doebel:{ev:0},rotfeder:{ev:0,hint:'Oberflächenfisch an Ufer und Pflanzen.'}};
 const SEEN={
  cospudener:{name:'Cospudener See',am:'am Cospudener See',ll:[51.2668,12.3365],datei:'seedaten.json',lz:'langzeit.dat',
   lit:{A:'4,36 km²',zmax:'49–55 m',zmean:'25 m',V:'109 Mio. m³'},
@@ -601,6 +606,14 @@ const SEEN={
   segName:s=>s.my>12100?'Nordufer':s.my<9700?'Südufer':(s.mx<8400?'Westufer':'Ostufer')+(s.my>11000?' Nord':' Süd'),
   lmWichtig:/Nordstrand|Oststrand|LSC|Zöbigker|Bistumshöhe|Hundestrand/,
   ohne:[],arten:{}},
+ kleinliebenau:{name:'Kiesgrube Kleinliebenau',am:'an der Kiesgrube Kleinliebenau',ll:[51.3661,12.1948],datei:'seedaten-kleinliebenau.json',lz:'langzeit-kleinliebenau.dat',
+  lit:{A:'ca. 0,22 km²',zmax:'unbekannt (Modell 8 m)',zmean:'–',V:'–'},sc:{secchi:3,troph:'meso'},stege:[],seerosen:[],sued:()=>false,
+  // Ufer an der aktiven Kiesgrube (Ost/Süd) eher kahl
+  schilf:(sd,x,y)=>sd!==0&&!(x>8700&&y<11000),
+  kraut:(d,sd,x,y)=>(d<0.4?.3:d<=4?1:d<9?.4*(9-d)/5:0)*(x>8700&&y<11000?.3:.7),
+  segName:s=>s.my>11050?(s.mx<8500?'Nordbucht West':'Nordufer'):s.mx<8450?'Westufer':s.mx>8780?'Ostufer (Kiestagebau)':'Südufer (Waldzunge)',
+  lmWichtig:null,ohne:['maraene','kmaraene'],
+  arten:Object.assign({},GEN_ARTEN,{hecht:{ev:1,hint:'Lauerjäger an Kanten und Pflanzen. Für diese Grube nur aus der Nachbarschaft gemeldet.'},barsch:{ev:1,hint:'An Kanten und im Kraut. Für diese Grube nur aus der Nachbarschaft gemeldet (Autobahnsee).'},karpfen:{ev:1,hint:'Im benachbarten Autobahnsee gefangen, hier nicht belegt. Gründelt über weichem Grund.'}})},
  eilenburg:{name:'Kiesgrube Eilenburg',am:'an der Kiesgrube Eilenburg',ll:[51.4777,12.6923],datei:'seedaten-eilenburg.json',lz:'langzeit-eilenburg.dat',
   lit:{A:'ca. 1,5 km²',zmax:'ca. 18–20 m (C-MAP)',zmean:'–',V:'–'},
   sc:{secchi:4,troph:'meso'},
@@ -633,11 +646,6 @@ const SEEN={
    cl:[{n:'klein',cm:'< 50 cm',z:[.3,3],w:[1,.3,0],f:['lit',.5]},{n:'mittel',cm:'50–80 cm',z:[.5,4],zn:[.5,5],w:[1,.4,0],f:['lit',.5]},{n:'groß',cm:'> 80 cm',z:[.5,6],zn:[1,6],w:[.9,.5,.05],f:['lit',.5]}]}]}
 };
 // eigene Seen (aus Seekoje-Dateien in der App angelegt)
-const GEN_ARTEN={hecht:{ev:0,hint:'Lauerjäger an Kanten, Krautkanten, Schilf und Stegen.'},barsch:{ev:0,hint:'Junge Barsche im Schwarm an Stegen und im Kraut, große jagen an Kanten und an der Sprungschicht.'},
- zander:{ev:0,hint:'Dämmerungsjäger. Meidet helles Licht und steht im klaren Wasser tagsüber tief.'},aal:{ev:0,hint:'Bodenfisch, nachts aktiv. Tagsüber in Spalten, unter Stegen und an tieferen Hängen.'},
- karpfen:{ev:0,hint:'Gründelt über weichem Grund und in Pflanzenzonen, im Sommer im warmen Flachwasser, im Winter träge in der Tiefe.'},brassen:{ev:0,hint:'Bodenwühler über weichem Grund.'},
- schleie:{ev:0,hint:'Braucht Pflanzen und weichen Grund.'},sonnenbarsch:{ev:0,hint:'Eingeschleppter Barschverwandter. Warmes, flaches Ufer mit Pflanzen und Stegen.'},
- rotauge:{ev:0},doebel:{ev:0},rotfeder:{ev:0,hint:'Oberflächenfisch an Ufer und Pflanzen.'}};
 const RICHT8=['Nordufer','Nordostufer','Ostufer','Südostufer','Südufer','Südwestufer','Westufer','Nordwestufer'];
 let LAKEC=[8550,10900];
 const EIGENE=(()=>{try{return JSON.parse(localStorage.getItem('drk_eigeneSeen'))||[]}catch(e){return[]}})();

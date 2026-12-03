@@ -203,6 +203,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
 .kArten{display:flex;flex-wrap:wrap;gap:6px}.kArt{font-size:13px;padding:5px 10px;border-radius:99px;background:light-dark(#f1f6f7,#1a313b)}.kArt b{margin-left:3px}
 .kArt.gut{background:light-dark(#e1f5ec,#163a2d)}.kArt.gut b{color:#1f9d6b}.kArt.mittel b{color:#d08a1e}.kArt.schwach b{color:#c8432b}.kArt em{font-style:normal;font-size:11px;color:#fff;background:#c8432b;border-radius:99px;padding:1px 6px;margin-left:4px}
 @media(max-width:380px){.kGrid{grid-template-columns:1fr}}
+#uebWrap{margin:8px 0 4px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}#uebKarte{display:block;cursor:pointer;touch-action:manipulation}.kHier{opacity:.7;font-size:11px}
 </style>
 </head>
 <body>
@@ -703,6 +704,46 @@ const SEEN={
    schleie:{ev:1,hint:'Braucht Pflanzen und weichen Grund, eher im Kanal.'},
    doebel:{ev:1,hint:'Kommt über den Karl-Heine-Kanal aus der Weißen Elster.'}}),
   extra:[]},
+ kulkwitz:{name:'Kulkwitzer See',am:'am Kulkwitzer See',ll:[51.3087,12.2481],datei:'seedaten-kulkwitz.json',lz:'langzeit-kulkwitz.dat',
+  lit:{A:'1,58 km²',zmax:'30,6 m (LfULG)',zmean:'16,75 m',V:'26,5 Mio. m³'},sc:{secchi:5,troph:'meso'},stege:[],seerosen:[],sued:()=>false,
+  schilf:(sd,x,y)=>sd!==0,kraut:(d)=>(d<0.4?.3:d<=6?1:d<14?.5*(14-d)/8:0),segName:s=>segGen(s),lmWichtig:null,ohne:['kmaraene'],
+  arten:Object.assign({},GEN_ARTEN,{
+   hecht:{ev:4,hint:'Laut Angler-App der häufigste Fang. Lauert an Krautkanten und den steilen Halden des Tagebausees.'},
+   barsch:{ev:4,hint:'Laut Angler-App sehr häufig. Im klaren Wasser an Kanten, Unterwasserhalden und der Sprungschicht.'},
+   karpfen:{ev:3,hint:'Laut Angler-App häufig gefangen. Flache, warme Buchten mit weichem Grund.'},
+   rotfeder:{ev:3,hint:'Laut Angler-App häufig. Oberflächennah an Pflanzen und Ufern.'},
+   aal:{ev:3,hint:'Laut Angler-App und Wikipedia vorhanden. Nachts an Hängen und Spalten.'},
+   wels:{ev:2},schleie:{ev:2,hint:'Laut Wikipedia vorhanden. Pflanzen und weicher Grund.'},rotauge:{ev:2,hint:'Laut Wikipedia vorhanden.'},
+   zander:{ev:1,hint:'Im sehr klaren Wasser tagsüber tief, nicht sicher belegt.'},maraene:{ev:1,hint:'Freiwasserfisch, für diesen See nicht sicher belegt.'}}),
+  extra:[]},
+ zwenkau:{gross:1,name:'Zwenkauer See',am:'am Zwenkauer See',ll:[51.2355,12.3057],datei:'seedaten-zwenkau.json',lz:'langzeit-zwenkau.dat',
+  lit:{A:'9,7 km²',zmax:'48,5 m',zmean:'17,7 m',V:'172 Mio. m³'},sc:{secchi:4,troph:'oligo'},stege:[],seerosen:[],sued:()=>false,
+  schilf:(sd,x,y)=>sd!==0,kraut:(d)=>(d<0.4?.2:d<=5?.8:d<12?.4*(12-d)/7:0),segName:s=>segGen(s),lmWichtig:null,ohne:['kmaraene','sonnenbarsch'],
+  arten:Object.assign({},GEN_ARTEN,{
+   barsch:{ev:4,hint:'Laut Angler-App der häufigste Fang. Junger See mit steilen Kippenböschungen: Barsche jagen an Kanten.'},
+   hecht:{ev:3,hint:'Laut Angler-App häufig. An Buchten, Krautkanten und Häfen.'},
+   karpfen:{ev:3,hint:'Laut Angler-App häufig. Flache, warme Buchten.'},
+   doebel:{ev:3,hint:'Laut Angler-App häufig. Oberflächennah am Ufer, an Häfen und Stegen.'},
+   rotfeder:{ev:3,hint:'Laut Angler-App häufig. Oberflächennah an Pflanzen.'},
+   maraene:{ev:2,hint:'Renke laut Angler-App gemeldet. Folgt im Freiwasser dem Plankton.'},
+   aal:{ev:2,hint:'Wird von Anglern gezielt versucht, Bestand unklar.'},zander:{ev:1},rotauge:{ev:2},brassen:{ev:2},schleie:{ev:1}}),
+  extra:[]},
+ markkleeberg:{gross:1,name:'Markkleeberger See',am:'am Markkleeberger See',ll:[51.2649,12.4073],datei:'seedaten-markkleeberg.json',lz:'langzeit-markkleeberg.dat',
+  lit:{A:'2,52 km²',zmax:'ca. 57–63 m',zmean:'24 m',V:'–'},sc:{secchi:4,troph:'oligo'},stege:[],seerosen:[],sued:()=>false,
+  schilf:(sd,x,y)=>sd!==0,kraut:(d)=>(d<0.4?.2:d<=5?.8:d<12?.4*(12-d)/7:0),segName:s=>segGen(s),lmWichtig:null,ohne:['kmaraene','sonnenbarsch'],
+  arten:Object.assign({},GEN_ARTEN,{
+   barsch:{ev:4,hint:'Laut Angler-App der häufigste Fang. Tiefster See im Neuseenland, Barsche an steilen Kanten.'},
+   hecht:{ev:3,hint:'Laut Angler-App häufig. Buchten und Krautkanten.'},
+   aal:{ev:3,hint:'Laut Angler-App häufig. Nachts an Hängen.'},
+   karpfen:{ev:3,hint:'Laut Angler-App häufig. Flache, warme Bereiche.'},
+   maraene:{ev:3,hint:'Renke laut Angler-App gemeldet. Folgt im Freiwasser dem Plankton, im Sommer unter der Sprungschicht.'},
+   rotauge:{ev:2},rotfeder:{ev:2},zander:{ev:1},brassen:{ev:1},schleie:{ev:1},doebel:{ev:1}}),
+  extra:[]},
+ fortuna:{flach:1,name:'Fortunabad (Knautkleeberg)',am:'am Fortunabad',ll:[51.2810,12.3212],datei:'seedaten-fortuna.json',lz:'langzeit-fortuna.dat',
+  lit:{A:'ca. 2 ha (3 Teiche)',zmax:'unbekannt (Modell 5 m)',zmean:'–',V:'–'},sc:{secchi:1.5,troph:'eu'},stege:[],seerosen:[],sued:()=>false,
+  schilf:(sd,x,y)=>sd!==0,kraut:(d)=>(d<0.4?.4:d<=2.5?1:d<5?.4*(5-d)/2.5:0),segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene'],
+  arten:Object.assign({},GEN_ARTEN,{karpfen:{ev:2,hint:'Typischer Fisch in den Teichen der Elsteraue.'},hecht:{ev:2},barsch:{ev:2},rotfeder:{ev:2},schleie:{ev:2},rotauge:{ev:2},brassen:{ev:1},aal:{ev:1}}),
+  extra:[]},
  eilenburg:{name:'Kiesgrube Eilenburg',am:'an der Kiesgrube Eilenburg',ll:[51.4777,12.6923],datei:'seedaten-eilenburg.json',lz:'langzeit-eilenburg.dat',
   lit:{A:'ca. 1,5 km²',zmax:'ca. 18–20 m (C-MAP)',zmean:'–',V:'–'},
   sc:{secchi:4,troph:'meso'},
@@ -746,6 +787,7 @@ const EIGENE=(()=>{try{return JSON.parse(localStorage.getItem('drk_eigeneSeen'))
 for(const e of EIGENE)if(e&&e.id&&!SEEN[e.id])SEEN[e.id]={name:e.name,am:'am Gewässer „'+e.name+'“',ll:e.ll,idb:'see_'+e.id,eigen:true,lz:'langzeit-'+e.id+'.dat',
  lit:{A:e.A||'–',zmax:'Modell: '+e.maxT+' m',zmean:'–',V:'–'},sc:{secchi:4,troph:'meso'},stege:[],seerosen:[],sued:()=>false,schilf:(sd)=>sd!==0,
  kraut:(d)=>(d<0.4?.3:d<=4?1:d<10?.4*(10-d)/6:0)*.7,segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene'],arten:GEN_ARTEN};
+SEEN.kulkwitz.extra=[WELS];
 SEEN.lindenau.extra=[{...SEEN.eilenburg.extra[0],ev:2,hint:'Laut Angler-App im Hafen gefangen (125 cm gemeldet). Frisst Wasserpflanzen, zieht im Sommer durch warme, flache Ecken.'},WELS];
 const SEE_ID=(()=>{try{const v=JSON.parse(localStorage.getItem('drk_see'));return SEEN[v]?v:'cospudener'}catch(e){return'cospudener'}})(),SEE=SEEN[SEE_ID];
 const LSK=k=>'drk_'+(SEE_ID==='cospudener'||/^(see|mh|ly|intro)/.test(k)?'':SEE_ID+'_')+k;
@@ -3034,12 +3076,44 @@ function rankGewaesser(W,i0,wT){
   // Wind: große offene Seen werden ab ~15 kn unruhig, kleine Gewässer und Kanäle liegen geschützt
   const wf=L.gross?(kn>15?.85:kn>10?.95:1):(kn>15?1.05:1);
   const top=v.slice(0,3),sc=top.reduce((a,b)=>a+b.v,0)/top.length*wf;
-  return{id,name:L.name,v:Math.round(sc*100)/10,arten:top.map(a=>a.n)}}).filter(Boolean).sort((a,b)=>b.v-a.v).slice(0,3);
+  return{id,name:L.name,v:Math.round(sc*100)/10,arten:top.map(a=>a.n)}}).filter(Boolean).sort((a,b)=>b.v-a.v);
 }
+const UMRISS={"cospudener":[[[51.26742,12.32198],[51.26497,12.32359],[51.26415,12.32309],[51.26352,12.32388],[51.26219,12.32428],[51.25827,12.32466],[51.25654,12.32701],[51.25562,12.32756],[51.25505,12.32727],[51.2522,12.3304],[51.24893,12.33587],[51.24902,12.33872],[51.25049,12.33788],[51.25199,12.33833],[51.25351,12.33717],[51.25436,12.33754],[51.25472,12.33717],[51.25513,12.33785],[51.26101,12.33497],[51.26175,12.33655],[51.26169,12.33783],[51.2602,12.33846],[51.26173,12.33937],[51.26061,12.33982],[51.26051,12.34031],[51.26173,12.34141],[51.26184,12.34364],[51.26295,12.34507],[51.26366,12.34525],[51.26432,12.3438],[51.2651,12.34364],[51.26709,12.34544],[51.27161,12.34786],[51.27228,12.34866],[51.27358,12.34897],[51.27532,12.34815],[51.27911,12.35057],[51.28086,12.34925],[51.28158,12.34788],[51.28131,12.34729],[51.28209,12.34789],[51.28142,12.34693],[51.28178,12.3469],[51.28277,12.34367],[51.28261,12.34234],[51.28343,12.34233],[51.28442,12.34099],[51.28454,12.33969],[51.28463,12.34057],[51.28501,12.33957],[51.28496,12.33854],[51.28474,12.33845],[51.28481,12.33923],[51.28455,12.33897],[51.28484,12.3376],[51.28415,12.33553],[51.27937,12.33059],[51.26742,12.32198]]],"eilenburg":[[[51.47817,12.70657],[51.47504,12.69788],[51.47484,12.6952],[51.4744,12.69413],[51.47424,12.6953],[51.47368,12.69393],[51.47151,12.68707],[51.47251,12.68665],[51.4726,12.68521],[51.47142,12.68312],[51.47094,12.68296],[51.47147,12.68178],[51.47325,12.68051],[51.47282,12.67952],[51.4728,12.67807],[51.47397,12.67722],[51.47455,12.6771],[51.47488,12.67813],[51.47584,12.67791],[51.47642,12.67846],[51.47943,12.68409],[51.47947,12.68617],[51.47834,12.68769],[51.47825,12.68875],[51.47582,12.69026],[51.47773,12.68974],[51.47745,12.69105],[51.47794,12.69294],[51.47915,12.69315],[51.48055,12.69188],[51.48125,12.69298],[51.48187,12.69187],[51.48251,12.69161],[51.48249,12.69213],[51.48293,12.69238],[51.48329,12.69181],[51.48564,12.698],[51.48544,12.6989],[51.4833,12.70081],[51.483,12.70279],[51.47817,12.70657]]],"kleinliebenau":[[[51.36413,12.19345],[51.3622,12.19184],[51.36096,12.19187],[51.36129,12.19413],[51.36106,12.19479],[51.36146,12.20356],[51.3632,12.20754],[51.36493,12.20703],[51.36505,12.20609],[51.3649,12.2027],[51.36362,12.20137],[51.36413,12.19345]],[[51.36599,12.19993],[51.36703,12.19762],[51.36733,12.19361],[51.36936,12.193],[51.36942,12.19179],[51.36903,12.19091],[51.36787,12.19072],[51.3654,12.19194],[51.36445,12.19029],[51.36417,12.19478],[51.36487,12.19517],[51.36495,12.1961],[51.36405,12.1961],[51.3639,12.19974],[51.36542,12.19935],[51.36599,12.19993]]],"lindenau":[[[51.33338,12.30075],[51.33089,12.30432],[51.33312,12.30015],[51.33119,12.30259],[51.33102,12.30213],[51.33574,12.2954],[51.3355,12.29493],[51.33672,12.29472],[51.33617,12.2959],[51.33763,12.2943],[51.33338,12.30075]],[[51.35641,12.24532],[51.3558,12.23267],[51.35642,12.22668],[51.35838,12.21615],[51.3586,12.2116],[51.35833,12.20672],[51.35758,12.20209],[51.34397,12.14672],[51.34827,12.16504],[51.348,12.16635],[51.34887,12.16742],[51.35716,12.20187],[51.3581,12.20813],[51.3582,12.21357],[51.35543,12.23265],[51.35641,12.25095],[51.35562,12.25702],[51.34976,12.2731],[51.33787,12.29311],[51.33809,12.29335],[51.34307,12.28551],[51.34921,12.27481],[51.35111,12.27073],[51.35626,12.25589],[51.35674,12.25121],[51.35641,12.24532]],[[51.32693,12.34094],[51.32767,12.33923],[51.32889,12.33103],[51.33173,12.32905],[51.33211,12.32802],[51.33193,12.32671],[51.33025,12.3242],[51.32995,12.3212],[51.3271,12.31456],[51.32746,12.3123],[51.32903,12.30915],[51.32865,12.30789],[51.33082,12.30419],[51.32885,12.30777],[51.32915,12.309],[51.32959,12.30853],[51.3276,12.31233],[51.3273,12.31453],[51.32764,12.31602],[51.3301,12.32106],[51.33041,12.32419],[51.33209,12.32672],[51.33227,12.32806],[51.33177,12.32917],[51.32901,12.33137],[51.32788,12.33925],[51.32693,12.34094]]],"kulkwitz":[[[51.31327,12.23826],[51.31173,12.23863],[51.3095,12.24387],[51.30859,12.24378],[51.30688,12.24173],[51.30558,12.24169],[51.30484,12.24225],[51.30386,12.24475],[51.30364,12.24797],[51.30233,12.24969],[51.30078,12.24997],[51.29582,12.24793],[51.29639,12.2487],[51.29602,12.24938],[51.29614,12.25223],[51.29735,12.25388],[51.30119,12.25612],[51.3021,12.25595],[51.30372,12.25383],[51.30484,12.25104],[51.31207,12.25656],[51.31256,12.25624],[51.30982,12.25392],[51.31003,12.25342],[51.30829,12.25215],[51.30829,12.25133],[51.31331,12.25298],[51.3148,12.25209],[51.31675,12.25328],[51.31746,12.25315],[51.31808,12.25168],[51.31817,12.24951],[51.31668,12.24245],[51.31499,12.23959],[51.31327,12.23826]]],"zwenkau":[[[51.23129,12.27008],[51.22987,12.27042],[51.22826,12.27171],[51.22592,12.2752],[51.22353,12.27773],[51.2232,12.27885],[51.22261,12.27891],[51.22307,12.27992],[51.22232,12.28005],[51.22223,12.28096],[51.2238,12.28571],[51.22467,12.28623],[51.22459,12.28706],[51.2234,12.28761],[51.22338,12.28864],[51.22446,12.29034],[51.22458,12.29202],[51.2257,12.29384],[51.22579,12.29487],[51.22684,12.29606],[51.23083,12.30516],[51.23335,12.31301],[51.23495,12.33137],[51.23571,12.33458],[51.23557,12.3359],[51.23472,12.33723],[51.23272,12.3371],[51.22752,12.34121],[51.22555,12.34148],[51.22464,12.34337],[51.2212,12.34517],[51.21711,12.34843],[51.216,12.35181],[51.21595,12.35446],[51.21722,12.35714],[51.21874,12.3582],[51.22082,12.35771],[51.2263,12.34972],[51.22194,12.35448],[51.22169,12.35209],[51.22206,12.35237],[51.2231,12.35169],[51.22357,12.35069],[51.22327,12.35064],[51.22426,12.34956],[51.22499,12.35034],[51.22517,12.34997],[51.22446,12.34945],[51.22459,12.34903],[51.22766,12.34697],[51.22791,12.34728],[51.22939,12.34566],[51.23075,12.34546],[51.23149,12.34445],[51.23373,12.3463],[51.23502,12.34631],[51.23758,12.34781],[51.23899,12.3497],[51.24138,12.34832],[51.24292,12.34638],[51.24362,12.34315],[51.24284,12.34097],[51.24229,12.34047],[51.24029,12.32963],[51.24046,12.32036],[51.24118,12.31452],[51.24259,12.31098],[51.24504,12.30651],[51.24507,12.30483],[51.24692,12.30209],[51.24765,12.29915],[51.2495,12.29599],[51.24914,12.2973],[51.24941,12.29744],[51.25042,12.29471],[51.2501,12.29438],[51.25062,12.29218],[51.25117,12.29198],[51.25208,12.28939],[51.25177,12.28757],[51.25002,12.28408],[51.24615,12.2818],[51.24285,12.2753],[51.23802,12.27179],[51.23703,12.2718],[51.23665,12.27128],[51.23678,12.27175],[51.23506,12.27053],[51.23129,12.27008]]],"markkleeberg":[[[51.26723,12.38623],[51.26571,12.38652],[51.26475,12.38937],[51.26486,12.39102],[51.26391,12.39529],[51.26415,12.39485],[51.26477,12.39501],[51.26445,12.39647],[51.26478,12.39801],[51.2639,12.4003],[51.2637,12.40353],[51.26311,12.40534],[51.26105,12.40901],[51.26074,12.41084],[51.25659,12.41554],[51.25525,12.41859],[51.25539,12.42084],[51.25451,12.42205],[51.25567,12.4226],[51.25712,12.4257],[51.25875,12.42566],[51.26311,12.42246],[51.2684,12.41515],[51.27163,12.40838],[51.27035,12.40223],[51.27224,12.38864],[51.27145,12.38767],[51.26868,12.38738],[51.26723,12.38623]]],"fortuna":[[[51.28092,12.3198],[51.2801,12.32084],[51.28015,12.32175],[51.2813,12.32058],[51.2802,12.32188],[51.28033,12.32236],[51.28099,12.32177],[51.2804,12.3225],[51.28065,12.3229],[51.28203,12.32118],[51.28182,12.32075],[51.28139,12.3212],[51.2818,12.32058],[51.28092,12.3198]]]};
+let RANKALL=[];
+function zeichneUebersicht(){const c=$('uebKarte');if(!c)return;const W_=c.parentNode.clientWidth||320,H_=Math.round(W_*.75),dpr=window.devicePixelRatio||1;c.width=W_*dpr;c.height=H_*dpr;c.style.width=W_+'px';c.style.height=H_+'px';
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const ids=Object.keys(UMRISS).filter(k=>SEEN[k]);
+ const LZ=[51.3397,12.3731],mitte=k=>{const R=UMRISS[k][0];return[R.reduce((a,q)=>a+q[0],0)/R.length,R.reduce((a,q)=>a+q[1],0)/R.length]},kmAb=k=>{const m=mitte(k);return Math.hypot((m[0]-LZ[0])*111.2,(m[1]-LZ[1])*69.5)};
+ const nah=ids.filter(k=>kmAb(k)<24),fern=ids.filter(k=>kmAb(k)>=24);
+ let la0=90,la1=-90,lo0=180,lo1=-180;for(const k of nah)for(const R of UMRISS[k])for(const[a,b]of R){la0=Math.min(la0,a);la1=Math.max(la1,a);lo0=Math.min(lo0,b);lo1=Math.max(lo1,b)}
+ const pad=.012;la0-=pad;la1+=pad;lo0-=pad;lo1+=pad;const kx=Math.cos(51.3*Math.PI/180),sc=Math.min(W_/((lo1-lo0)*kx),H_/(la1-la0)),ox=(W_-(lo1-lo0)*kx*sc)/2,oy=(H_-(la1-la0)*sc)/2;
+ const P=(a,b)=>[ox+(b-lo0)*kx*sc,oy+(la1-a)*sc];c._P=P;
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches;g.fillStyle=dark?'#16242b':'#eef2ea';g.fillRect(0,0,W_,H_);
+ // Leipzig Zentrum als Orientierung
+ const z=P(51.3397,12.3731);g.fillStyle=dark?'#9fb3bb':'#5b6b70';g.beginPath();g.arc(z[0],z[1],3,0,7);g.fill();g.font='600 11px system-ui,sans-serif';g.textAlign='left';g.fillText('Leipzig',z[0]+5,z[1]+4);
+ const farbe=v=>v==null?'#8aa':v>=7?'#1f9d6b':v>=5?'#e0a21b':'#d0573a',rk={};RANKALL.forEach((r,i)=>rk[r.id]={v:r.v,n:i+1});c._box=[];
+ for(const k of fern){const r=rk[k],m=mitte(k),q=P(m[0],m[1]),cx_=Math.max(14,Math.min(W_-14,q[0])),cy_=Math.max(14,Math.min(H_-26,q[1])),wk=Math.atan2(q[1]-cy_,q[0]-cx_);
+  g.save();g.translate(cx_,cy_);g.rotate(wk);g.fillStyle=farbe(r&&r.v);g.strokeStyle=k===SEE_ID?(dark?'#fff':'#10232b'):'rgba(0,0,0,.35)';g.lineWidth=1.5;g.beginPath();g.moveTo(10,0);g.lineTo(-6,-7);g.lineTo(-6,7);g.closePath();g.fill();g.stroke();g.restore();
+  c._box.push({k,bx:[cx_-12,cy_-12,cx_+12,cy_+12]});const nm=(SEEN[k].name||'').replace(/ \(.*\)| \+.*/,'').replace('Kiesgrube ','Kg. ');g.fillStyle=dark?'#e6eef0':'#10232b';g.font='600 11px system-ui,sans-serif';g.textAlign=cx_>W_/2?'right':'left';
+  g.fillText((r&&r.n<=3?['🥇','🥈','🥉'][r.n-1]+' ':'')+nm+(r?' '+fmt1(r.v):'')+' · '+Math.round(kmAb(k))+' km',cx_+(cx_>W_/2?-14:14),cy_+16)}
+ const lab=[];
+ for(const k of nah){const r=rk[k];g.fillStyle=farbe(r&&r.v);g.strokeStyle=k===SEE_ID?(dark?'#fff':'#10232b'):'rgba(0,0,0,.35)';g.lineWidth=k===SEE_ID?2.2:1;let bx=[1e9,1e9,-1e9,-1e9];
+  for(const R of UMRISS[k]){g.beginPath();R.forEach(([a,b],i)=>{const q=P(a,b);bx=[Math.min(bx[0],q[0]),Math.min(bx[1],q[1]),Math.max(bx[2],q[0]),Math.max(bx[3],q[1])];i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();g.stroke()}
+  if(bx[2]-bx[0]<10){const m=[(bx[0]+bx[2])/2,(bx[1]+bx[3])/2];g.beginPath();g.arc(m[0],m[1],5,0,7);g.fill();g.stroke();bx=[m[0]-7,m[1]-7,m[0]+7,m[1]+7]}
+  c._box.push({k,bx});let hb=[1e9,1e9,-1e9,-1e9];for(const[a_,b_]of UMRISS[k][0]){const q=P(a_,b_);hb=[Math.min(hb[0],q[0]),Math.min(hb[1],q[1]),Math.max(hb[2],q[0]),Math.max(hb[3],q[1])]}if(hb[2]-hb[0]<10){const m=[(hb[0]+hb[2])/2,(hb[1]+hb[3])/2];g.fillStyle=farbe(r&&r.v);g.beginPath();g.arc(m[0],m[1],5,0,7);g.fill();g.stroke();hb=[m[0]-7,m[1]-7,m[0]+7,m[1]+7];c._box.push({k,bx:hb})}lab.push({k,r,hb})}
+ // Beschriftung zuletzt, ohne Überlappung
+ const belegt=[];g.font='600 11px system-ui,sans-serif';
+ for(const L of lab){const{k,r,hb}=L;const nm=(SEEN[k].name||'').replace(/ \(.*\)| \+.*/,'').replace('Kiesgrube ','Kg. '),t=(r&&r.n<=3?['🥇','🥈','🥉'][r.n-1]+' ':'')+nm+(r?' '+fmt1(r.v):'');
+  g.font=(k===SEE_ID?'700 ':'600 ')+'11px system-ui,sans-serif';const w=g.measureText(t).width+6,x=Math.max(w/2+2,Math.min(W_-w/2-2,(hb[0]+hb[2])/2));
+  const gr=hb[3]-hb[1]>45,kand=gr?[(hb[1]+hb[3])/2+4,(hb[1]+hb[3])/2+17,hb[3]+12,hb[1]-4]:[hb[3]+12,hb[1]-4,(hb[1]+hb[3])/2+4,hb[3]+25,hb[1]-17];let y=kand[0];
+  for(const yy of kand){const R=[x-w/2,yy-10,x+w/2,yy+3];if(!belegt.some(B=>R[0]<B[2]&&R[2]>B[0]&&R[1]<B[3]&&R[3]>B[1])){y=yy;break}}
+  belegt.push([x-w/2,y-10,x+w/2,y+3]);g.fillStyle=dark?'rgba(22,36,43,.75)':'rgba(238,242,234,.8)';g.fillRect(x-w/2,y-10,w,13);g.fillStyle=dark?'#e6eef0':'#10232b';g.textAlign='center';g.fillText(t,x,y)}
+ if(GPS.ll){const q=P(GPS.ll[0],GPS.ll[1]);if(q[0]>0&&q[1]>0&&q[0]<W_&&q[1]<H_){g.fillStyle='#1a73e8';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],5,0,7);g.fill();g.stroke()}}
+ c.onclick=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(const b of c._box)if(x>=b.bx[0]-8&&x<=b.bx[2]+8&&y>=b.bx[1]-8&&y<=b.bx[3]+16&&b.k!==SEE_ID){try{localStorage.setItem('drk_see',JSON.stringify(b.k))}catch(_){}location.reload();return}}}
+addEventListener('resize',()=>{if($('uebKarte'))zeichneUebersicht()});
 function rankHtml(W,i0,wT){
- let R;try{R=rankGewaesser(W,i0,wT)}catch(e){return''}if(!R.length)return'';
+ let R,ALL;try{ALL=rankGewaesser(W,i0,wT);R=ALL.slice(0,3)}catch(e){return''}if(!R.length)return'';RANKALL=ALL;setTimeout(zeichneUebersicht,0);
  const farbe=x=>x>=7?'gut':x>=5?'mittel':'schwach',med=['🥇','🥈','🥉'];
- return`<div class="kCard kRank"><div class="kLab">Heute am besten · deine Gewässer</div>${R.map((r,n)=>`<div class="kSpot"><span class="kNr">${med[n]}</span><div><b>${esc(r.name)}</b><small>${esc(r.arten.join(', '))}</small></div><span class="kArt ${farbe(r.v)}"><b>${fmt1(r.v)}</b></span>${r.id===SEE_ID?'<small class="kHier">hier</small>':`<button class="btn kGo" data-rsee="${r.id}" type="button" aria-label="Zu ${esc(r.name)} wechseln">➜</button>`}</div>`).join('')}<p class="hint">Gleiches Wetter für alle, Unterschiede aus Fischarten, Schonzeiten, Wassertemperatur (flache Gewässer folgen der Luft schneller) und Windschutz. Ein Richtwert, keine Garantie.</p></div>`;
+ return`<div class="kCard kRank"><div class="kLab">Heute am besten · deine Gewässer</div>${R.map((r,n)=>`<div class="kSpot"><span class="kNr">${med[n]}</span><div><b>${esc(r.name)}</b><small>${esc(r.arten.join(', '))}</small></div><span class="kArt ${farbe(r.v)}"><b>${fmt1(r.v)}</b></span>${r.id===SEE_ID?'<small class="kHier">hier</small>':`<button class="btn kGo" data-rsee="${r.id}" type="button" aria-label="Zu ${esc(r.name)} wechseln">➜</button>`}</div>`).join('')}<div id="uebWrap"><canvas id="uebKarte" aria-label="Übersichtskarte aller Gewässer, antippen zum Wechseln"></canvas></div><p class="hint">Farbe = Index heute, antippen zum Wechseln. Gleiches Wetter für alle, Unterschiede aus Fischarten, Schonzeiten, Wassertemperatur (flache Gewässer folgen der Luft schneller) und Windschutz. Ein Richtwert, keine Garantie.</p></div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rsee]');if(!b)return;try{localStorage.setItem('drk_see',JSON.stringify(b.dataset.rsee))}catch(_){}location.reload()});
 function kurzZeige(){

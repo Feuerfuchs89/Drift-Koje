@@ -339,7 +339,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flBild"> Strömungsbild: dunkle Karte, leuchtende Strömungslinien (Farbe = Wassertemperatur, Helligkeit = Tempo)</label>
    <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
    <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-   <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge.</p>
+   <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 28)</small></p>
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flQu"> Wasser aus Zuflüssen und Grundwasser verfolgen</label>
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flSchicht" checked> Sprungschicht berücksichtigen (Strömung nur in der Deckschicht)</label>
    <div class="row" style="margin-top:12px"><button class="btn" id="flPlay" style="background:var(--alge);color:#fff;border-color:var(--alge);font-weight:600">▶ Start</button><button class="btn" id="flNeu">Gleichmäßig neu verteilen</button></div>
@@ -1413,7 +1413,7 @@ async function zrDaten(){
  const t1=Date.now()-6*864e5,t0=t1-365*864e5,tS=t0-60*864e5,d=x=>new Date(x).toISOString().slice(0,10),key='zr_'+d(t1).slice(0,7);
  let j=null;try{j=await idbGet(key)}catch(e){}if(j&&j.B&&j.B.length>1000)return j.B;
  const ll=`latitude=${CENTER[0].toFixed(4)}&longitude=${CENTER[1].toFixed(4)}`;
- const r=await fetch(`https://archive-api.open-meteo.com/v1/archive?${ll}&start_date=${d(tS)}&end_date=${d(t1)}&hourly=temperature_2m,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=GMT`);
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);let r;try{r=await fetch(`https://archive-api.open-meteo.com/v1/archive?${ll}&start_date=${d(tS)}&end_date=${d(t1)}&hourly=temperature_2m,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=GMT`,{signal:ac.signal})}catch(e){throw new Error(e.name==='AbortError'?'Wetterarchiv antwortet nicht (30 s)':'Wetterarchiv nicht erreichbar')}finally{clearTimeout(to)}
  if(!r.ok)throw new Error('Wetterarchiv nicht erreichbar ('+r.status+')');const h=(await r.json()).hourly,B=[];
  for(let i=0;i+5<h.time.length;i+=6){let ta=0,ux=0,uy=0,s2=0,n=0;for(let k=i;k<i+6;k++){if(h.temperature_2m[k]==null||h.wind_speed_10m[k]==null)continue;const sp=h.wind_speed_10m[k],a=(h.wind_direction_10m[k]||0)*DEG;ta+=h.temperature_2m[k];ux+=sp*Math.sin(a);uy+=sp*Math.cos(a);s2+=sp*sp;n++}
   const t=Date.parse(h.time[i]+'Z');if(!n){if(B.length)B.push([t].concat(B[B.length-1].slice(1)));continue}
@@ -1441,7 +1441,8 @@ function zrAnzeige(){const b=ZR.L[ZR.b];$('zrPos').value=ZR.b;$('zrDat').textCon
  $('zrTxt').textContent=`Luft ${fmt1(b[1])} °C · ${tw} · Wind ${Math.round(b[3]*1.943844)} kn aus ${rname(b[2])}`;
  $('flZeit').textContent=`Zeitraffer: ${$('zrDat').textContent} (${ZR.b+1}/${ZR.L.length}, je 6 Stunden)`;
  const w=$('warr');if(w){w.setAttribute('transform',`rotate(${b[2]})`);$('wv').textContent=`${Math.round(b[3]*1.943844)} kn · ${bft(b[3])} Bft`;$('wd').textContent=`aus ${rname(b[2])} (${b[2]}°)`}}
-async function zrStart(){
+async function zrStart(){try{await zrStart2()}catch(e){console.error(e);$('zrPlay').disabled=false;$('zrInfo').textContent='Fehler im Zeitraffer: '+(e&&e.message||e)+' – bitte Screenshot an Claude.'}}
+async function zrStart2(){
  if(ZR.an){zrStop();return}const btn=$('zrPlay');btn.disabled=true;$('zrInfo').textContent='Lade das Wetter der letzten 12 Monate …';
  try{if(!ZR.B)ZR.B=await zrDaten()}catch(e){$('zrInfo').textContent=e.message+'. Ohne Internet klappt der Zeitraffer nur, wenn das Jahr schon einmal geladen wurde.';btn.disabled=false;return}
  ZR.L=zrWasser(ZR.B);zrBasis();const need=[...new Set(ZR.L.map(b=>Math.round(b[2]/10)%36))];

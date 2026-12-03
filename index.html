@@ -215,6 +215,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
   <div id="layui" class="mapui">
    <button id="layTog" class="layt" aria-expanded="true" aria-controls="layBody">Ebenen ▾</button>
    <div id="layBody">
+    <label><input type="checkbox" id="lySat"> Luftbild</label>
     <label><input type="checkbox" id="lyDepth" checked> Wassertiefe</label>
     <label><input type="checkbox" id="lyLines" checked> Tiefenlinien</label>
     <label><input type="checkbox" id="lyFish"> Fische</label>
@@ -226,6 +227,8 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
     <label><input type="checkbox" id="lyObs" checked> Beobachtungen</label>
     <label><input type="checkbox" id="lyNetz" checked> Messstellen</label>
     <div class="dleg"><i></i><span>0 → 45 m</span></div>
+    <button id="satVeg" class="btn" type="button" style="margin-top:6px;font-size:12px;padding:5px 8px">🌿 Pflanzen aus Luftbild</button>
+    <div id="satMsg" class="hint" role="status" style="font-size:11px;max-width:170px"></div>
    </div>
   </div>
   <button id="fishBtn" class="pill" aria-label="Fische auf der Karte zeigen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 12c3-5 8-7 12-5l3 2 5-3-1 6 1 6-5-3-3 2c-4 2-9 0-12-5zm13-1.2a1 1 0 100 2 1 1 0 000-2z"/></svg><span>Fische</span></button>
@@ -662,7 +665,7 @@ const GEN_ARTEN={hecht:{ev:0,hint:'Lauerjäger an Kanten, Krautkanten, Schilf un
 const WELS={id:'wels',st:{stg:.5,pf:.3},sub:[1,.7,.4],ss:.45,n:'Wels',ev:2,mode:'bot',T:[20,28],Tl:[4,35],o:[2,4],ws:5,hint:'Großer Bodenräuber, vor allem nachts und bei warmem Wasser aktiv. Tagsüber an tiefen, ruhigen Stellen, unter Stegen, Brücken und an Kaimauern. Laut Angler-App im Saale-Leipzig-Kanal gefangen.',
  cl:[{n:'klein',cm:'< 80 cm',z:[1,8],zn:[.5,5],w:[.6,.9,.3],f:['ben',.5]},{n:'mittel',cm:'80–150 cm',z:[2,12],zn:[.5,6],w:[.5,.9,.5],f:['fut',.6]},{n:'groß',cm:'> 150 cm',z:[3,15],zn:[1,8],w:[.4,.8,.7],f:['fut',.6]}]};
 const SEEN={
- cospudener:{name:'Cospudener See',am:'am Cospudener See',ll:[51.2668,12.3365],datei:'seedaten.json',lz:'langzeit.dat',
+ cospudener:{gross:1,name:'Cospudener See',am:'am Cospudener See',ll:[51.2668,12.3365],datei:'seedaten.json',lz:'langzeit.dat',
   lit:{A:'4,36 km²',zmax:'49–55 m',zmean:'25 m',V:'109 Mio. m³'},
   sc:{secchi:6,troph:'oligo'},
   stege:[{n:'LSC-Hafen',x:7553,y:10994,r:80},{n:'Hafen Zöbigker / Pier 1',x:9098,y:10530,r:100},{n:'Sauna im See',x:9153,y:10505,r:35},{n:'Badesteg Nordstrand',x:9240,y:12645,r:40},{n:'Steg Bistumshöhe',x:7684,y:9655,r:40},
@@ -682,7 +685,7 @@ const SEEN={
   kraut:(d,sd,x,y)=>(d<0.4?.3:d<=3.5?1:d<8?.4*(8-d)/4.5:0)*(x>8380&&y>11150&&y<11400?.3:.75),
   segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene'],
   arten:Object.assign({},GEN_ARTEN,{karpfen:{ev:2,hint:'Im Autobahnsee laut Angler-App gefangen (bis 86 cm gemeldet), in der Kiesgrube nicht belegt. Gründelt über weichem Grund und in Pflanzenzonen.'},barsch:{ev:2,hint:'Im Autobahnsee laut Angler-App gefangen. An Kanten und im Kraut, große jagen im Freiwasser.'},hecht:{ev:1,hint:'Lauerjäger an Kanten und Pflanzen. Für beide Seen nicht einzeln belegt.'}})},
- lindenau:{name:'Lindenauer Hafen + Kanäle',am:'am Lindenauer Hafen',ll:[51.3340,12.2990],datei:'seedaten-lindenau.json',lz:'langzeit-lindenau.dat',
+ lindenau:{flach:1,name:'Lindenauer Hafen + Kanäle',am:'am Lindenauer Hafen',ll:[51.3340,12.2990],datei:'seedaten-lindenau.json',lz:'langzeit-lindenau.dat',
   lit:{A:'Hafen ca. 7,8 ha',zmax:'unbekannt (geplant 6 m, Modell 5 m)',zmean:'–',V:'–'},sc:{secchi:1.5,troph:'eu'},stege:[],seerosen:[],sued:()=>false,
   // Hafen mit Kaimauer: wenig Schilf; Kanäle mit Böschung: schmaler Röhrichtsaum
   schilf:(sd,x,y)=>sd!==0,
@@ -787,6 +790,43 @@ function b64u8(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.len
 function isWater(x,y){const c=Math.floor((x-MK.x0)/MK.cs),r=Math.floor((y-MK.y0)/MK.cs);if(c<0||r<0||c>=MK.nx||r>=MK.ny)return false;return mask[r*MK.nx+c]===1}
 function gIdx(x,y){const c=Math.floor((x-X0)/CS),r=Math.floor((y-Y0)/CS);if(c<0||r<0||c>=NX||r>=NY)return -1;return r*NX+c}
 function pip(x,y,P){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])o=!o}return o}
+// ---------- Luftbild (GeoSN, digitale Orthophotos 20 cm) ----------
+const SATQ={rgb:['https://geodienste.sachsen.de/wms_geosn_dop-rgb/guest?','sn_dop_020'],cir:['https://geodienste.sachsen.de/wms_geosn_dop-cir/guest?','sn_dop_020_cir'],T:400};
+let SATW=null,SATINFO=null;const SATB={on:false,tiles:[],lade:false};
+function satUrl(q,E0,N0,px){const[b,l]=SATQ[q];return b+'SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS='+l+'&STYLES=&CRS=EPSG:25833&BBOX='+[E0,N0,E0+SATQ.T,N0+SATQ.T].join(',')+'&WIDTH='+px+'&HEIGHT='+px+'&FORMAT=image/jpeg'}
+// Kacheln (400 m) nur dort, wo Wasser in der Nähe ist (250 m)
+function satKacheln(){const T=SATQ.T,set=new Map();
+ for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){if(cls[r*NX+c]!==8)continue;const x=X0+(c+.5)*CS,y=Y0+(r+.5)*CS;
+  for(const dx of [-250,0,250])for(const dy of [-250,0,250]){const E=Math.floor((OE+x+dx)/T)*T,N=Math.floor((ON+y+dy)/T)*T;set.set(E+'_'+N,[E,N])}}
+ return[...set.values()]}
+function satBild(url,cors){return new Promise((ok,no)=>{const im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>no(new Error('Luftbild nicht erreichbar'));im.src=url})}
+async function satParallel(list,f,n,prog){let i=0,fert=0;const run=async()=>{while(i<list.length){const k=i++;await f(list[k]);fert++;prog&&prog(fert,list.length)}};await Promise.all(Array.from({length:n},run))}
+async function satHintergrund(an){SATB.on=an;if(!an){draw();return}if(SATB.tiles.length){draw();return}if(SATB.lade)return;SATB.lade=true;
+ const K=satKacheln();toast('Lade Luftbild … ('+K.length+' Kacheln)');let fehler=0;
+ try{await satParallel(K,async([E,N])=>{try{const im=await satBild(satUrl('rgb',E,N,512),false);SATB.tiles.push({E,N,im});draw()}catch(e){fehler++}},4)}finally{SATB.lade=false}
+ if(!SATB.tiles.length){toast('Luftbild nicht erreichbar (nur in Sachsen, braucht Internet)');SATB.on=false;const cb=$('lySat');if(cb)cb.checked=false}else if(fehler)toast(fehler+' Kacheln fehlen');draw()}
+function zeichneSat(){if(!SATB.on||!SATB.tiles.length)return;cx.save();cx.imageSmoothingEnabled=true;for(const t of SATB.tiles){const a=w2s(t.E-OE,t.N-ON+SATQ.T),b=w2s(t.E-OE+SATQ.T,t.N-ON);cx.drawImage(t.im,a[0],a[1],b[0]-a[0]+.5,b[1]-a[1]+.5)}cx.restore()}
+// Vegetation: NDVI aus dem Color-Infrarot-Bild (rot = nahes Infrarot, grün = rot), je 20-m-Zelle
+async function satVegetation(){const box=$('satMsg');const msg=(t,e)=>{if(box){box.textContent=t;box.className='hint'+(e?' err':'')}};
+ const K=satKacheln(),px=200,N_=new Float32Array(NX*NY),B_=new Float32Array(NX*NY),C_=new Uint16Array(NX*NY);let ok=0,fehler=0;
+ const cv2=document.createElement('canvas');cv2.width=cv2.height=px;const g2=cv2.getContext('2d',{willReadFrequently:true}),cv3=document.createElement('canvas');cv3.width=cv3.height=px;const g3=cv3.getContext('2d',{willReadFrequently:true});
+ msg('Lade Luftbilder (Infrarot + Farbe) für '+K.length+' Kacheln …');
+ await satParallel(K,async([E,N])=>{try{const[ci,rg]=await Promise.all([satBild(satUrl('cir',E,N,px),true),satBild(satUrl('rgb',E,N,px),true)]);
+   g2.drawImage(ci,0,0,px,px);g3.drawImage(rg,0,0,px,px);const a=g2.getImageData(0,0,px,px).data,b=g3.getImageData(0,0,px,px).data,m=SATQ.T/px;
+   for(let yy=0;yy<px;yy++)for(let xx=0;xx<px;xx++){const x=E-OE+(xx+.5)*m,y=N-ON+SATQ.T-(yy+.5)*m,c=Math.floor((x-X0)/CS),r=Math.floor((y-Y0)/CS);if(c<0||r<0||c>=NX||r>=NY)continue;
+    const o=(yy*px+xx)*4,ni=a[o],re=a[o+1],j=r*NX+c;if(cls[j]===8){const mc=Math.floor((x-MK.x0)/MK.cs),mr=Math.floor((y-MK.y0)/MK.cs);if(mc<0||mr<0||mc>=MK.nx||mr>=MK.ny||!mask[mr*MK.nx+mc])continue}N_[j]+=(ni-re)/(ni+re+1);B_[j]+=(b[o]+b[o+1]+b[o+2])/3;C_[j]++}ok++}catch(e){fehler++}},3,(f,n)=>msg('Luftbilder '+f+' / '+n+' …'));
+ if(!ok){msg(fehler?'Die Luftbilder ließen sich nicht auswerten. Entweder ist der Server nicht erreichbar oder er erlaubt das Auslesen im Browser nicht. Der Hintergrund klappt trotzdem.':'Keine Kacheln.',true);return}
+ const nd=new Int8Array(NX*NY),br=new Uint8Array(NX*NY);for(let j=0;j<nd.length;j++)if(C_[j]){nd[j]=Math.round(Math.max(-1,Math.min(1,N_[j]/C_[j]))*100);br[j]=Math.round(B_[j]/C_[j])}else nd[j]=-128;
+ await idbSet('satveg',{nd:b64(new Uint8Array(nd.buffer)),br:b64(br),t:Date.now(),k:ok,f:fehler,nx:NX,ny:NY});
+ msg('Fertig: '+ok+' Kacheln ausgewertet'+(fehler?', '+fehler+' fehlen':'')+'. Die App lädt neu …');setTimeout(()=>location.reload(),900)}
+function satAnwenden(S){if(!S||S.nx!==NX||S.ny!==NY)return;const nd=new Int8Array(b64u8(S.nd).buffer),br=b64u8(S.br);SATW=new Float32Array(NX*NY);let wald=0,gras=0,fl=0,wp=0;
+ for(let j=0;j<nd.length;j++){if(nd[j]===-128)continue;const v=nd[j]/100,h=br[j];
+  if(cls[j]===8){if(v>.15){SATW[j]=v;wp++}continue}
+  const alt=cls[j];if(alt===6&&obst[j]>5)continue;// Gebäude aus OSM bleiben
+  if(v>.42&&h<95){cls[j]=1;obst[j]=Math.max(obst[j],14);wald++}
+  else if(v>.28){if(alt===3||alt===5||alt===1){cls[j]=v>.36&&h<110?5:5;obst[j]=alt===1?Math.max(3,obst[j]>>1):Math.max(1,Math.min(obst[j],3));gras++}}
+  else if(v<.08&&h>105&&alt===3){cls[j]=6;obst[j]=Math.max(obst[j],3);fl++}}
+ SATINFO={t:S.t,k:S.k,wald,gras,fl,wp};const m=$('satMsg');if(m)m.textContent='Luftbild vom '+new Date(S.t).toLocaleDateString('de-DE')+' eingerechnet: '+wald+' Baum-, '+gras+' Wiesen-Zellen, '+wp+' Pflanzen-Zellen im Wasser.'}
 // ---------- Seedaten ----------
 async function ladeDaten(){
  D=SEE.idb?await idbGet(SEE.idb,true):await (await fetch(SEE.datei)).json();if(!D)throw new Error('Seedaten fehlen');
@@ -795,6 +835,7 @@ async function ladeDaten(){
  if(D.origin){OE=D.origin[0];ON=D.origin[1];CENTER=utm2ll(OE+8550,ON+10900)}
  G=D.grid;NX=G.nx;NY=G.ny;X0=G.x0;Y0=G.y0;CS=G.cs;obst=b64u8(G.obst);cls=b64u8(G.cls);{const sc=G.dsc||1;dep=Float32Array.from(b64u8(G.dep),v=>v*sc)}HARDG=G.hard?b64u8(G.hard):null;
  MK=D.mask;mask=new Uint8Array(MK.nx*MK.ny);let q=0;for(let i=0;i<MK.rle.length;i+=2){mask.fill(MK.rle[i],q,q+MK.rle[i+1]);q+=MK.rle[i+1]}
+ try{satAnwenden(await idbGet('satveg',null))}catch(e){}
  bauSegmente();
 }
 function bauSegmente(){
@@ -935,7 +976,9 @@ let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;dra
 function drawNow(){
  if(!base)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#d6dbc8';cx.fillRect(0,0,VW,VH);
  const sc=view.s*2.5,o=w2s(X0,Y0+NY*CS);cx.imageSmoothingEnabled=view.s<0.4;
+ const satAn=SATB.on&&SATB.tiles.length;if(satAn){zeichneSat();cx.save();lakePath();cx.clip();cx.globalAlpha=$('lyDepth').checked?.6:.0}
  cx.drawImage($('lyDepth').checked&&!(PL.on&&PLIMG&&$('lyPl').checked&&activeTab==='pla')&&!(LZON&&LZIMG&&activeTab==='lzt')&&!(AUS.on&&AIMG&&ausTabAn())?base:base.flach,o[0],o[1],base.width*sc,base.height*sc);
+ if(satAn)cx.restore();
  if($('lyLines').checked)zeichneKontur();
  zeichneGrund();
  zeichnePfl();
@@ -994,6 +1037,8 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();const m=s2w(e.offsetX,e.offsetY);view.s=Math.max(0.05,Math.min(4,view.s*Math.exp(-e.deltaY*0.0015)));view.cx=m[0]-(e.offsetX-VW/2)/view.s;view.cy=m[1]+(e.offsetY-VH/2)/view.s;draw()},{passive:false});
 const zoomBy=f=>{view.s=Math.max(0.05,Math.min(4,view.s*f));draw()};
 $('zin').onclick=()=>zoomBy(1.5);$('zout').onclick=()=>zoomBy(1/1.5);$('zres').onclick=()=>{ZWEIT=D.typ&&D.typ.includes('kanal')?!ZWEIT:false;zoomAll(ZWEIT);draw();if(D.typ&&D.typ.includes('kanal'))toast(ZWEIT?'Ganzes Gebiet mit Kanälen':'Hauptgewässer')};
+$('lySat').checked=LS.get('lySat',false);$('lySat').onchange=()=>{LS.set('lySat',$('lySat').checked);satHintergrund($('lySat').checked)};if($('lySat').checked)setTimeout(()=>satHintergrund(true),1500);
+$('satVeg').onclick=()=>{$('satVeg').disabled=true;satVegetation().finally(()=>{$('satVeg').disabled=false})};
 ['lyShade','lyDepth','lyLines','lyObs','lyNetz','lyGrund','lyPfl','lyFang'].forEach(k=>{$(k).checked=LS.get(k,$(k).checked);$(k).onchange=()=>{LS.set(k,$(k).checked);draw()}});
 let tapMode=null;
 function setTapMode(m,txt){tapMode=m;const b=$('modebar');b.style.display=m?'block':'none';b.textContent=txt||''}
@@ -1767,6 +1812,7 @@ const FZ=[
  {id:'sonnenbarsch',st:{pf:.5,stg:.6,sr:.5},sub:[.5,1,.9],ss:.3,lsub:[.3,1,.9],n:'Sonnenbarsch',ev:9,mode:'col',T:[20,28],Tl:[4,33],o:[3,5],ws:4,laich:[5,7,[.2,1.2]],hint:'Eingeschleppter Barschverwandter aus Nordamerika. Warmes, flaches Ufer mit Pflanzen, Seerosen und Stegen, baut im Frühsommer Laichgruben im Flachwasser und bewacht sie. Im Winter etwas tiefer und träge. Am LSC gesehen.',
   cl:[{n:'klein',cm:'< 8 cm',z:[.2,2],w:[1,.3,0],f:['lit',.5]},{n:'mittel',cm:'8–14 cm',z:[.3,3],zn:[.5,4],w:[1,.4,0],f:['lit',.5]},{n:'groß',cm:'> 14 cm',z:[.5,4],zn:[.5,5],w:[1,.5,0],f:['lit',.5]}]}
 ];
+const FZ0=FZ.map(s=>({id:s.id,n:s.n,ev:s.ev,T:s.T}));
 // Artenliste an den gewählten See anpassen
 (()=>{for(const id of SEE.ohne){const i=FZ.findIndex(s=>s.id===id);if(i>=0)FZ.splice(i,1)}for(const s of FZ){const o=SEE.arten[s.id];if(o)Object.assign(s,o)}if(SEE.extra)FZ.push(...SEE.extra)})();
 const PER={morgen:'Morgen',tag:'Tag',abend:'Abend',nacht:'Nacht'};
@@ -1811,8 +1857,9 @@ function strukPrep(C){
   const bad=C.seg[k]>=0&&segs[C.seg[k]].bad;
   // Schilfgürtel: Westufer bis in den Süden, Ostufer bis zum Hafen Zöbigker; Süd-Querstück und Strände kahl
   const schilf=!bad&&SEE.schilf(sd,x,y);if(schilf&&C.dsh[k]<35&&d<3.5)sf[k]=1;
+  if(SATW&&SATW[i]>.2&&C.dsh[k]<45&&d<3.5)sf[k]=1;// Luftbild: grüne Fläche am Ufer im Wasser = Röhricht/Schwimmblatt
   // Unterwasserpflanzen: dicht bis 4 m (Wasserpest, Laichkraut, Tausendblatt), Armleuchteralgen-Wiesen bis 14 m
-  let v=SEE.kraut(d,sd,x,y);if(bad&&d<1.5)v*=.3;v*=.75+.25*(1-C.hh[k]);pf[k]=v;
+  let v=SEE.kraut(d,sd,x,y);if(bad&&d<1.5)v*=.3;v*=.75+.25*(1-C.hh[k]);if(SATW&&SATW[i]>.15)v=Math.max(v,Math.min(1,.4+SATW[i]*1.5));pf[k]=v;
   for(const q of pts)if(q.w){const dd=Math.hypot(x-q.w[0],y-q.w[1]);if(dd<q.r&&(d<8||q.tonne))stg[k]=Math.max(stg[k],1-dd/q.r*.6)}
   for(const q of ros)if(q.w){const dd=Math.hypot(x-q.w[0],y-q.w[1]);if(dd<q.r&&d<2.5)sr[k]=Math.max(sr[k],1-dd/q.r*.5)}
   // eigene Einträge (Tonnen, Totholz, Kraut …) überschreiben die Annahmen
@@ -2951,6 +2998,16 @@ function seeBauen(g,umg,name,maxT,neig,id){
  for(let r=0;r<ny;r++)for(let c=0;c<nx;c++){const x=gx0+c*20,y=gy0+r*20,mc=Math.round((x-mx0)/5),mr=Math.round((y-my0)/5);if(mc<0||mr<0||mc+4>mnx||mr+4>mny)continue;
   let w=0,s_=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++){const i=(mr+a)*mnx+mc+b;if(M[i]){w++;s_+=dm(i)}}
   if(w>=8){const i=r*nx+c;cls[i]=8;obst[i]=0;dep[i]=Math.max(1,Math.min(255,Math.round(s_/w*2)))}}
+ // Mittellinie schmaler Stellen: Pixel mit größtem Uferabstand (Grat) machen ihre 20-m-Zelle zu Wasser, damit Kanäle unter Brücken nicht abreißen
+ {const cellOf=(r,c)=>{const gc=Math.floor((mx0+c*5+2.5-gx0)/20),gr=Math.floor((my0+r*5+2.5-gy0)/20);return gc<0||gr<0||gc>=nx||gr>=ny?-1:gr*nx+gc};
+  const setW=j=>{if(j<0||cls[j]===8)return;const gc=j%nx,gr=j/nx|0;let w=0,s_=0;const mc=Math.round((gx0+gc*20-mx0)/5),mr=Math.round((gy0+gr*20-my0)/5);for(let a=0;a<4;a++)for(let b=0;b<4;b++){const r=mr+a,c=mc+b;if(r<0||c<0||r>=mny||c>=mnx)continue;const i=r*mnx+c;if(M[i]){w++;s_+=dm(i)}}cls[j]=8;obst[j]=0;dep[j]=Math.max(1,Math.min(255,Math.round((w?s_/w:0.6)*2)))};
+  const isR=(r,c)=>{if(r<1||c<1||r>=mny-1||c>=mnx-1)return false;const i=r*mnx+c;if(!M[i])return false;const d=DT[i];return DT[i-1]<=d&&DT[i+1]<=d&&DT[i-mnx]<=d&&DT[i+mnx]<=d&&d<=36};
+  for(let r=1;r<mny-1;r++)for(let c=1;c<mnx-1;c++){if(!isR(r,c))continue;const j=cellOf(r,c);setW(j);
+   for(const [dr,dc] of [[1,1],[1,-1]])if(isR(r+dr,c+dc)){const k=cellOf(r+dr,c+dc);if(k>=0&&j>=0&&k%nx!==j%nx&&(k/nx|0)!==(j/nx|0))setW((k/nx|0)*nx+j%nx)}}
+  // nur diagonal verbundene Wasserzellen: die Nachbarzelle mit mehr Wasser dazunehmen
+  const wc=j=>{const gc=j%nx,gr=j/nx|0;let w=0;const mc=Math.round((gx0+gc*20-mx0)/5),mr=Math.round((gy0+gr*20-my0)/5);for(let a=0;a<4;a++)for(let b=0;b<4;b++){const r=mr+a,c=mc+b;if(r>=0&&c>=0&&r<mny&&c<mnx&&M[r*mnx+c])w++}return w};
+  for(let r=0;r<ny-1;r++)for(let c=0;c<nx;c++){const i=r*nx+c;if(cls[i]!==8)continue;
+   for(const dc of [1,-1]){const c2=c+dc;if(c2<0||c2>=nx)continue;const j=(r+1)*nx+c2;if(cls[j]!==8)continue;const a1=r*nx+c2,a2=(r+1)*nx+c;if(cls[a1]===8||cls[a2]===8)continue;setW(wc(a1)>=wc(a2)?a1:a2)}}}
  const [la,lo]=utm2ll(cE,cN);
  const D_={v:1,id,crs:'EPSG:25833',origin:[oE,oN],pegel:0,lake,islands:isl,weitere:weit,namen:[g.name||name].concat((g.andere||[]).map((a,i)=>a.name||'Gewässer '+(i+2))),typ:['see'].concat((g.andere||[]).map(a=>a.typ||'see')),grid:{x0:gx0,y0:gy0,cs:20,nx,ny,obst:b64(obst),cls:b64(cls),dep:b64(dep),dsc:0.5},
   mask:{x0:mx0,y0:my0,cs:5,nx:mnx,ny:mny,rle},beaches,lm,lsc:null,blds:[],struk:{stege,seerosen:[]},
@@ -2964,6 +3021,27 @@ $('kGrp').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;AUS.sp=b
 $('kRef').onclick=()=>{AW=null;kurzRechne()};
 async function kurzRechne(){if(kurzLauf)return;kurzLauf=true;$('kMsg').style.display='none';$('kRef').classList.add('dreht');if(!AR)$('kOut').innerHTML='<p class="hint">Lade Wetter und rechne die Karte …</p>';try{await ausRechne()}finally{kurzLauf=false;$('kRef').classList.remove('dreht')}}
 function kurzOeffnen(){$('kOrt').textContent=SEE.name;if(!AGRP[AUS.sp])AUS.sp=Object.keys(AGRP)[0];kurzGruppen();if(!AR||Date.now()-(AW?AW.at:0)>20*6e4)kurzRechne();else kurzZeige();draw()}
+// ---------- Ranking: die besten Gewässer heute ----------
+function rankGewaesser(W,i0,wT){
+ const akt={},A=typ=>{if(akt[typ]!=null)return akt[typ];let m=0;for(let i=i0;i<Math.min(W.t.length-1,i0+14);i++)m=Math.max(m,(ausIndex(ausTeile(W,i,typ))+ausIndex(ausTeile(W,i+1,typ)))/2);return akt[typ]=m};
+ const kn=Math.max(...W.u.slice(i0,i0+8))*1.944,TL=W.T[i0];
+ return Object.keys(SEEN).map(id=>{const L=SEEN[id],ohne=new Set(L.ohne||[]),ar=L.arten||{};
+  const wTl=wT==null?null:L.flach?wT+(TL-wT)*.35:wT;
+  const liste=FZ0.filter(s=>!ohne.has(s.id)).map(s=>({...s,...(ar[s.id]?{ev:ar[s.id].ev??s.ev}:{})})).concat((L.extra||[]).map(s=>({id:s.id,n:s.n,ev:s.ev,T:s.T})));
+  const v=liste.filter(s=>(s.ev||0)>=1&&!schonAktiv(s.id)).map(s=>{const T=s.T||[8,24],tf=wTl==null?1:wTl<T[0]?Math.max(.45,1-(T[0]-wTl)/14):wTl>T[1]?Math.max(.3,1-(wTl-T[1])/8):1,ef=s.ev>=3?1:s.ev===2?.85:.6;
+   return{n:s.n,v:A(ATYP[s.id]||'fried')*tf*ef}}).sort((a,b)=>b.v-a.v);
+  if(!v.length)return null;
+  // Wind: große offene Seen werden ab ~15 kn unruhig, kleine Gewässer und Kanäle liegen geschützt
+  const wf=L.gross?(kn>15?.85:kn>10?.95:1):(kn>15?1.05:1);
+  const top=v.slice(0,3),sc=top.reduce((a,b)=>a+b.v,0)/top.length*wf;
+  return{id,name:L.name,v:Math.round(sc*100)/10,arten:top.map(a=>a.n)}}).filter(Boolean).sort((a,b)=>b.v-a.v).slice(0,3);
+}
+function rankHtml(W,i0,wT){
+ let R;try{R=rankGewaesser(W,i0,wT)}catch(e){return''}if(!R.length)return'';
+ const farbe=x=>x>=7?'gut':x>=5?'mittel':'schwach',med=['🥇','🥈','🥉'];
+ return`<div class="kCard kRank"><div class="kLab">Heute am besten · deine Gewässer</div>${R.map((r,n)=>`<div class="kSpot"><span class="kNr">${med[n]}</span><div><b>${esc(r.name)}</b><small>${esc(r.arten.join(', '))}</small></div><span class="kArt ${farbe(r.v)}"><b>${fmt1(r.v)}</b></span>${r.id===SEE_ID?'<small class="kHier">hier</small>':`<button class="btn kGo" data-rsee="${r.id}" type="button" aria-label="Zu ${esc(r.name)} wechseln">➜</button>`}</div>`).join('')}<p class="hint">Gleiches Wetter für alle, Unterschiede aus Fischarten, Schonzeiten, Wassertemperatur (flache Gewässer folgen der Luft schneller) und Windschutz. Ein Richtwert, keine Garantie.</p></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rsee]');if(!b)return;try{localStorage.setItem('drk_see',JSON.stringify(b.dataset.rsee))}catch(_){}location.reload()});
 function kurzZeige(){
  if(!AR)return;const {W,i0,Kn,best,teile:t}=AR,f=fmt1,v=ausWert(i0,Kn),C=fiPrep();
  const zt=x=>new Date(x).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}),uhr=x=>new Date(x).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -2981,6 +3059,7 @@ function kurzZeige(){
    <li><span>Trend 12 h</span><b>${pTr}</b></li>
    <li><span>Luft</span><b>${f(W.T[i0])} °C</b></li>${wT!=null?`<li><span>Wasser oben</span><b>${f(wT)} °C</b></li>`:''}
    <li><span>Wolken</span><b>${Math.round(W.cc[i0])} %</b></li></ul></div></div>`;
+ h=rankHtml(W,i0,wT)+h;
  if(best&&best.length){h+=`<div class="kCard"><div class="kLab">Beste Zeitfenster (48 h)</div><div class="kWin">${best.map(b=>{const x=Math.round(10*b.v*(.55+.45*clamp(Kn.act,0,1))*10)/10;return`<div class="${farbe(x)}"><b>${zt(W.t[b.i])}–${uhr(W.t[b.i]+2*36e5)}</b><span>${f(x)}</span></div>`}).join('')}</div></div>`}
  const pts=AR.pts||[];
  if(pts.length){h+=`<div class="kCard"><div class="kLab">Top-Stellen auf der Karte</div>${pts.map((q,n)=>{const k=q.k,ent=GPS.x!=null?Math.hypot(q.x-GPS.x,q.y-GPS.y):null;

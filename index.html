@@ -606,14 +606,13 @@ const SEEN={
   segName:s=>s.my>12100?'Nordufer':s.my<9700?'Südufer':(s.mx<8400?'Westufer':'Ostufer')+(s.my>11000?' Nord':' Süd'),
   lmWichtig:/Nordstrand|Oststrand|LSC|Zöbigker|Bistumshöhe|Hundestrand/,
   ohne:[],arten:{}},
- kleinliebenau:{name:'Kiesgrube Kleinliebenau',am:'an der Kiesgrube Kleinliebenau',ll:[51.3661,12.1948],datei:'seedaten-kleinliebenau.json',lz:'langzeit-kleinliebenau.dat',
-  lit:{A:'ca. 0,22 km²',zmax:'unbekannt (Modell 8 m)',zmean:'–',V:'–'},sc:{secchi:3,troph:'meso'},stege:[],seerosen:[],sued:()=>false,
-  // Ufer an der aktiven Kiesgrube (Ost/Süd) eher kahl
-  schilf:(sd,x,y)=>sd!==0&&!(x>8700&&y<11000),
-  kraut:(d,sd,x,y)=>(d<0.4?.3:d<=4?1:d<9?.4*(9-d)/5:0)*(x>8700&&y<11000?.3:.7),
-  segName:s=>s.my>11050?(s.mx<8500?'Nordbucht West':'Nordufer'):s.mx<8450?'Westufer':s.mx>8780?'Ostufer (Kiestagebau)':'Südufer (Waldzunge)',
-  lmWichtig:null,ohne:['maraene','kmaraene'],
-  arten:Object.assign({},GEN_ARTEN,{hecht:{ev:1,hint:'Lauerjäger an Kanten und Pflanzen. Für diese Grube nur aus der Nachbarschaft gemeldet.'},barsch:{ev:1,hint:'An Kanten und im Kraut. Für diese Grube nur aus der Nachbarschaft gemeldet (Autobahnsee).'},karpfen:{ev:1,hint:'Im benachbarten Autobahnsee gefangen, hier nicht belegt. Gründelt über weichem Grund.'}})},
+ kleinliebenau:{name:'Kleinliebenau (Kiesgrube + Autobahnsee)',am:'an den Kleinliebenauer Seen',ll:[51.3645,12.1972],datei:'seedaten-kleinliebenau.json',lz:'langzeit-kleinliebenau.dat',
+  lit:{A:'ca. 0,32 + 0,22 km²',zmax:'unbekannt (Modell 8 m)',zmean:'–',V:'–'},sc:{secchi:2,troph:'meso'},stege:[],seerosen:[],sued:()=>false,
+  // Ufer der Kiesgrube zum aktiven Kiestagebau (Osten) eher kahl
+  schilf:(sd,x,y)=>sd!==0&&!(x>8380&&y>11150&&y<11400),
+  kraut:(d,sd,x,y)=>(d<0.4?.3:d<=3.5?1:d<8?.4*(8-d)/4.5:0)*(x>8380&&y>11150&&y<11400?.3:.75),
+  segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene'],
+  arten:Object.assign({},GEN_ARTEN,{karpfen:{ev:2,hint:'Im Autobahnsee laut Angler-App gefangen (bis 86 cm gemeldet), in der Kiesgrube nicht belegt. Gründelt über weichem Grund und in Pflanzenzonen.'},barsch:{ev:2,hint:'Im Autobahnsee laut Angler-App gefangen. An Kanten und im Kraut, große jagen im Freiwasser.'},hecht:{ev:1,hint:'Lauerjäger an Kanten und Pflanzen. Für beide Seen nicht einzeln belegt.'}})},
  eilenburg:{name:'Kiesgrube Eilenburg',am:'an der Kiesgrube Eilenburg',ll:[51.4777,12.6923],datei:'seedaten-eilenburg.json',lz:'langzeit-eilenburg.dat',
   lit:{A:'ca. 1,5 km²',zmax:'ca. 18–20 m (C-MAP)',zmean:'–',V:'–'},
   sc:{secchi:4,troph:'meso'},
@@ -647,11 +646,15 @@ const SEEN={
 };
 // eigene Seen (aus Seekoje-Dateien in der App angelegt)
 const RICHT8=['Nordufer','Nordostufer','Ostufer','Südostufer','Südufer','Südwestufer','Westufer','Nordwestufer'];
-let LAKEC=[8550,10900];
+let LAKEC=[8550,10900],RCEN=[];
+const RINGE=()=>[D.lake].concat(D.weitere||[]);
+const ringMitte=R=>{let a=0,b=0;for(const q of R){a+=q[0];b+=q[1]}return[a/R.length,b/R.length]};
+// allgemeine Ufernamen: Himmelsrichtung zur Mitte des jeweiligen Gewässers, bei mehreren Gewässern mit dessen Namen davor
+const segGen=s=>{const c=RCEN[s.ring]||LAKEC,r=RICHT8[Math.round(((Math.atan2(s.mx-c[0],s.my-c[1])/DEG+360)%360)/45)%8];return(D.weitere&&D.weitere.length&&D.namen?D.namen[s.ring]+' – ':'')+r};
 const EIGENE=(()=>{try{return JSON.parse(localStorage.getItem('drk_eigeneSeen'))||[]}catch(e){return[]}})();
 for(const e of EIGENE)if(e&&e.id&&!SEEN[e.id])SEEN[e.id]={name:e.name,am:'am Gewässer „'+e.name+'“',ll:e.ll,idb:'see_'+e.id,eigen:true,lz:'langzeit-'+e.id+'.dat',
  lit:{A:e.A||'–',zmax:'Modell: '+e.maxT+' m',zmean:'–',V:'–'},sc:{secchi:4,troph:'meso'},stege:[],seerosen:[],sued:()=>false,schilf:(sd)=>sd!==0,
- kraut:(d)=>(d<0.4?.3:d<=4?1:d<10?.4*(10-d)/6:0)*.7,segName:s=>RICHT8[Math.round(((Math.atan2(s.mx-LAKEC[0],s.my-LAKEC[1])/DEG+360)%360)/45)%8],lmWichtig:null,ohne:['maraene','kmaraene'],arten:GEN_ARTEN};
+ kraut:(d)=>(d<0.4?.3:d<=4?1:d<10?.4*(10-d)/6:0)*.7,segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene'],arten:GEN_ARTEN};
 const SEE_ID=(()=>{try{const v=JSON.parse(localStorage.getItem('drk_see'));return SEEN[v]?v:'cospudener'}catch(e){return'cospudener'}})(),SEE=SEEN[SEE_ID];
 const LSK=k=>'drk_'+(SEE_ID==='cospudener'||/^(see|mh|ly|intro)/.test(k)?'':SEE_ID+'_')+k;
 const LS={get(k,d){try{const v=localStorage.getItem(LSK(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LSK(k),JSON.stringify(v))}catch(e){}}};
@@ -698,14 +701,14 @@ function pip(x,y,P){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const
 // ---------- Seedaten ----------
 async function ladeDaten(){
  D=SEE.idb?await idbGet(SEE.idb,true):await (await fetch(SEE.datei)).json();if(!D)throw new Error('Seedaten fehlen');
- {let a=0,b=0;for(const q of D.lake){a+=q[0];b+=q[1]}LAKEC=[a/D.lake.length,b/D.lake.length]}
+ LAKEC=ringMitte(D.lake);RCEN=RINGE().map(ringMitte);
  if(D.origin){OE=D.origin[0];ON=D.origin[1];CENTER=utm2ll(OE+8550,ON+10900)}
  G=D.grid;NX=G.nx;NY=G.ny;X0=G.x0;Y0=G.y0;CS=G.cs;obst=b64u8(G.obst);cls=b64u8(G.cls);{const sc=G.dsc||1;dep=Float32Array.from(b64u8(G.dep),v=>v*sc)}HARDG=G.hard?b64u8(G.hard):null;
  MK=D.mask;mask=new Uint8Array(MK.nx*MK.ny);let q=0;for(let i=0;i<MK.rle.length;i+=2){mask.fill(MK.rle[i],q,q+MK.rle[i+1]);q+=MK.rle[i+1]}
  bauSegmente();
 }
 function bauSegmente(){
- const rings=[{p:D.lake,len:100,insel:false}].concat(D.islands.map(p=>({p,len:40,insel:true})));
+ const rings=[{p:D.lake,len:100,insel:false}].concat((D.weitere||[]).map(p=>({p,len:100,insel:false})),D.islands.map(p=>({p,len:40,insel:true})));const nW=1+(D.weitere||[]).length;
  const cand=D.lm.map(l=>({n:l.n,x:l.x,y:l.y}));
  for(const b of D.beaches)if(b.n){const c=b.p.reduce((a,q)=>[a[0]+q[0]/b.p.length,a[1]+q[1]/b.p.length],[0,0]);cand.push({n:b.n==='Leipziger Seesportclub e.V.'?'LSC-Hafen (Leipziger Seesportclub)':b.n,x:c[0],y:c[1]})}
  segs=[];segSmp=[];
@@ -721,7 +724,7 @@ function bauSegmente(){
   // Abtastpunkte alle ~10 m
   for(let k=1;k<s.pts.length;k++){const a=s.pts[k-1],b=s.pts[k],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/10));for(let j=0;j<n;j++)segSmp.push(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,i)}
   let best=null,bd=380;for(const c of cand){const d=Math.hypot(c.x-s.mx,c.y-s.my);if(d<bd){bd=d;best=c}}
-  if(s.ring>0)s.n='Insel'+(D.islands.length>1?' '+s.ring:'');
+  if(s.ring>=nW)s.n='Insel'+(D.islands.length>1?' '+(s.ring-nW+1):'');
   else if(best)s.n=best.n;
   else s.n=SEE.segName(s);
   s.bad=false;s.hafen=false;
@@ -819,13 +822,13 @@ function baueBasis(){
  g.fillStyle='#8f8a84';g.strokeStyle='#6d6862';g.lineWidth=0.6;
  for(const [h,f] of D.blds){g.beginPath();for(let i=0;i<f.length;i+=2)i?g.lineTo(f[i],f[i+1]):g.moveTo(f[i],f[i+1]);g.closePath();g.fill()}
  g.strokeStyle='rgba(20,60,80,.55)';g.lineWidth=1.2;
- for(const R of [D.lake].concat(D.islands)){g.beginPath();R.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke()}
+ for(const R of RINGE().concat(D.islands)){g.beginPath();R.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke()}
  base=c;
  // ohne Tiefenfarbe
  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g2=c2.getContext('2d');g2.drawImage(c,0,0);
  const im2=g2.getImageData(0,0,W,H),p2=im2.data;for(let py=0;py<H;py++){const y=Y0+NY*CS-(py+.5)*res;for(let px=0;px<W;px++){const x=X0+(px+.5)*res;if(isWater(x,y)){const o=(py*W+px)*4;p2[o]=150;p2[o+1]=196;p2[o+2]=220}}}
  g2.putImageData(im2,0,0);g2.setTransform(1/res,0,0,-1/res,-X0/res,(Y0+NY*CS)/res);g2.strokeStyle='rgba(20,60,80,.55)';g2.lineWidth=1.2;
- for(const R of [D.lake].concat(D.islands)){g2.beginPath();R.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1]));g2.closePath();g2.stroke()}
+ for(const R of RINGE().concat(D.islands)){g2.beginPath();R.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1]));g2.closePath();g2.stroke()}
  base.flach=c2;
 }
 function shadeBild(b){
@@ -836,8 +839,8 @@ function shadeBild(b){
 const w2s=(x,y)=>[VW/2+(x-view.cx)*view.s,VH/2-(y-view.cy)*view.s];
 const s2w=(X,Y)=>[view.cx+(X-VW/2)/view.s,view.cy-(Y-VH/2)/view.s];
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);fxClear();draw();drawChart()}
-function zoomAll(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of D.lake){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.s=Math.min(VW/((x1-x0)*1.25+300),VH/((y1-y0)*1.15+300))}
-function lakePath(){cx.beginPath();for(const R of [D.lake]){R.forEach((q,i)=>{const p=w2s(q[0],q[1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.closePath()}}
+function zoomAll(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of RINGE().flat()){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.s=Math.min(VW/((x1-x0)*1.25+300),VH/((y1-y0)*1.15+300))}
+function lakePath(){cx.beginPath();for(const R of RINGE()){R.forEach((q,i)=>{const p=w2s(q[0],q[1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.closePath()}}
 let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawNow()})}
 function drawNow(){
  if(!base)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#d6dbc8';cx.fillRect(0,0,VW,VH);
@@ -2787,9 +2790,10 @@ function sdLies(inp,cb){inp.onchange=async()=>{const f=inp.files[0];if(!f)return
 function sdGewaesser(j){const F=(j.features||[]).filter(f=>f.geometry&&/Polygon/.test(f.geometry.type));if(!F.length)return null;
  const g=F.find(f=>(f.properties||{}).type==='gewaesser')||F[0];let rings=g.geometry.type==='Polygon'?g.geometry.coordinates:null;
  if(!rings){let best=null,ba=-1;for(const P of g.geometry.coordinates){const a=Math.abs(ringFl(P[0]));if(a>ba){ba=a;best=P}}rings=best}
- return{f:g,rings,name:(g.properties||{}).name||'',osm:((g.properties||{}).osm||{}).id||null,pts:(j.features||[]).filter(f=>f.geometry&&f.geometry.type==='Point')}}
+ const andere=F.filter(f=>f!==g&&((f.properties||{}).type==='gewaesser'||!F.some(q=>(q.properties||{}).type==='gewaesser'))).map(f=>({ring:f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0],name:(f.properties||{}).name||'',osm:((f.properties||{}).osm||{}).id||null}));
+ return{f:g,rings,name:(g.properties||{}).name||'',osm:((g.properties||{}).osm||{}).id||null,andere,pts:(j.features||[]).filter(f=>f.geometry&&f.geometry.type==='Point')}}
 function ringFl(R){let a=0;for(let i=0,j=R.length-1;i<R.length;j=i++)a+=(R[j][0]+R[i][0])*(R[j][1]-R[i][1]);return a/2}
-sdLies($('sdGew'),(j,n)=>{const g=sdGewaesser(j);if(!g)return sdMsg('In der Datei ist keine Gewässerfläche.',true);SD.gew={j,g};$('sdGewI').textContent='✓ '+(g.name||n)+(g.rings.length>1?` (${g.rings.length-1} Insel${g.rings.length>2?'n':''})`:'');if(!$('sdName').value)$('sdName').value=g.name;sdMsg('')});
+sdLies($('sdGew'),(j,n)=>{const g=sdGewaesser(j);if(!g)return sdMsg('In der Datei ist keine Gewässerfläche.',true);SD.gew={j,g};$('sdGewI').textContent='✓ '+(g.name||n)+(g.rings.length>1?` (${g.rings.length-1} Insel${g.rings.length>2?'n':''})`:'')+(g.andere.length?` + ${g.andere.length} weitere${g.andere.length>1?'':'s'} Gewässer`:'');if(!$('sdName').value)$('sdName').value=g.name;sdMsg('')});
 sdLies($('sdUmg'),(j,n)=>{SD.umg=j;$('sdUmgI').textContent='✓ '+((j.features||[]).length)+' Objekte'});
 function b64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
 $('sdOk').onclick=async()=>{
@@ -2805,8 +2809,8 @@ function seeBauen(g,umg,name,maxT,neig,id){
  const ringsU=g.rings.map(R=>R.map(toU));let cE=0,cN=0,aa=0;
  {const R=ringsU[0];for(let i=0,j=R.length-1;i<R.length;j=i++){const f=R[j][0]*R[i][1]-R[i][0]*R[j][1];aa+=f;cE+=(R[j][0]+R[i][0])*f;cN+=(R[j][1]+R[i][1])*f}cE/=3*aa;cN/=3*aa}
  const oE=Math.round(cE-8550),oN=Math.round(cN-10900),L=R=>R.map(q=>[Math.round((q[0]-oE)*10)/10,Math.round((q[1]-oN)*10)/10]);
- const rings=ringsU.map(L),lake=rings[0],isl=rings.slice(1);
- let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of lake){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
+ const rings=ringsU.map(L),lake=rings[0],isl=rings.slice(1),weit=(g.andere||[]).map(a=>L(a.ring.map(toU)));rings.push(...weit);
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of [lake,...weit].flat()){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
  const fl=Math.abs(aa)/2-isl.reduce((s,R)=>s+Math.abs(ringFl(R)),0);
  // Maske 5 m
  const mx0=Math.floor((x0-60)/20)*20,my0=Math.floor((y0-60)/20)*20,mnx=Math.ceil((x1+60-mx0)/20)*4,mny=Math.ceil((y1+60-my0)/20)*4;
@@ -2831,7 +2835,7 @@ function seeBauen(g,umg,name,maxT,neig,id){
   const fillRings=(rs,k,h)=>{g5.fillStyle=`rgb(${k},${Math.min(250,Math.round(h))},0)`;g5.beginPath();for(const R of rs){R.forEach((q,i)=>{const p=P(q);i?g5.lineTo(p[0],p[1]):g5.moveTo(p[0],p[1])});g5.closePath()}g5.fill('evenodd')};
   const KL={farmland:[3,.5],grass:[5,.5],wetland:[5,1.5],urban:[6,6],scrub:[5,3],forest:[1,16],beach:[7,0],water:[12,0]},ORD=['farmland','grass','other','wetland','urban','scrub','forest','beach','water','building'];
   const F=umg.features.filter(f=>f.geometry&&f.properties);
-  for(const kl of ORD)for(const f of F){const pr=f.properties,c=pr.cls||pr.class,t=pr.tags||{},G=f.geometry;if(c!==kl)continue;if(g.osm&&pr.osm===g.osm)continue;
+  for(const kl of ORD)for(const f of F){const pr=f.properties,c=pr.cls||pr.class,t=pr.tags||{},G=f.geometry;if(c!==kl)continue;if(g.osm&&(pr.osm===g.osm||(g.andere||[]).some(a=>a.osm&&a.osm===pr.osm)))continue;
    const polys=G.type==='Polygon'?[G.coordinates]:G.type==='MultiPolygon'?G.coordinates:[];if(!polys.length)continue;
    let k,h;if(kl==='other'){const lu=t.landuse||'';[k,h]=lu==='quarry'?[4,1]:lu==='railway'?[6,2]:lu==='cemetery'?[5,6]:t.natural==='tree_row'?[1,12]:[5,3]}
    else if(kl==='building'){k=6;h=8;const hh=parseFloat(t.height),lv=parseFloat(t['building:levels']);if(hh>0)h=hh;else if(lv>0)h=lv*3+1}else[k,h]=KL[kl];
@@ -2851,7 +2855,7 @@ function seeBauen(g,umg,name,maxT,neig,id){
   let w=0,s_=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++){const i=(mr+a)*mnx+mc+b;if(M[i]){w++;s_+=dm(i)}}
   if(w>=8){const i=r*nx+c;cls[i]=8;obst[i]=0;dep[i]=Math.max(1,Math.min(255,Math.round(s_/w*2)))}}
  const [la,lo]=utm2ll(cE,cN);
- const D_={v:1,id,crs:'EPSG:25833',origin:[oE,oN],pegel:0,lake,islands:isl,grid:{x0:gx0,y0:gy0,cs:20,nx,ny,obst:b64(obst),cls:b64(cls),dep:b64(dep),dsc:0.5},
+ const D_={v:1,id,crs:'EPSG:25833',origin:[oE,oN],pegel:0,lake,islands:isl,weitere:weit,namen:[g.name||name].concat((g.andere||[]).map((a,i)=>a.name||'Gewässer '+(i+2))),grid:{x0:gx0,y0:gy0,cs:20,nx,ny,obst:b64(obst),cls:b64(cls),dep:b64(dep),dsc:0.5},
   mask:{x0:mx0,y0:my0,cs:5,nx:mnx,ny:mny,rle},beaches,lm,lsc:null,blds:[],struk:{stege,seerosen:[]},
   quellen:['Ufer, Umgebung, Strände und Stege: © OpenStreetMap-Mitwirkende, ODbL 1.0 (über die Seekoje)',`Tiefen: MODELL aus dem Uferabstand (max. ${maxT} m, Uferneigung ${neig} %), KEINE Messung – eigene Lotungen verbessern es`]};
  return{D:D_,ll:[Math.round(la*1e4)/1e4,Math.round(lo*1e4)/1e4],A:(fl/1e6).toLocaleString('de-DE',{maximumFractionDigits:2})+' km²'};

@@ -1064,7 +1064,7 @@ function drawNow(){
   cx.globalAlpha=.25;for(let i=0;i<sim.N;i++){if(S.st[i]!==2)continue;const p=w2s(S.x[i],S.y[i]);cx.fillRect(p[0]-r/2,p[1]-r/2,r,r)}cx.globalAlpha=1;
  }
 
- if(vStr&&FL.pfeile){const f=flowField(FL.dir,FL.kn),st=Math.max(3,Math.round(26/(view.s*CS)));cx.strokeStyle='rgba(16,35,43,.75)';cx.fillStyle='rgba(16,35,43,.75)';cx.lineWidth=1.2;
+ if(vStr)zeichneFS();if(vStr&&FL.pfeile){const f=flowField(FL.dir,FL.kn),st=Math.max(3,Math.round(26/(view.s*CS)));cx.strokeStyle='rgba(16,35,43,.75)';cx.fillStyle='rgba(16,35,43,.75)';cx.lineWidth=1.2;
   for(let r=0;r<NY;r+=st)for(let c=0;c<NX;c+=st){const i=r*NX+c;if(cls[i]!==8)continue;const u=f.u[i],v=f.v[i],sp=Math.hypot(u,v);if(sp<f.p50*0.15)continue;const p=w2s(X0+(c+.5)*CS,Y0+(r+.5)*CS);if(p[0]<0||p[1]<0||p[0]>VW||p[1]>VH)continue;
    const L=4+Math.min(1,sp/f.p95)*12,ux=u/sp,uy=-v/sp,x2=p[0]+ux*L,y2=p[1]+uy*L;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(x2,y2);cx.stroke();cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-ux*4-uy*2.5,y2-uy*4+ux*2.5);cx.lineTo(x2-ux*4+uy*2.5,y2-uy*4-ux*2.5);cx.fill()}}
  if(vStr&&FP&&!flRun){const n=FP.x.length;for(let i=0;i<n;i++){const p=w2s(FP.x[i],FP.y[i]);if(FP.st[i]===3)continue;cx.fillStyle=FL.farbe==='herkunft'||FP.c[i]>=6?HERK[FP.c[i]]:FL.farbe==='tempo'?vCol(Math.hypot(...velAt(FP.x[i],FP.y[i]))):tCol(tempFeld?tempFeld[gIdx(FP.x[i],FP.y[i])]||0:0);cx.fillRect(p[0]-1,p[1]-1,2,2)}}
@@ -1327,14 +1327,14 @@ function flowField(dir,knv,hOv){
 }
 const FLR=6e-4;
 function flHeff(){if(!FL.schicht||!lake1||!lake1.rec.length)return null;const r=lake1.rec[Math.min(lake1.rec.length-1,curDay)];return r&&r.th!=null?Math.max(2,r.th):null}
-function velAt(x,y){const fx=(x-X0)/CS-0.5,fy=(y-Y0)/CS-0.5,c=Math.floor(fx),r=Math.floor(fy),tx=fx-c,ty=fy-r;
+function velAt(x,y){if(FS&&activeTab==='str'){const f=fsVel(x,y);if(f)return[f[0],f[1]]}const fx=(x-X0)/CS-0.5,fy=(y-Y0)/CS-0.5,c=Math.floor(fx),r=Math.floor(fy),tx=fx-c,ty=fy-r;
  if(!flow||c<0||r<0||c>=NX-1||r>=NY-1)return[0,0];const i=r*NX+c,U=flow.u,V=flow.v;
  return[(U[i]*(1-tx)+U[i+1]*tx)*(1-ty)+(U[i+NX]*(1-tx)+U[i+NX+1]*tx)*ty,(V[i]*(1-tx)+V[i+1]*tx)*(1-ty)+(V[i+NX]*(1-tx)+V[i+NX+1]*tx)*ty]}
 const HERK=['#2b6cb0','#2aa5a0','#4f9a2f','#d9a521','#e0662f','#c2306b','#ff2bd6','#00c2f0','#8a3ffc'];
 function flSpawn(){
  const n=FL.n,R=rng(99),x=new Float32Array(n),y=new Float32Array(n),c=new Uint8Array(n),st=new Uint8Array(n);
  for(let i=0;i<n;i++){for(;;){const px=MK.x0+R()*MK.nx*MK.cs,py=MK.y0+R()*MK.ny*MK.cs;if(isWater(px,py)){x[i]=px;y[i]=py;break}}}
- FP={x,y,c,st,R,t:0};flFarben(true);fxClear();if(FL.quellen)flQuellenInit();
+ FP={x,y,c,st,R,t:0};flFarben(true);if(FS&&fsAn()){for(let i=0;i<n;i++){const k=fsZelle(x[i],y[i]);if(k>=0)c[i]=FS.gr[k]}}fxClear();if(FL.quellen)flQuellenInit();
 }
 function flFarben(neu){
  if(!FP)return;const a=(FL.dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a);
@@ -1370,15 +1370,17 @@ function fxClear(){fx.width=cv.width;fx.height=cv.height}
 function flStep(){
  if(!flow)flowField(FL.dir,FL.kn);if(!FP)flSpawn();
  if(FP.qs)flQuellenEmit();
- const dt=FL.zr*60,W=flow.W,F=flow.F,a=(FL.dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a),surf=FL.ebene==='oben',sig=Math.sqrt(2*0.03*dt),rw=Math.sqrt(12);
+ const fsm=FS&&fsAn();if(fsm&&FL.farbe!=='tempo'&&FL.farbe!=='herkunft'){FL.farbe='herkunft'}
+ const dt=fsm?Math.max(2,FL.zr*1.5):FL.zr*60,W=flow.W,F=flow.F,a=(FL.dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a),surf=FL.ebene==='oben',sig=Math.sqrt(2*0.03*dt),rw=Math.sqrt(12);
  const n=FP.x.length;fxc.setTransform(DPR,0,0,DPR,0,0);
  fxc.globalCompositeOperation='destination-out';fxc.fillStyle='rgba(0,0,0,.10)';fxc.fillRect(0,0,VW,VH);fxc.globalCompositeOperation='source-over';
  fxc.lineWidth=1.3;const groups={};
  for(let i=0;i<n;i++){if(FP.st[i])continue;const x0=FP.x[i],y0=FP.y[i];
   let [u1,v1]=velAt(x0,y0);let [u2,v2]=velAt(x0+u1*dt/2,y0+v1*dt/2);
   let wx=0,wy=0;if(surf){const gi=gIdx(x0,y0),f=gi<0?1:F[gi];wx=ex*0.03*W*f;wy=ey*0.03*W*f}
-  const nx=x0+(u2+wx)*dt+(FP.R()-.5)*sig*rw,ny=y0+(v2+wy)*dt+(FP.R()-.5)*sig*rw;
-  if(isWater(nx,ny)){FP.x[i]=nx;FP.y[i]=ny}else if(surf){FP.st[i]=1;continue}else continue;
+  let tb=sig;if(fsm){const k=fsZelle(x0,y0);tb=k>=0?Math.sqrt(2*FS.K[k]*dt):.5;if(k>=0&&FS.sink[k]&&FP.R()<.2){const q=fsQuelle(FP.R);FP.x[i]=q[0];FP.y[i]=q[1];FP.c[i]=q[2];continue}if(FP.R()<.002){const q=fsQuelle(FP.R);FP.x[i]=q[0];FP.y[i]=q[1];FP.c[i]=q[2];continue}}
+  const nx=x0+(u2+(fsm?wx*.3:wx))*dt+(FP.R()-.5)*tb*rw,ny=y0+(v2+(fsm?wy*.3:wy))*dt+(FP.R()-.5)*tb*rw;
+  if(isWater(nx,ny)&&!(fsm&&fsZelle(nx,ny)<0&&fsZelle(x0,y0)>=0)){FP.x[i]=nx;FP.y[i]=ny}else if(surf&&!fsm){FP.st[i]=1;continue}else continue;
   const col=FL.farbe==='herkunft'||FP.c[i]>=6?HERK[FP.c[i]]:FL.farbe==='tempo'?vCol(Math.hypot(u2,v2)):tCol(tempFeld?tempFeld[gIdx(nx,ny)]||0:0);
   (groups[col]||(groups[col]=[])).push(x0,y0,nx,ny)}
  for(const col in groups){const g=groups[col];fxc.strokeStyle=col;fxc.beginPath();for(let k=0;k<g.length;k+=4){const p=w2s(g[k],g[k+1]),q=w2s(g[k+2],g[k+3]);fxc.moveTo(p[0],p[1]);fxc.lineTo(q[0]+.01,q[1])}fxc.stroke()}
@@ -1386,10 +1388,12 @@ function flStep(){
  FP.t+=dt;$('flZeit').textContent=`${Math.floor(FP.t/3600)} h ${String(Math.floor(FP.t%3600/60)).padStart(2,'0')} min simuliert`;
 }
 function flTick(){if(!flRun||activeTab!=='str'){flRaf=0;return}try{flStep()}catch(e){console.error(e)}flRaf=requestAnimationFrame(flTick)}
-function flStart(){if(!FP)flSpawn();flowField(FL.dir,FL.kn);if(FL.farbe==='temp')bauTempFeld();flRun=true;$('flPlay').textContent='❚❚ Pause';if(!flRaf)flRaf=requestAnimationFrame(flTick)}
+function flStart(){if(fsAn()){fsBau();if(FS&&FP)for(let i=0;i<FP.x.length;i++){const k=fsZelle(FP.x[i],FP.y[i]);if(k>=0)FP.c[i]=FS.gr[k]}}if(!FP)flSpawn();flowField(FL.dir,FL.kn);if(FL.farbe==='temp')bauTempFeld();flRun=true;$('flPlay').textContent='❚❚ Pause';if(!flRaf)flRaf=requestAnimationFrame(flTick)}
 function flStop(){flRun=false;$('flPlay').textContent='▶ Start'}
 function flInfo(){
  const f=flowField(FL.dir,FL.kn),T=bauTempFeld(),wb=T.wb;
+ if(fsAn()){const F=fsBau();if(F){let mx=0,nw=0,nm=0;for(let k=0;k<F.m;k++){mx=Math.max(mx,F.sp[k]);if(F.wake[k]>.4)nw++;}
+  $('flInfo').innerHTML=`<b>Flussmodus (5-m-Gitter):</b> Fließgeschwindigkeit typisch ${fmt1(F.spMed*100)} cm/s, in Engstellen und unterhalb von Wehren bis ${fmt1(mx*100)} cm/s. ${F.pfeiler.length} Brückenpfeiler und ${F.wehrInfo.length} Wehre erzeugen Kehrwasser und Walzen (zusammen etwa ${fmt1(nw*25/10000)} ha Kehrwasser). Farben: <span style="color:${HERK[0]}">■ Weiße Elster</span> <span style="color:${HERK[1]}">■ Pleiße</span> <span style="color:${HERK[2]}">■ Kleine Pleiße</span> – wo sich die Farben mischen, mischt sich das Wasser. <span style="color:#e6aa1e">●</span> Futterplätze: hier sammeln sich Treibgut, Insekten und Kleinfische (Kehrwasser, Wehrwalze, ruhige Seite der Strömungskante). <span style="color:#c8283c">★</span> Standplätze: ruhiges, tieferes Wasser direkt neben der Hauptströmung – der Fisch spart Kraft und das Futter treibt vorbei.`;return}}
  let h=`Strömung typisch ${fmt1(f.p50*100)} cm/s, an Kanten und in flachen Ecken bis ${fmt1(f.p95*100)} cm/s. Strömungsschatten hinter Ufer, Wald und Halbinseln drehen das Wasser zu Wirbeln.`+(f.hE?` Gerechnet für die Deckschicht bis etwa ${fmt1(f.hE)} m (Sprungschicht laut Schichtungsmodell).`:'');
  if(wb){const W=wb.W;h+=` Wedderburn-Zahl ${W>99?'>99':fmt1(W)}: `+(W<0.5?'kaltes, sauerstoffarmes Tiefenwasser kann am Luv-Ufer aufsteigen (Auftrieb).':W<3?'die Sprungschicht kippt deutlich, am Luv-Ufer kommt sie nahe an die Oberfläche.':W<10?'die Sprungschicht neigt sich leicht.':'die Schichtung bleibt stabil.')+` Annahme: ${T.L.quelle}. Den Tag wählst du im Reiter Schichtung.`}
  else h+=` Der See ist durchmischt (${T.L.quelle}), es gibt keine Sprungschicht, die kippen könnte. Wähl im Reiter Schichtung einen Sommertag, um Auftrieb zu sehen.`;
@@ -2079,13 +2083,93 @@ function fiLegende(){
 // Wasserflächen (zusammenhängende Gewässer) im 20-m-Gitter – damit jedes Gewässer seine eigenen besten Stellen zeigt
 let FLUSS=null;const QSTUFEN=[['niedrig',40],['mittel',100],['erhöht',200],['Hochwasser',450]];
 function qPct(){return LS.get('qpct',100)}
-function qSelZeigen(){for(const id of ['p-sim','p-str']){const P=$(id);if(!P||P.querySelector('.qSel'))continue;const d=document.createElement('div');d.className='qSel';d.innerHTML=`<h2>Abfluss im Fluss</h2><div class="seg">${QSTUFEN.map(([n,v])=>`<button data-q="${v}" class="${qPct()===v?'on':''}">${n}</button>`).join('')}</div><p class="hint">Mittel = mittlerer Abfluss (Weiße Elster ca. 22 m³/s, Pleiße ca. 6 m³/s). Aktuelle Pegel: Landeshochwasserzentrum Sachsen. Oberhalb von Wehren staut sich das Wasser (langsam), unterhalb wird es schnell und verwirbelt.</p>`;P.insertBefore(d,P.children[1]||null);d.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;LS.set('qpct',+b.dataset.q);document.querySelectorAll('.qSel button').forEach(x=>x.classList.toggle('on',+x.dataset.q===+b.dataset.q));flow=null;draw()}}}
+function qSelZeigen(){for(const id of ['p-sim','p-str']){const P=$(id);if(!P||P.querySelector('.qSel'))continue;const d=document.createElement('div');d.className='qSel';d.innerHTML=`<h2>Abfluss im Fluss</h2><div class="seg">${QSTUFEN.map(([n,v])=>`<button data-q="${v}" class="${qPct()===v?'on':''}">${n}</button>`).join('')}</div><p class="hint">Mittel = mittlerer Abfluss (Weiße Elster ca. 22 m³/s, Pleiße ca. 6 m³/s). Aktuelle Pegel: Landeshochwasserzentrum Sachsen. Oberhalb von Wehren staut sich das Wasser (langsam), unterhalb wird es schnell und verwirbelt.</p>${id==='p-str'?`<label><input type="checkbox" id="fsAnCb" ${LS.get('fsAn',true)?'checked':''}> Flussmodus: feine Strömung mit Pfeilern, Wehren und Zusammenflüssen</label><br><label><input type="checkbox" id="fsFut" checked> Futterplätze zeigen</label> <label><input type="checkbox" id="fsStand" checked> Standplätze zeigen</label>`:''}`;P.insertBefore(d,P.children[1]||null);d.onchange=e=>{if(e.target.id==='fsAnCb'){LS.set('fsAn',e.target.checked);FS=null;if(e.target.checked)fsBau();FP=null;fxClear()}draw();if(activeTab==='str')flInfo()};d.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;FS=null;if(fsAn())fsBau();LS.set('qpct',+b.dataset.q);document.querySelectorAll('.qSel button').forEach(x=>x.classList.toggle('on',+x.dataset.q===+b.dataset.q));flow=null;draw()}}}
 // Flussströmung: Abfluss / (Breite · Tiefe), Richtung entlang der Fließstrecke, Wehre: Rückstau oberhalb, Kolk unterhalb
 function flussAdd(u,v,H,list){if(!FLUSS)return 0;const {I,Ds,Fc,Q,W}=FLUSS,pc=qPct()/100;let mx=0;
  for(let k=0;k<list.length;k++){const i=list[k],ri=I[i];if(!ri)continue;const c=i%NX,r=(i/NX)|0;let ex=0,ey=0;
   for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const cc=c+dc,rr=r+dr;if(cc<0||rr<0||cc>=NX||rr>=NY)continue;const j=rr*NX+cc;if(cls[j]!==8)continue;const g=Ds[j]-Ds[i];if(g>0){const l=Math.hypot(dc,dr);ex+=dc/l*g;ey+=dr/l*g}}
   const l=Math.hypot(ex,ey);if(!l)continue;const sp=Math.min(2.2,Q[ri-1]*pc/(W[ri-1]*Math.max(.4,H[k]))*Fc[i]);u[i]+=ex/l*sp;v[i]+=ey/l*sp;if(sp>mx)mx=sp}
  return mx}
+// ---------- Feinströmung im Fluss (5-m-Gitter): Abfluss, Brückenpfeiler, Wehre, Zusammenflüsse ----------
+// Tiefengemittelte Potentialströmung div(H·grad φ) = Zufluss, φ = 0 am Auslauf; dazu Nachlauf-/Kehrwasser hinter Hindernissen,
+// Walze unterhalb von Wehren, Rückstau oberhalb. Daraus: Verwirbelung, Durchmischung, Futterplätze und Standplätze.
+let FS=null;
+const fsGruppe=n=>/Elster/.test(n)?0:/Kleine Pleiße/.test(n)?2:/Pleiße/.test(n)?1:3;
+function fsAn(){return !!(FLUSS&&MK&&LS.get('fsAn',true))}
+function fsBau(){
+ if(!fsAn())return null;const key=qPct();if(FS&&FS.key===key)return FS;
+ const t0=performance.now(),cs=MK.cs,mx=MK.nx,my=MK.ny,N=mx*my,id=new Int32Array(N).fill(-1),Lc=[];
+ const ring=new Uint8Array(N);
+ for(let r=0;r<my;r++)for(let c=0;c<mx;c++){const i=r*mx+c;if(!mask[i])continue;const gi=gIdx(MK.x0+(c+.5)*cs,MK.y0+(r+.5)*cs);if(gi<0||!FLUSS.I[gi])continue;ring[i]=FLUSS.I[gi];id[i]=-3}
+ const fc=(x,y)=>{const c=Math.floor((x-MK.x0)/cs),r=Math.floor((y-MK.y0)/cs);return c<0||r<0||c>=mx||r>=my?-1:r*mx+c};
+ // Brückenpfeiler: entlang der Brückenachse alle ~14 m ein Pfeiler (nicht direkt am Ufer)
+ const pfeiler=[];
+ for(const b of (D.bruecken||[])){const P=b.p;let a=P[0],e=P[1],bl=0;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const l=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);if(l>bl){bl=l;a=P[i];e=P[j]}}
+  if(bl<8)continue;const ux=(e[0]-a[0])/bl,uy=(e[1]-a[1])/bl,ex=a[0]-ux*40,ey=a[1]-uy*40,L=bl+80,wet=[];
+  for(let s=0;s<=L;s+=1){const k=fc(ex+ux*s,ey+uy*s);wet.push(k>=0&&id[k]===-3?1:0)}
+  let s0=-1;for(let s=0;s<=wet.length;s++){if(wet[s]&&s0<0)s0=s;if(!wet[s]&&s0>=0){const w=s-s0;if(w>=22){const n=Math.floor((w-12)/14);for(let q=1;q<=n;q++){const ss=s0+6+q*(w-12)/(n+1),x=ex+ux*ss,y=ey+uy*ss,k=fc(x,y);if(k>=0){id[k]=-2;pfeiler.push([x,y])}}}s0=-1}}}
+ for(let i=0;i<N;i++)if(id[i]===-3){id[i]=Lc.length;Lc.push(i)}
+ const m=Lc.length;if(m<10){FS=null;return null}
+ const X=k=>MK.x0+(Lc[k]%mx+.5)*cs,Y=k=>MK.y0+((Lc[k]/mx|0)+.5)*cs;
+ const NB=new Int32Array(m*4);for(let k=0;k<m;k++){const i=Lc[k],c=i%mx,r=i/mx|0;NB[k*4]=c+1<mx?id[i+1]:-1;NB[k*4+1]=c>0?id[i-1]:-1;NB[k*4+2]=r+1<my?id[i+mx]:-1;NB[k*4+3]=r>0?id[i-mx]:-1}
+ // Uferabstand (m) → Querprofil
+ const ds=new Float32Array(m).fill(1e9),q=[];for(let k=0;k<m;k++)for(let j=0;j<4;j++)if(NB[k*4+j]<0){ds[k]=cs/2;q.push(k);break}
+ for(let h=0;h<q.length;h++){const k=q[h];for(let j=0;j<4;j++){const n=NB[k*4+j];if(n>=0&&ds[n]>ds[k]+cs){ds[n]=ds[k]+cs;q.push(n)}}}
+ const Dc=new Float32Array(m),H=new Float32Array(m),gr=new Uint8Array(m);
+ for(let k=0;k<m;k++){const gi=gIdx(X(k),Y(k)),hm=gi>=0?Math.max(.8,dep[gi]):1.5;Dc[k]=gi>=0?FLUSS.Ds[gi]:0;H[k]=Math.min(hm,.25+ds[k]*.16);gr[k]=fsGruppe(D.namen[ring[Lc[k]]-1]||'')}
+ // Wehre: Linienzellen, Kolk unterhalb (tiefer), Rückstau oberhalb (tiefer, langsamer)
+ const wehr=new Uint8Array(m),walze=new Float32Array(m),stau=new Float32Array(m),wehrInfo=[];
+ for(const w of (D.wehrLinien||[])){const P=w.p,hit=[];for(let k=0;k<m;k++){const x=X(k),y=Y(k);for(let s=0;s<P.length-1;s++){const ax=P[s][0],ay=P[s][1],bx=P[s+1][0],by=P[s+1][1],vx=bx-ax,vy=by-ay,l2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/l2));if(Math.hypot(x-ax-t*vx,y-ay-t*vy)<4.5){hit.push(k);break}}}
+  if(!hit.length)continue;let d0=0;for(const k of hit){wehr[k]=1;d0+=Dc[k]}d0/=hit.length;const cx_=hit.reduce((a,k)=>a+X(k),0)/hit.length,cy_=hit.reduce((a,k)=>a+Y(k),0)/hit.length;wehrInfo.push({n:w.n,x:cx_,y:cy_});
+  for(let k=0;k<m;k++){const dd=Math.hypot(X(k)-cx_,Y(k)-cy_);if(dd>260)continue;const dD=(Dc[k]-d0)*20;if(dD>0&&dd<45){walze[k]=Math.max(walze[k],1-dd/45);H[k]+=1.2*(1-dd/45)}else if(dD<0&&dd<220){stau[k]=Math.max(stau[k],1-dd/220);H[k]+=.9*(1-dd/220)}}}
+ // Zufluss an den Quellen (südlichster Abschnitt je Fluss), Auslauf am flussabwärtigen Ende
+ const pc=qPct()/100,S=new Float64Array(m),sink=new Uint8Array(m);let dmax=0;for(let k=0;k<m;k++)dmax=Math.max(dmax,Dc[k]);
+ const src=[[],[],[],[]];for(let k=0;k<m;k++){if(Dc[k]<=1&&gr[k]<3)src[gr[k]].push(k);if(Dc[k]>=dmax-2)sink[k]=1}
+ const Qg=[22,6,.5];for(let g=0;g<3;g++){const L=src[g];if(!L.length)continue;const qq=FLUSS.Q[ring[Lc[L[0]]]-1]||Qg[g];for(const k of L)S[k]+=qq*pc/L.length}
+ // jedes zusammenhängende Teilstück braucht einen Auslauf (sonst ist das Gleichungssystem nicht lösbar)
+ {const cp=new Int32Array(m).fill(-1);let nc=0;for(let k0=0;k0<m;k0++){if(cp[k0]>=0)continue;const st=[k0];cp[k0]=nc;let has=false,best=k0;while(st.length){const k=st.pop();if(sink[k])has=true;if(Dc[k]>Dc[best])best=k;for(let j=0;j<4;j++){const n=NB[k*4+j];if(n>=0&&cp[n]<0){cp[n]=nc;st.push(n)}}}if(!has)sink[best]=1;nc++}}
+ let sinkN=0;for(let k=0;k<m;k++)sinkN+=sink[k];if(!sinkN){FS=null;return null}
+ // Leitwerte zwischen Nachbarzellen (Fließquerschnitt = mittlere Tiefe · Zellbreite, geteilt durch Abstand)
+ const Tc=new Float64Array(m*4),dg=new Float64Array(m);
+ for(let k=0;k<m;k++){for(let j=0;j<4;j++){const n=NB[k*4+j];if(n<0)continue;const t=0.5*(H[k]+H[n]);Tc[k*4+j]=t;dg[k]+=t}if(sink[k])dg[k]+=1e3}
+ const phi=new Float64Array(m),R=Float64Array.from(S),z=new Float64Array(m),p=new Float64Array(m),Ap=new Float64Array(m);
+ const Ax=(x,y)=>{for(let k=0;k<m;k++){let s=dg[k]*x[k];for(let j=0;j<4;j++){const n=NB[k*4+j];if(n>=0)s-=Tc[k*4+j]*x[n]}y[k]=s}};
+ // Startwert: gleichmäßiges Gefälle entlang der Fließstrecke (beschleunigt die Lösung stark)
+ for(let k=0;k<m;k++)phi[k]=sink[k]?0:(dmax-Dc[k])*CS*.35;Ax(phi,Ap);for(let k=0;k<m;k++)R[k]=S[k]-Ap[k];
+ for(let k=0;k<m;k++){z[k]=R[k]/dg[k];p[k]=z[k]}let rz=0,bn=0;for(let k=0;k<m;k++){rz+=R[k]*z[k];bn+=S[k]*S[k]}bn=Math.sqrt(bn)||1;let it=0;
+ for(;it<4000;it++){Ax(p,Ap);let pAp=0;for(let k=0;k<m;k++)pAp+=p[k]*Ap[k];if(!pAp)break;const al=rz/pAp;let rn=0;for(let k=0;k<m;k++){phi[k]+=al*p[k];R[k]-=al*Ap[k];rn+=R[k]*R[k]}
+  if(Math.sqrt(rn)<3e-4*bn)break;let r2=0;for(let k=0;k<m;k++){z[k]=R[k]/dg[k];r2+=R[k]*z[k]}const be=r2/rz;rz=r2;for(let k=0;k<m;k++)p[k]=z[k]+be*p[k]}
+ // Geschwindigkeit u = Fluss / (H · Breite): Fluss über die Kanten aus φ-Differenzen
+ const u=new Float32Array(m),v=new Float32Array(m),sp=new Float32Array(m);
+ for(let k=0;k<m;k++){const f=j=>{const n=NB[k*4+j];return n<0?0:Tc[k*4+j]*(phi[k]-phi[n])};const qe=f(0),qw=f(1),qn=f(2),qs=f(3);
+  u[k]=(qe-qw)/2/(H[k]*cs);v[k]=(qn-qs)/2/(H[k]*cs);const s=Math.hypot(u[k],v[k]);if(s>2){u[k]*=2/s;v[k]*=2/s}sp[k]=Math.min(2,s)}
+ // Nachlauf/Kehrwasser: stromauf liegt in 5–15 m ein Hindernis (Pfeiler, Uferecke, Buhne)
+ const wake=new Float32Array(m),cell=(x,y)=>{const k=fc(x,y);return k<0?-1:id[k]};
+ for(let k=0;k<m;k++){const s=sp[k];if(s<.02)continue;const ex=u[k]/s,ey=v[k]/s;let w=0;for(const [dd,wt] of [[6,1],[10,.75],[15,.45]]){const c=cell(X(k)-ex*dd,Y(k)-ey*dd);if(c<0){w=wt;break}}
+  if(w>0){const sideL=cell(X(k)-ey*7,Y(k)+ex*7),sideR=cell(X(k)+ey*7,Y(k)-ex*7);if(sideL<0&&sideR<0)w*=.3;wake[k]=w}}
+ // Schergeschwindigkeit (Strömungskante) und Turbulenz
+ const shear=new Float32Array(m),K=new Float32Array(m);let spMed;{const a=Array.from(sp).sort((a,b)=>a-b);spMed=a[m>>1]||.1}
+ for(let k=0;k<m;k++){let g=0;for(let j=0;j<4;j++){const n=NB[k*4+j];if(n>=0)g=Math.max(g,Math.abs(sp[n]-sp[k]))}shear[k]=g;K[k]=.002+g*.6+wake[k]*sp[k]*.25+walze[k]*.15+(wehr[k]?.1:0)}
+ // Futter: wird in Kehrwassern, in der Wehrwalze und an Strömungskanten zur ruhigen Seite abgelagert
+ const fut=new Float32Array(m),stand=new Float32Array(m);
+ for(let k=0;k<m;k++){let nbMax=0;for(let j=0;j<4;j++){const n=NB[k*4+j];if(n>=0)nbMax=Math.max(nbMax,sp[n])}
+  const ruhig=sp[k]<.6*spMed&&nbMax>1.2*spMed;fut[k]=Math.min(1,wake[k]*.9+walze[k]*.8+(ruhig?.5:0)+stau[k]*.15*(sp[k]<spMed?1:0));
+  // Standplatz: ruhiges, tiefes Wasser direkt neben der Hauptströmung (Futter kommt vorbei, Fisch spart Kraft)
+  const kante=Math.min(1,shear[k]/(spMed*.6+.02));stand[k]=Math.min(1,(sp[k]<spMed?kante:kante*.3)*(H[k]>.7?1:.3)+walze[k]*.5*(H[k]>1?1:0)+wake[k]*.4*(H[k]>.6?1:.3))}
+ // Herausragende Stellen (mind. 30 m Abstand)
+ const top=(A,n)=>{const o=[...A.keys()].filter(k=>A[k]>.45).sort((a,b)=>A[b]-A[a]),out=[];for(const k of o){const x=X(k),y=Y(k);if(out.every(p=>Math.hypot(p.x-x,p.y-y)>45)){out.push({x,y,v:A[k],k});if(out.length>=n)break}}return out};
+ FS={key,m,Lc,id,X,Y,u,v,sp,H,wake,walze,stau,wehr,K,fut,stand,gr,sink,src,pfeiler,wehrInfo,spMed,it,
+  topFut:top(fut,70),topStand:top(stand,70),ms:Math.round(performance.now()-t0)};
+ return FS}
+function fsZelle(x,y){if(!FS)return -1;const c=Math.floor((x-MK.x0)/MK.cs),r=Math.floor((y-MK.y0)/MK.cs);if(c<0||r<0||c>=MK.nx||r>=MK.ny)return -1;return FS.id[r*MK.nx+c]}
+function fsVel(x,y){const k=fsZelle(x,y);if(k<0)return null;const w=FS.wake[k],f=1-1.35*w-.6*FS.walze[k];return[FS.u[k]*f,FS.v[k]*f,k]}
+function fsQuelle(R){const S=FS.src,Q=[22,6,.5],tot=Q[0]*(S[0].length?1:0)+Q[1]*(S[1].length?1:0)+Q[2]*(S[2].length?1:0);let r=R()*tot,g=0;for(;g<3;g++){if(!S[g].length)continue;if(r<Q[g])break;r-=Q[g]}g=Math.min(g,2);if(!S[g].length)g=S[0].length?0:1;const L=S[g],k=L[Math.floor(R()*L.length)];return[FS.X(k)+(R()-.5)*4,FS.Y(k)+(R()-.5)*4,g]}
+function zeichneFS(){if(!FS||activeTab!=='str')return;const pl=FS;cx.save();
+ if($('fsFut')&&$('fsFut').checked){for(const p of pl.topFut){const q=w2s(p.x,p.y);if(q[0]<-10||q[1]<-10||q[0]>VW+10||q[1]>VH+10)continue;cx.fillStyle=`rgba(230,170,30,${.35+.5*p.v})`;cx.beginPath();cx.arc(q[0],q[1],Math.max(3,Math.min(9,view.s*6)),0,7);cx.fill()}}
+ if($('fsStand')&&$('fsStand').checked){cx.font='bold 13px system-ui';cx.textAlign='center';cx.textBaseline='middle';for(const p of pl.topStand){const q=w2s(p.x,p.y);if(q[0]<-10||q[1]<-10||q[0]>VW+10||q[1]>VH+10)continue;cx.fillStyle='rgba(200,40,60,.9)';cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.strokeText('★',q[0],q[1]);cx.fillText('★',q[0],q[1])}}
+ cx.fillStyle='#2a2a2a';for(const [x,y] of pl.pfeiler){const q=w2s(x,y);cx.fillRect(q[0]-2,q[1]-2,4,4)}
+ cx.restore()}
+
 let WKOMP=null;function wasserKomp(){if(WKOMP&&WKOMP.n===NX*NY)return WKOMP;const L=new Int32Array(NX*NY).fill(-1);let k=0;const st=[];
  for(let i=0;i<NX*NY;i++){if(cls[i]!==8||L[i]>=0)continue;L[i]=k;st.push(i);while(st.length){const j=st.pop(),c=j%NX,r=(j/NX)|0;for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const cc=c+dc,rr=r+dr;if(cc<0||rr<0||cc>=NX||rr>=NY)continue;const q=rr*NX+cc;if(cls[q]===8&&L[q]<0){L[q]=k;st.push(q)}}}k++}
  return WKOMP={L,k,n:NX*NY}}

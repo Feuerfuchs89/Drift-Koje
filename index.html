@@ -72,7 +72,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mut);padding:6px 0}
 .obs .a{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .obs .a .btn{min-height:36px;padding:4px 10px;font-size:13px}
 .res{font-size:13px;margin-top:4px;color:var(--mut)}
-.mapui{position:absolute;display:flex;flex-direction:column;gap:6px}
+.mapui{position:absolute;display:flex;flex-direction:column;gap:6px}#zoomui.kompakt{gap:4px}#zoomui.kompakt button{width:36px;height:36px;font-size:16px;border-radius:10px}
 .mapui button{width:44px;height:44px;border-radius:10px;border:0;background:rgba(255,255,255,.92);color:#10232b;font-size:20px;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
 #zoomui{right:10px;top:10px;flex-wrap:wrap-reverse;max-height:calc(100% - 64px);align-content:flex-start}
 #windui{left:10px;top:10px;background:rgba(255,255,255,.92);color:#10232b;border-radius:12px;padding:6px 10px 6px 6px;flex-direction:row;align-items:center;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:13px}
@@ -410,7 +410,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 45)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 46)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -1945,7 +1945,7 @@ addEventListener('resize',()=>{if(activeTab==='ct')ctMalen()});
 
 // ---------- Lebenszyklus: Ökosystem-Modell (Nährstoff – Algen – Zooplankton – Detritus – Fische), stündlich über das Jahr ----------
 const ECO={R:null,key:'',i:null,play:0,zeig:Object.assign({kie:true,gru:true,bla:true,zoo:true,nae:true,det:false},LS.get('ecoZ',{}))};
-const ECOA={kie:{n:'Kieselalgen',col:'#d8bf5a',mu:1.9,Topt:9,Tw:8,Ik:25,pref:1,sink:.3},gru:{n:'Grünalgen',col:'#5fd35a',mu:2.2,Topt:20,Tw:7,Ik:40,pref:1,sink:.05},bla:{n:'Blaualgen',col:'#25c2b0',mu:1.3,Topt:25,Tw:6,Ik:50,pref:.35,sink:0}};
+const ECOA={kie:{n:'Kieselalgen',col:'#d8bf5a',mu:1.9,Topt:9,Tw:8,Ik:16,pref:1,sink:.3},gru:{n:'Grünalgen',col:'#5fd35a',mu:2.2,Topt:20,Tw:7,Ik:40,pref:1,sink:.05},bla:{n:'Blaualgen',col:'#25c2b0',mu:1.3,Topt:25,Tw:6,Ik:50,pref:.35,sink:0}};
 const ECOG={pk:{n:'Planktonfresser',col:'#eef3ff',Topt:16,Tw:8},za:{n:'Zander/Aal',col:'#b388ff',Topt:22,Tw:8},bh:{n:'Barsch/Hecht',col:'#ff4b5c',Topt:18,Tw:8},gb:{n:'Schleie/Brassen',col:'#ffd23f',Topt:22,Tw:8}};
 const LAICH=[{id:'hecht',g:'bh',n:'Hecht',m:[2,4],T:[6,10]},{id:'barsch',g:'bh',n:'Barsch',m:[3,5],T:[8,14]},{id:'zander',g:'za',n:'Zander',m:[3,5],T:[12,16]},{id:'rotauge',g:'pk',n:'Rotauge',m:[3,5],T:[10,15]},
  {id:'brassen',g:'gb',n:'Brassen',m:[4,6],T:[15,20]},{id:'schleie',g:'gb',n:'Schleie',m:[5,7],T:[19,24]},{id:'karpfen',g:'gb',n:'Karpfen',m:[4,6],T:[18,22]},{id:'maraene',g:'pk',n:'Maräne',m:[10,12],T:[3,7]},{id:'kmaraene',g:'pk',n:'Kleine Maräne',m:[10,11],T:[4,7]},{id:'aal',g:'za',n:'Aal',m:[-1,-1],T:[0,0]}];
@@ -1969,14 +1969,14 @@ function ecoRechne(){
   // Fraß durch Zooplankton (bevorzugt Kiesel- und Grünalgen)
   const food=P.kie*ECOA.kie.pref+P.gru*ECOA.gru.pref+P.bla*ECOA.bla.pref,gr=.9*q10*Z*food/(food+80)*dt*(1-.6*(P.bla/(P.kie+P.gru+P.bla+1e-6)));
   for(const a of ['kie','gru','bla']){const p=ECOA[a],fI=(a==='bla'?Ibl:Iav)/((a==='bla'?Ibl:Iav)+p.Ik),g=p.mu*(a==='bla'?trB:1)*fTa(a,Tep)*fI*(a==='bla'?fNb:fN)*P[a]*dt;
-   const resp=.04*q10*P[a]*dt,sink=p.sink*(strat?1:.15)/Math.max(1,zmix/4)*P[a]*dt,graz=food>0?gr*P[a]*p.pref/food:0;P[a]=Math.max(.6*Math.max(1,TP/25),P[a]+g-resp-sink-graz);upt+=g;prod+=g-resp;D+=resp*.5;Dh+=sink;if(!strat)D+=sink,Dh-=sink}
+   const resp=.04*q10*P[a]*dt,sink=p.sink*(strat?1:.15)/Math.max(1,zmix/4)*P[a]*dt,graz=food>0?gr*P[a]*p.pref/food:0;P[a]=Math.max(.6*Math.max(1,TP/25),P[a]+g-resp-sink-graz);upt+=g;prod+=g-resp;D+=resp*.5;N+=resp*.5/CP;Dh+=sink;if(!strat)D+=sink,Dh-=sink}
   N=Math.max(.2,N-upt/CP);
   // Zooplankton: wächst vom Fraß, wird von Planktonfressern gefressen
-  const fPk=(A.pk+J.pk*.6),trF={oligo:.6,meso:1,eu:2.4}[SC.troph]||1,pred=.4*trF*fPk*Z/(Z+40)*dt,zm=((.05+.12*(1-food/(food+40*Math.max(1,TP/25))))*Z+.004*Z*Z)*q10*dt;Z=Math.max(1,Z+.3*gr-zm-pred);D+=.5*gr+zm;
+  const grD=.35*q10*Z*D/(D+150)*dt;D-=grD;const fAll=food+.5*D,fPk=(A.pk+J.pk*.6),trF={oligo:.6,meso:1,eu:2.4}[SC.troph]||1,pred=.4*trF*fPk*Z/(Z+40)*dt,zm=((.04+.06*(1-fAll/(fAll+40*Math.max(1,TP/25))))*Z+.004*Z*Z)*q10*dt;Z=Math.max(.3,Z+.3*gr+.2*grD-zm-pred);D+=.45*gr+.5*grD+zm*.7;N+=(.25*gr+.3*grD+zm*.3)/CP;
   // Detritus: Abbau im Freiwasser, Absinken bei Schichtung; Rücklösung aus dem Tiefenwasser bei Durchmischung
-  const rem=.08*q10*D*dt;D=Math.max(0,D-rem);N+=rem/CP;if(strat){const s=.04*D*dt;D-=s;Dh+=s;const rh=.03*Math.pow(1.07,Thy-20)*Dh*dt*(Ohy<2?1.6:1);Dh-=rh;Nh+=rh/CP}else{const mx=.2*dt*24/6;N+=Nh*mx;Nh-=Nh*mx;const rh=.03*Math.pow(1.07,Thy-20)*Dh*dt;Dh-=rh;N+=rh/CP}
+  const rem=.12*q10*D*dt;D=Math.max(0,D-rem);N+=rem/CP;if(strat&&ECO.zp!=null&&zmix>ECO.zp+.05){const fr=Math.min(.5,(zmix-ECO.zp)/Math.max(1,zmax-ECO.zp));N+=Nh*fr;Nh-=Nh*fr;const fd=fr*.5;D+=Dh*fd;Dh-=Dh*fd}ECO.zp=strat?zmix:null;if(strat){const s=.02*D*dt;D-=s;Dh+=s;const rh=.03*Math.pow(1.07,Thy-20)*Dh*dt*(Ohy<2?1.6:1);Dh-=rh;Nh+=rh/CP}else{const mx=.2*dt*24/6;N+=Nh*mx;Nh-=Nh*mx;const rh=.03*Math.pow(1.07,Thy-20)*Dh*dt;Dh-=rh;N+=rh/CP}
   // Phosphor-Bilanz nachführen (Gesamtmenge bleibt TP)
-  const tot=N+Nh+(P.kie+P.gru+P.bla+Z+D+Dh)/CP;if(tot>0){const f=TP/tot;N*=f;Nh*=f}
+  const tot=N+Nh+(P.kie+P.gru+P.bla+Z+D+Dh)/CP;if(tot>0){const f=TP/tot;N*=f;Nh*=f;D*=f;Dh*=f}
   // Fische
   const prey=J.pk+J.gb+.3*A.pk+.2*A.gb,fdt=dt;
   for(const g in ECOG){if(!hatG[g])continue;const G=ECOG[g],fT=Math.exp(-Math.pow((Tep-G.Topt)/G.Tw,2)),fo=g==='pk'?Z/(Z+40):g==='gb'?(D+Dh*.3)/(D+Dh*.3+80):prey/(prey+.4);
@@ -2294,6 +2294,7 @@ async function szStroemung(){if(!SZ.an||ZR.an)return;if(!ZR.B)return;ZR.auto2=tr
 function szPlay(){if(SZ.play){clearInterval(SZ.play);SZ.play=0;$('szPlay').textContent='▶';szSync();return}$('szPlay').textContent='❚❚';
  SZ.play=setInterval(()=>{const [a,b]=szBereich();let t=SZ.t+SZ.tempo*36e5;if(t>b)t=a;SZ.tick++;szSetze(t)},activeTab==='str'?260:180)}
 
+try{new ResizeObserver(()=>{const h=$('mapw').clientHeight;$('zoomui').classList.toggle('kompakt',h<440)}).observe($('mapw'))}catch(_){}
 $('zsz').onclick=()=>SZ.an?szAus():szAn();$('szAus').onclick=szAus;$('szPlay').onclick=szPlay;$('szTempo').value=SZ.tempo;$('szTempo').onchange=()=>{SZ.tempo=+$('szTempo').value;LS.set('szTempo',SZ.tempo);if(SZ.play){szPlay();szPlay()}};
 $('szT').oninput=()=>{SZ.t=+$('szT').value;szSync('bar')};
 $('szSpark').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect(),[a,b]=szBereich();szSetze(a+ctCl((e.clientX-r.left)/r.width,0,1)*(b-a))});

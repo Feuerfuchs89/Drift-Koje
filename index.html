@@ -272,7 +272,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
  <div id="grip" role="separator" aria-label="Kartenhöhe ziehen" aria-orientation="horizontal"><button id="gripKl" aria-label="Karte kleiner">▲ klein</button><i></i><button id="gripGr" aria-label="Karte größer">▼ groß</button></div>
  <aside id="side">
   <nav class="tabs" role="tablist" aria-label="Bereiche">
-   <button class="on" data-p="kurz">🎣 Angeln</button><button data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="aus">Aussicht</button><button data-p="pla">Plankton</button><button data-p="lzt" class="sek">Langzeit</button><button data-p="abg" class="sek">Abgleich</button><button data-p="erg" class="sek">Ergebnis</button><button data-p="str">Strömung</button><button data-p="ct">See-CT</button><button data-p="sch" class="sek">Schichtung</button><button data-p="mes" class="sek">Messnetz</button><button data-p="beo" class="sek">Beobachtung</button><button data-p="met" class="sek">Methode</button><button type="button" class="mehr" id="tabMehr" aria-expanded="false">⋯ Mehr</button>
+   <button class="on" data-p="kurz">🎣 Angeln</button><button data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="aus">Aussicht</button><button data-p="pla">Plankton</button><button data-p="lzt" class="sek">Langzeit</button><button data-p="abg" class="sek">Abgleich</button><button data-p="erg" class="sek">Ergebnis</button><button data-p="str">Strömung</button><button data-p="ct">See-CT</button><button data-p="eco">Lebenszyklus</button><button data-p="sch" class="sek">Schichtung</button><button data-p="mes" class="sek">Messnetz</button><button data-p="beo" class="sek">Beobachtung</button><button data-p="met" class="sek">Methode</button><button type="button" class="mehr" id="tabMehr" aria-expanded="false">⋯ Mehr</button>
   </nav>
   <section class="pg" id="p-sim">
    <h2>Was treibt?</h2>
@@ -392,7 +392,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 39)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 40)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -472,6 +472,21 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <p class="hint">Strömung: weiße Pfeile oben (Wind + Strömung), hellblau in der Tiefe der Rückstrom, ⊙/⊗ Strömung aus dem Bild heraus bzw. hinein, Auf-/Abtrieb an den Ufern. Plankton- und Schwebstoffwolken sind dort dichter, wo Strömung und Wind sie anreichern (aus dem Planktonmodell bzw. den Wolken im Strömungsbild); braune Bänder am Grund = hier setzt sich Schlamm ab.</p>
    <p class="hint" id="ctHint">Tippe ins Schnittbild: das Fadenkreuz zeigt Tiefe, Temperatur, Sauerstoff, Licht, Plankton, Störung und Fisch-Scores. Mit dem Uhrzeit-Regler (oder ▶) siehst du den Tagesgang: Sonne, Plankton-Wanderung, Badebetrieb und die Standplätze der Fische. Die Uhrzeit gilt auch für die Karte im Strömungsbild.</p>
    <p class="hint" style="opacity:.75">Grundlage: Temperatur- und Sauerstoffprofil aus dem Jahresmodell (Reiter Schichtung), dazu Tagesgang, Wind, Sichttiefe und Badebetrieb. Das Fischverhalten ist ein Regelmodell nach typischem Verhalten der Arten – keine Fangvorhersage.</p>
+  </section>
+  <section class="pg" id="p-eco">
+   <h2>Lebenszyklus des Gewässers</h2>
+   <p class="hint">Stündlich über das Jahr gerechnet: Nährstoffe, drei Algengruppen, Zooplankton, abgestorbenes Material und vier Fischgruppen mit Laichzeit und Brut. Angetrieben von Temperatur, Schichtung und Sauerstoff aus dem Jahresmodell, Sonnenstand, Sichttiefe und Nährstofflage.</p>
+   <div class="row" style="grid-template-columns:44px 1fr auto;align-items:center;gap:8px"><button class="btn" id="ecoPlay" aria-label="Jahr abspielen" style="padding:6px 0">▶</button><input type="range" id="ecoT" min="0" max="1" step="6" value="0" aria-label="Zeitpunkt im Jahr"><button class="btn" id="ecoJetzt" style="padding:6px 12px">Jetzt</button></div>
+   <p style="margin:2px 0 6px;font-weight:650" id="ecoLab"></p>
+   <div id="ecoStatus"></div>
+   <div class="kCard"><div class="kLab">Plankton und Nährstoffe übers Jahr</div>
+    <canvas id="ecoCv1" style="width:100%;height:200px;display:block;margin-top:6px;cursor:pointer"></canvas>
+    <div class="agrow" id="ecoZ"><label class="agc"><input type="checkbox" data-ez="kie"><i style="background:#d8bf5a"></i>Kieselalgen</label><label class="agc"><input type="checkbox" data-ez="gru"><i style="background:#5fd35a"></i>Grünalgen</label><label class="agc"><input type="checkbox" data-ez="bla"><i style="background:#25c2b0"></i>Blaualgen</label><label class="agc"><input type="checkbox" data-ez="zoo"><i style="background:#ff5fd8"></i>Zooplankton</label><label class="agc"><input type="checkbox" data-ez="nae"><i style="background:#7fb2ff"></i>Phosphor gelöst</label><label class="agc"><input type="checkbox" data-ez="det"><i style="background:#c49a6c"></i>Detritus</label></div>
+    <p class="hint" style="margin:2px 0 0">Blau hinterlegt: der See ist geschichtet. Gestrichelt: heute. Orange: gewählter Zeitpunkt (ins Diagramm tippen zum Springen).</p></div>
+   <div class="kCard"><div class="kLab">Fische: Bestand (dick) und Brut (dünn), ▼ = Laichzeit</div><canvas id="ecoCv2" style="width:100%;height:150px;display:block;margin-top:6px"></canvas><div class="kArten" id="ecoEv" style="margin-top:6px"></div></div>
+   <div class="kCard"><div class="kLab">Tagesgang am gewählten Tag</div><canvas id="ecoCv3" style="width:100%;height:130px;display:block;margin-top:6px"></canvas>
+    <p class="hint" style="margin:4px 0 0"><span style="color:#d9b44a">■</span> Licht · <span style="color:#5fd35a">■</span> Algenwachstum (über der Mitte = Zuwachs, darunter = Atmung/Abbau) · <span style="color:#ff5fd8">■</span> Zooplankton: oben = nachts an der Oberfläche, unten = tagsüber in der Tiefe</p></div>
+   <p class="hint" style="opacity:.75">Vereinfachtes Ökosystem-Modell (NPZD mit Fischgruppen) in relativen Einheiten – es zeigt Abläufe und Zeitpunkte (Blüten, Klarwasser, Blaualgen, Laich und Brut), keine gemessenen Bestände. Die Ergebnisse steuern auch, wie viel Plankton und Fisch See-CT und Strömungsbild zeigen.</p>
   </section>
   <section class="pg" id="p-mes">
    <h2>Mein Messnetz am See</h2>
@@ -1246,7 +1261,7 @@ function drawChart(){
 }
 // ---------- Bedienung ----------
 let activeTab='kurz';
-document.querySelectorAll('.tabs button:not(.mehr)').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='ct')ctOeffnen();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
+document.querySelectorAll('.tabs button:not(.mehr)').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='ct')ctOeffnen();if(activeTab==='eco')ecoOeffnen();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
 function save(){LS.set('st',ST)}
 function zeigeMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
 $('matSeg').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
@@ -1561,7 +1576,7 @@ const AGT={phy:{n:5500,col:'#a6ff4d',rgb:[150,255,70]},zoo:{n:4500,col:'#ff5fd8'
 const AGW={};function agWolke(g,flt,rgb,key){const A=AG.A[g];if(!A)return;const n=NX*NY,D=new Float32Array(n);for(let k=0;k<A.n;k++){if(flt&&!flt(k))continue;const i=gIdx(A.x[k],A.y[k]);if(i>=0)D[i]++}
  for(let p=0;p<4;p++){const o=new Float32Array(n);for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){let sm=0,w=0;for(let dr=-1;dr<=1;dr++){const rr=r+dr;if(rr<0||rr>=NY)continue;for(let dc=-1;dc<=1;dc++){const cc=c+dc;if(cc<0||cc>=NX)continue;const f=dr||dc?1:2;sm+=D[rr*NX+cc]*f;w+=f}}o[r*NX+c]=sm/w}D.set(o)}
  let mx=0,sm=0,nw=0;for(let i=0;i<n;i++){if(D[i]>mx)mx=D[i];if(dep[i]>0){sm+=D[i];nw++}}const k2=key||g,W=AGW[k2]||(AGW[k2]={c:document.createElement('canvas'),mx:0,mw:0,E:null});if(!W.E||W.E.length!==n)W.E=Float32Array.from(D);else{const E=W.E;for(let i=0;i<n;i++)E[i]=E[i]*.8+D[i]*.2}D.set(W.E);mx=0;for(let i=0;i<n;i++)if(D[i]>mx)mx=D[i];W.mx=Math.max(mx,W.mx*.97);W.mw=W.mw?W.mw*.9+.1*(sm/Math.max(1,nw)):sm/Math.max(1,nw);const rel=key==='sedD';if(W.c.width!==NX){W.c.width=NX;W.c.height=NY}
- const cx2=W.c.getContext('2d'),im=cx2.createImageData(NX,NY),d=im.data,sc=1/Math.max(1e-6,W.mx*.7),mw=Math.max(1e-6,W.mw);for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){const i=r*NX+c;if(dep[i]<=0&&D[i]<W.mx*.15)continue;const v=rel?Math.min(1,D[i]*sc):Math.max(0,Math.min(1,(D[i]/mw-.9)/1.6));if(v<.03)continue;const o=((NY-1-r)*NX+c)*4;d[o]=rgb[0];d[o+1]=rgb[1];d[o+2]=rgb[2];d[o+3]=Math.round(255*Math.min(1,Math.pow(v,.75)*.8*AG.stk))}cx2.putImageData(im,0,0)}
+ let ef=1;try{const e=ecoAt(agZeit());if(e)ef=g==='phy'?.3+.7*e.ph:g==='zoo'?.3+.7*e.zo:1}catch(_){}const cx2=W.c.getContext('2d'),im=cx2.createImageData(NX,NY),d=im.data,sc=1/Math.max(1e-6,W.mx*.7),mw=Math.max(1e-6,W.mw);for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){const i=r*NX+c;if(dep[i]<=0&&D[i]<W.mx*.15)continue;const v=rel?Math.min(1,D[i]*sc):Math.max(0,Math.min(1,(D[i]/mw-.9)/1.6));if(v<.03)continue;const o=((NY-1-r)*NX+c)*4;d[o]=rgb[0];d[o+1]=rgb[1];d[o+2]=rgb[2];d[o+3]=Math.round(255*Math.min(1,Math.pow(v,.75)*.8*AG.stk*ef))}cx2.putImageData(im,0,0)}
 function agWolkeMalen(fxc,key){const W=AGW[key];if(!W)return;const a=w2s(X0,Y0+NY*CS);fxc.imageSmoothingEnabled=true;fxc.imageSmoothingQuality='high';const op=fxc.globalCompositeOperation;fxc.globalCompositeOperation=key==='sedD'?'source-over':'screen';fxc.drawImage(W.c,a[0],a[1],NX*CS*view.s,NY*CS*view.s);fxc.globalCompositeOperation=op}
 const AGS=LS.get('agS',{stk:1,fgr:1});
 const AG={stk:AGS.stk||1,fgr:AGS.fgr||1,on:Object.assign({phy:false,zoo:false,sed:false,rau:false,zan:false,fri:false,cor:false},LS.get('ag',{})),A:{},H:{},Dn:{},k:0,key:'',slope:null,R:rng(77)};
@@ -1765,7 +1780,7 @@ function ctRechne(){
    G.F.gb[q]=nb*oxy*prG*stoer}}
  for(const g in G.F){const F=G.F[g];let m=0;for(let i=0;i<n;i++)if(F[i]>m)m=F[i];if(m>0)for(let i=0;i<n;i++)F[i]/=m}
  let m1=0,m2=0,m3=0;for(let i=0;i<n;i++){if(G.Ph[i]>m1)m1=G.Ph[i];if(G.Zo[i]>m2)m2=G.Zo[i];if(G.Se[i]>m3)m3=G.Se[i]}G.mPh=m1||1;G.mZo=m2||1;G.mSe=m3||1;
- flow=flowAlt;G.vref=vref;G.quelle=AGW.phy||AGW.zoo?'Strömungsbild':PR?'Planktonmodell':'';CT.G=G;return G}
+ flow=flowAlt;try{G.eco=ecoAt(t)}catch(e){G.eco=null}G.vref=vref;G.quelle=AGW.phy||AGW.zoo?'Strömungsbild':PR?'Planktonmodell':'';CT.G=G;return G}
 function ctTempCol(T){const k=ctCl(T/28,0,1),hh=255-250*k;return `hsl(${hh},85%,45%)`}
 function ctAnsicht(G,pw,ph,o){o=o||{};const vpx=ph/G.zmax,fit=pw/G.L,m=o.mass||CT.mass;let hpx=m==='fit'?fit:vpx/(+m||1);hpx=Math.max(fit,Math.min(hpx,vpx*1.5));
  const span=pw/hpx;if(!o.G)CT.off=ctCl(CT.off||0,0,Math.max(0,G.L-span));return{hpx,vpx,span,ueb:vpx/hpx}}
@@ -1786,7 +1801,7 @@ function ctMalen(o){o=o||{};const G=o.G||CT.G,cv3=o.cv?$(o.cv):$('ctCv'),haupt=!
    else{r=10;g=40+20*Math.exp(-z/8);bb=70+40*Math.exp(-z/8)}
    const L2=G.Li[q];r+=60*L2;g+=70*L2;bb+=70*L2;
    if(CT.lay.o2){const o=G.O[q];if(o<4){const a=ctCl((4-o)/4,0,1)*.8;r=r*(1-a)+255*a;g=g*(1-a)+30*a;bb=bb*(1-a)+90*a}}
-   if(CT.lay.pl){const a1=ctCl(G.Ph[q]/G.mPh,0,1)*.7,a2=ctCl(G.Zo[q]/G.mZo,0,1)*.75,a3=ctCl((G.Se[q]/G.mSe-.12)/.88,0,1)*.8;
+   if(CT.lay.pl){const eP=G.eco?.25+.75*G.eco.ph:1,eZ=G.eco?.25+.75*G.eco.zo:1,a1=ctCl(G.Ph[q]/G.mPh,0,1)*.7*eP,a2=ctCl(G.Zo[q]/G.mZo,0,1)*.75*eZ,a3=ctCl((G.Se[q]/G.mSe-.12)/.88,0,1)*.8;
     r=r*(1-a1)+150*a1;g=g*(1-a1)+255*a1;bb=bb*(1-a1)+70*a1;r=r*(1-a2)+255*a2;g=g*(1-a2)+95*a2;bb=bb*(1-a2)+216*a2;r=r*(1-a3)+200*a3;g=g*(1-a3)+150*a3;bb=bb*(1-a3)+95*a3}
    const o=(j*nk+(k-k0))*4;d[o]=ctCl(r,0,255);d[o+1]=ctCl(g,0,255);d[o+2]=ctCl(bb,0,255);d[o+3]=255}}
  oc.putImageData(im,0,0);c.fillStyle='#06121c';c.fillRect(0,mt,w,ph+mb);c.save();c.beginPath();c.rect(ml,mt,pw,ph+1);c.clip();c.imageSmoothingEnabled=true;c.drawImage(off,X(k0)-V.hpx*ds/2,mt,nk*ds*V.hpx,ph);
@@ -1820,7 +1835,7 @@ function ctMalen(o){o=o||{};const G=o.G||CT.G,cv3=o.cv?$(o.cv):$('ctCv'),haupt=!
  if(G.ba>.03){c.fillStyle='#fff';c.strokeStyle='rgba(10,40,60,.8)';c.lineWidth=1;const st2=Math.max(1,Math.round(7/(ds*V.hpx)));for(let k=k0;k<=k1;k+=st2){const v=G.bd[k];if(v>.15&&((k*7)%11)/11<v){c.beginPath();c.arc(X(k),Y(0)+2,2.3,0,6.283);c.fill();c.stroke()}}}
  // Fische
  if(CT.lay.fi){for(const g of ['gb','za','bh','pk']){if(!CT.fi[g])continue;const F=G.F[g],cd=[];for(let k=Math.max(1,k0);k<=Math.min(G.NC-2,k1);k++)for(let j=0;j<G.NZ;j++){const v=F[k*G.NZ+j];if(v>.55)cd.push([v,k,j])}
-   cd.sort((a,b)=>b[0]-a[0]);const pick=[];for(const cc of cd){const x=X(cc[1]),y=Y((cc[2]+.5)*G.dzz);if(pick.every(p=>Math.hypot(p[0]-x,p[1]-y)>20)){pick.push([x,y,cc[0]]);if(pick.length>=(haupt?9:4))break}}
+   cd.sort((a,b)=>b[0]-a[0]);const pick=[];for(const cc of cd){const x=X(cc[1]),y=Y((cc[2]+.5)*G.dzz);if(pick.every(p=>Math.hypot(p[0]-x,p[1]-y)>20)){pick.push([x,y,cc[0]]);if(pick.length>=Math.max(1,Math.round((haupt?9:4)*(G.eco&&G.eco.A?.3+.7*ctCl(G.eco.A[g]+(G.eco.J[g]||0)*.5,0,1):1))))break}}
    for(const p of pick){const L=(8+7*p[2])*(g==='za'||g==='bh'?1.2:1);fischGlyph(c,p[0],p[1],(Math.round(p[0]/7)%2?0:Math.PI),L,CTF[g].col,0)}}}
  // Fadenkreuz
  const ci=haupt?$('ctInfo'):{hidden:true};if(o.mark!=null){const x=X(o.mark),b=G.cols[o.mark].b;c.strokeStyle='#ffe27a';c.lineWidth=1.6;c.setLineDash([4,3]);c.beginPath();c.moveTo(x,mt);c.lineTo(x,Y(b));c.stroke();c.setLineDash([]);if(o.markZ!=null){c.strokeStyle='#ffe27a';c.lineWidth=2;c.beginPath();c.arc(x,Y(Math.min(b,o.markZ)),7,0,6.283);c.stroke()}}
@@ -1889,6 +1904,106 @@ document.querySelectorAll('#ctFi input').forEach(i=>i.onchange=()=>{CT.fi[i.data
  let md=false;mi.addEventListener('pointerdown',e=>{md=true;mi.setPointerCapture(e.pointerId);mset(e)});mi.addEventListener('pointermove',e=>{if(md)mset(e)});mi.addEventListener('pointerup',()=>md=false);mi.addEventListener('pointercancel',()=>md=false);
  $('ctMass').value=CT.mass;$('ctMass').onchange=()=>{const A=CT.ans,mid=A?CT.off+A.V.span/2:0;CT.mass=$('ctMass').value;LS.set('ctMass',CT.mass);ctMalen();if(CT.ans)CT.off=mid-CT.ans.V.span/2;ctMalen();draw()};}
 addEventListener('resize',()=>{if(activeTab==='ct')ctMalen()});
+
+// ---------- Lebenszyklus: Ökosystem-Modell (Nährstoff – Algen – Zooplankton – Detritus – Fische), stündlich über das Jahr ----------
+const ECO={R:null,key:'',i:null,play:0,zeig:Object.assign({kie:true,gru:true,bla:true,zoo:true,nae:true,det:false},LS.get('ecoZ',{}))};
+const ECOA={kie:{n:'Kieselalgen',col:'#d8bf5a',mu:1.9,Topt:9,Tw:8,Ik:25,pref:1,sink:.3},gru:{n:'Grünalgen',col:'#5fd35a',mu:2.2,Topt:20,Tw:7,Ik:40,pref:1,sink:.05},bla:{n:'Blaualgen',col:'#25c2b0',mu:1.3,Topt:25,Tw:6,Ik:50,pref:.35,sink:0}};
+const ECOG={pk:{n:'Planktonfresser',col:'#eef3ff',Topt:16,Tw:8},za:{n:'Zander/Aal',col:'#b388ff',Topt:22,Tw:8},bh:{n:'Barsch/Hecht',col:'#ff4b5c',Topt:18,Tw:8},gb:{n:'Schleie/Brassen',col:'#ffd23f',Topt:22,Tw:8}};
+const LAICH=[{id:'hecht',g:'bh',n:'Hecht',m:[2,4],T:[6,10]},{id:'barsch',g:'bh',n:'Barsch',m:[3,5],T:[8,14]},{id:'zander',g:'za',n:'Zander',m:[3,5],T:[12,16]},{id:'rotauge',g:'pk',n:'Rotauge',m:[3,5],T:[10,15]},
+ {id:'brassen',g:'gb',n:'Brassen',m:[4,6],T:[15,20]},{id:'schleie',g:'gb',n:'Schleie',m:[5,7],T:[19,24]},{id:'karpfen',g:'gb',n:'Karpfen',m:[4,6],T:[18,22]},{id:'maraene',g:'pk',n:'Maräne',m:[10,12],T:[3,7]},{id:'kmaraene',g:'pk',n:'Kleine Maräne',m:[10,11],T:[4,7]},{id:'aal',g:'za',n:'Aal',m:[-1,-1],T:[0,0]}];
+function ecoRechne(){
+ if(!lake1||!lake1.rec||lake1.rec.length<8)return null;const R0=lake1.rec,key=SEE_ID+'|'+R0.length+'|'+R0[R0.length-1].t+'|'+SC.troph+'|'+SC.secchi;if(ECO.R&&ECO.key===key)return ECO.R;
+ const H=hypso(),zmax=H.zmax||10,TP={oligo:10,meso:25,eu:70}[SC.troph]||25,kd0=1.7/(SC.secchi||3),CP=41,t0=R0[0].t,t1=R0[R0.length-1].t,n=Math.floor((t1-t0)/36e5)+1;
+ const da=ids=>FZ.some(s=>ids.includes(s.id)),hatG={pk:da(['maraene','kmaraene','rotauge','rotfeder','barsch']),za:da(['zander','aal','wels']),bh:da(['hecht','barsch']),gb:da(['brassen','schleie','karpfen','graskarpfen'])};
+ const LA=LAICH.filter(l=>l.m[0]>=0&&FZ.some(s=>s.id===l.id));
+ const out={t0,n,TP,hatG,T:new Float32Array(n),Th:new Float32Array(n),strat:new Uint8Array(n),zmix:new Float32Array(n),I:new Float32Array(n),N:new Float32Array(n),Nh:new Float32Array(n),D:new Float32Array(n),Dh:new Float32Array(n),Z:new Float32Array(n),Oh:new Float32Array(n),
+  P:{kie:new Float32Array(n),gru:new Float32Array(n),bla:new Float32Array(n)},Pr:new Float32Array(n),A:{},J:{},ev:[]};for(const g in ECOG){out.A[g]=new Float32Array(n);out.J[g]=new Float32Array(n)}
+ // Startwerte (Winter)
+ let N=TP*.75,Nh=0,D=TP*.1*CP,Dh=0,Z=6;const P={kie:8,gru:4,bla:1},A={},J={},laich={},jahr={};for(const g in ECOG){A[g]=hatG[g]?.5:0;J[g]=0}
+ let ri=0,sch={th:null,mix:zmax},Tep=4,Thy=4,Ohy=10;
+ for(let h=0;h<n;h++){const t=t0+h*36e5;while(ri<R0.length-2&&R0[ri+1].t<=t)ri++;
+  if(h%6===0||h===0){const r=R0[ri];sch=plSchicht(r);const nz=r.T.length,mi=Math.max(1,Math.min(nz,Math.round((sch.th||sch.mix||2)/.5)));let s=0;for(let i=0;i<mi;i++)s+=r.T[i];Tep=s/mi;Thy=r.T[nz-1];Ohy=r.C?r.C[nz-1]:9}
+  const strat=sch.th&&Tep-Thy>1.5?1:0,zmix=strat?Math.max(1.5,sch.th):Math.min(zmax,20),d=new Date(t),mon=d.getUTCMonth();
+  const sh=sonnenHoehe(t),I0=Math.max(0,Math.sin(Math.max(0,sh)*DEG))*900*.45*.7; // PAR, mittlere Bewölkung
+  const Ptot=P.kie+P.gru+P.bla,kd=kd0+.0006*Ptot,fz=z=>z>0?(1-Math.exp(-kd*z))/(kd*z):1,Iav=I0*fz(zmix),Ibl=I0*fz(Math.min(zmix,strat?2:zmix)),dt=1/24;
+  const fTa=(a,T)=>{const p=ECOA[a];return a==='bla'?(T<p.Topt?Math.exp(-Math.pow((T-p.Topt)/p.Tw,2)):1):Math.exp(-Math.pow((T-p.Topt)/p.Tw,2))};
+  const fN=N/(N+3),fNb=N/(N+2.5),trB={oligo:.55,meso:.8,eu:1.5}[SC.troph]||.8,q10=Math.pow(1.07,Tep-20);let upt=0,prod=0;
+  // Fraß durch Zooplankton (bevorzugt Kiesel- und Grünalgen)
+  const food=P.kie*ECOA.kie.pref+P.gru*ECOA.gru.pref+P.bla*ECOA.bla.pref,gr=.9*q10*Z*food/(food+80)*dt*(1-.6*(P.bla/(P.kie+P.gru+P.bla+1e-6)));
+  for(const a of ['kie','gru','bla']){const p=ECOA[a],fI=(a==='bla'?Ibl:Iav)/((a==='bla'?Ibl:Iav)+p.Ik),g=p.mu*(a==='bla'?trB:1)*fTa(a,Tep)*fI*(a==='bla'?fNb:fN)*P[a]*dt;
+   const resp=.04*q10*P[a]*dt,sink=p.sink*(strat?1:.15)/Math.max(1,zmix/4)*P[a]*dt,graz=food>0?gr*P[a]*p.pref/food:0;P[a]=Math.max(.6*Math.max(1,TP/25),P[a]+g-resp-sink-graz);upt+=g;prod+=g-resp;D+=resp*.5;Dh+=sink;if(!strat)D+=sink,Dh-=sink}
+  N=Math.max(.2,N-upt/CP);
+  // Zooplankton: wächst vom Fraß, wird von Planktonfressern gefressen
+  const fPk=(A.pk+J.pk*.6),trF={oligo:.6,meso:1,eu:2.4}[SC.troph]||1,pred=.4*trF*fPk*Z/(Z+40)*dt,zm=((.05+.12*(1-food/(food+40*Math.max(1,TP/25))))*Z+.004*Z*Z)*q10*dt;Z=Math.max(1,Z+.3*gr-zm-pred);D+=.5*gr+zm;
+  // Detritus: Abbau im Freiwasser, Absinken bei Schichtung; Rücklösung aus dem Tiefenwasser bei Durchmischung
+  const rem=.08*q10*D*dt;D=Math.max(0,D-rem);N+=rem/CP;if(strat){const s=.04*D*dt;D-=s;Dh+=s;const rh=.03*Math.pow(1.07,Thy-20)*Dh*dt*(Ohy<2?1.6:1);Dh-=rh;Nh+=rh/CP}else{const mx=.2*dt*24/6;N+=Nh*mx;Nh-=Nh*mx;const rh=.03*Math.pow(1.07,Thy-20)*Dh*dt;Dh-=rh;N+=rh/CP}
+  // Phosphor-Bilanz nachführen (Gesamtmenge bleibt TP)
+  const tot=N+Nh+(P.kie+P.gru+P.bla+Z+D+Dh)/CP;if(tot>0){const f=TP/tot;N*=f;Nh*=f}
+  // Fische
+  const prey=J.pk+J.gb+.3*A.pk+.2*A.gb,fdt=dt;
+  for(const g in ECOG){if(!hatG[g])continue;const G=ECOG[g],fT=Math.exp(-Math.pow((Tep-G.Topt)/G.Tw,2)),fo=g==='pk'?Z/(Z+40):g==='gb'?(D+Dh*.3)/(D+Dh*.3+80):prey/(prey+.4);
+   let m=.0006;if(g==='pk'&&strat&&Tep>21&&Ohy<3)m+=.004; // Sommerklemme: oben zu warm, unten zu wenig Sauerstoff
+   if(Tep<4)m+=.0004;A[g]=Math.max(.01,A[g]+(.012*fT*fo*A[g]*(1-A[g])-m*A[g])*fdt*24/24);
+   // Brut: Sterblichkeit hängt am Futter (Zooplankton) – Match oder Mismatch
+   const zr=Z/(Z+30),mj=(.06*(1-zr)+.01+(Tep<4?.01:0))*fdt,rf=(g==='pk'||g==='gb')?.0015*fdt*A.bh:.0;J[g]=Math.max(0,J[g]-mj*J[g]-rf*J[g]*10);const reif=.002*fdt*J[g];J[g]-=reif;A[g]=Math.min(1,A[g]+reif*.15)}
+  const yr=d.getUTCFullYear();for(const l of LA){const k=l.id+yr;if(laich[k])continue;if(mon>=l.m[0]&&mon<=l.m[1]&&Tep>=l.T[0]&&Tep<=l.T[1]&&d.getUTCHours()===12){laich[k]={h,J0:0};const add=.35*(A[l.g]||.3);J[l.g]+=add;out.ev.push({h,g:l.g,id:l.id,n:l.n,T:Tep,add,surv:null})}}
+  out.T[h]=Tep;out.Th[h]=Thy;out.strat[h]=strat;out.zmix[h]=zmix;out.I[h]=I0;out.N[h]=N;out.Nh[h]=Nh;out.D[h]=D;out.Dh[h]=Dh;out.Z[h]=Z;out.Oh[h]=Ohy;out.P.kie[h]=P.kie;out.P.gru[h]=P.gru;out.P.bla[h]=P.bla;out.Pr[h]=prod/dt;
+  for(const g in ECOG){out.A[g][h]=A[g];out.J[g][h]=J[g]}}
+ // Überleben der Brut nach 30 Tagen (Futterlage)
+ for(const e of out.ev){const h2=Math.min(n-1,e.h+30*24),j0=out.J[e.g][e.h],j1=out.J[e.g][h2];e.surv=j0>0?ctCl(j1/j0,0,1):null;e.Z=out.Z[e.h]}
+ let mP=1,mZ=1;for(let h=0;h<n;h++){const p=out.P.kie[h]+out.P.gru[h]+out.P.bla[h];if(p>mP)mP=p;if(out.Z[h]>mZ)mZ=out.Z[h]}out.mP=mP;out.mZ=mZ;
+ ECO.R=out;ECO.key=key;return out}
+function ecoIdx(t){const R=ECO.R||ecoRechne();if(!R)return -1;return Math.round(ctCl((t-R.t0)/36e5,0,R.n-1))}
+// Faktoren für Karte und See-CT (0–1): wie viel Plankton und Fisch gerade da ist
+function ecoAt(t){const R=ECO.R||ecoRechne();if(!R)return null;const h=ecoIdx(t),p=R.P.kie[h]+R.P.gru[h]+R.P.bla[h],A={};for(const g in ECOG)A[g]=R.hatG[g]?ctCl(R.A[g][h]+R.J[g][h]*.5,0,1):0;
+ return{ph:ctCl(p/R.mP,.08,1),zo:ctCl(R.Z[h]/R.mZ,.08,1),bla:p>0?R.P.bla[h]/p:0,kie:p>0?R.P.kie[h]/p:0,A,J:Object.fromEntries(Object.keys(ECOG).map(g=>[g,R.J[g][h]]))}}
+function ecoPhase(R,h){const d=new Date(R.t0+h*36e5),mon=d.getUTCMonth(),p=R.P.kie[h]+R.P.gru[h]+R.P.bla[h],rel=p/R.mP,zr=R.Z[h]/R.mZ,bl=p>0?R.P.bla[h]/p:0,ki=p>0?R.P.kie[h]/p:0,out=[];
+ if(R.T[h]<4)out.push('Winterruhe: kaltes Wasser, kaum Wachstum, Fische stehen tief und fressen wenig');
+ else if(rel>.55&&ki>.45)out.push('Frühjahrsblüte der Kieselalgen – das Wasser wird trüb und grünlich-braun');
+ else if(zr>.55&&rel<.35&&mon>=3&&mon<=6)out.push('Klarwasserstadium: das Zooplankton hat die Algen abgeweidet, gute Sicht');
+ else if(bl>.45&&rel>.35)out.push('Blaualgen nehmen zu – warmes, ruhiges Wasser; bei Teppichen nicht baden');
+ else if(rel>.5)out.push('Algenblüte – viel Futter für das Zooplankton');
+ if(R.strat[h]&&R.Oh[h]<3)out.push('Tiefenwasser sauerstoffarm (unter 3 mg/l) – Fische meiden die Tiefe');
+ if(!R.strat[h]&&mon>=8&&R.strat[Math.max(0,h-24*7)])out.push('Herbstzirkulation: der See mischt sich durch, Nährstoffe aus der Tiefe kommen nach oben');
+ for(const e of R.ev)if(h>=e.h&&h<e.h+24*21)out.push(`Laichzeit ${e.n} (Wasser ${fmt1(e.T)} °C)`+(e.surv!=null&&h>e.h+24*3?` – Brut-Futterlage ${e.Z/R.mZ>.4?'gut':'knapp'}`:''));
+ return out}
+function ecoChart(id,R,serien,h,opt){const cv=$(id);if(!cv)return;const w=cv.clientWidth||360,hh=cv.clientHeight||200;if(cv.width!==Math.round(w*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(hh*DPR)}
+ const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,hh);const ml=8,mr=8,mt=8,mb=20,pw=w-ml-mr,ph=hh-mt-mb,X=i=>ml+i/(R.n-1)*pw;
+ c.fillStyle='rgba(127,140,150,.08)';c.fillRect(ml,mt,pw,ph);
+ // Schichtungszeit hinterlegen
+ c.fillStyle='rgba(80,140,220,.10)';let s0=-1;for(let i=0;i<=R.n;i++){const st=i<R.n&&R.strat[i];if(st&&s0<0)s0=i;if(!st&&s0>=0){c.fillRect(X(s0),mt,X(i)-X(s0),ph);s0=-1}}
+ // Monate
+ c.fillStyle='rgba(127,140,150,.9)';c.font='10px system-ui,sans-serif';c.textAlign='center';const M=['J','F','M','A','M','J','J','A','S','O','N','D'];
+ for(let i=0;i<R.n;i+=24){const d=new Date(R.t0+i*36e5);if(d.getUTCDate()===1){c.strokeStyle='rgba(127,140,150,.18)';c.beginPath();c.moveTo(X(i),mt);c.lineTo(X(i),mt+ph);c.stroke();c.fillText(M[d.getUTCMonth()],X(i)+pw/24,hh-6)}}
+ for(const s of serien){const a=s.a,mx=s.mx||1;c.strokeStyle=s.col;c.lineWidth=s.lw||1.8;c.beginPath();for(let i=0;i<R.n;i+=6){const y=mt+ph-ctCl(a[i]/mx,0,1)*ph;i?c.lineTo(X(i),y):c.moveTo(X(i),y)}c.stroke()}
+ if(opt&&opt.ev)for(const e of R.ev){const x=X(e.h);c.fillStyle=ECOG[e.g].col;c.beginPath();c.moveTo(x,mt+2);c.lineTo(x-4,mt-5+12);c.lineTo(x+4,mt-5+12);c.closePath();c.fill();c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;c.stroke()}
+ const now=ecoIdx(Date.now());if(now>=0){c.strokeStyle='rgba(127,140,150,.7)';c.setLineDash([2,3]);c.beginPath();c.moveTo(X(now),mt);c.lineTo(X(now),mt+ph);c.stroke();c.setLineDash([])}
+ c.strokeStyle='#ff7043';c.lineWidth=2;c.beginPath();c.moveTo(X(h),mt);c.lineTo(X(h),mt+ph);c.stroke()}
+function ecoTag(R,h){const cv=$('ecoCv3');if(!cv)return;const w=cv.clientWidth||360,hh=cv.clientHeight||130;if(cv.width!==Math.round(w*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(hh*DPR)}
+ const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,hh);const ml=8,mr=8,mt=10,mb=18,pw=w-ml-mr,ph=hh-mt-mb,d0=h-(new Date(R.t0+h*36e5).getUTCHours()),X=x=>ml+x/23*pw;
+ c.fillStyle='rgba(127,140,150,.08)';c.fillRect(ml,mt,pw,ph);let mI=1,mP=1e-6;for(let k=0;k<24;k++){const i=Math.min(R.n-1,d0+k);if(R.I[i]>mI)mI=R.I[i];if(Math.abs(R.Pr[i])>mP)mP=Math.abs(R.Pr[i])}
+ const lin=(f,col,lw,fill)=>{c.beginPath();for(let k=0;k<24;k++){const y=mt+ph-ctCl(f(Math.min(R.n-1,d0+k)),0,1)*ph;k?c.lineTo(X(k),y):c.moveTo(X(k),y)}if(fill){c.lineTo(X(23),mt+ph);c.lineTo(X(0),mt+ph);c.closePath();c.fillStyle=fill;c.fill()}else{c.strokeStyle=col;c.lineWidth=lw;c.stroke()}};
+ lin(i=>R.I[i]/mI,null,0,'rgba(255,214,90,.25)');lin(i=>.5+R.Pr[i]/mP*.5,'#5fd35a',2);
+ // Zooplankton-Tiefe (Tagwanderung): oben = an der Oberfläche
+ lin(i=>{const sh=sonnenHoehe(R.t0+i*36e5),nacht=ctCl((4-sh)/12,0,1);return .15+.8*nacht},'#ff5fd8',1.8);
+ c.fillStyle='rgba(127,140,150,.9)';c.font='10px system-ui,sans-serif';c.textAlign='center';for(const k of [0,6,12,18,23])c.fillText(k===23?'24 Uhr':k+'',X(k),hh-5);
+ const hr=new Date(R.t0+h*36e5).getUTCHours();c.strokeStyle='#ff7043';c.lineWidth=2;c.beginPath();c.moveTo(X(hr),mt);c.lineTo(X(hr),mt+ph);c.stroke()}
+function ecoZeige(){const R=ecoRechne(),box=$('ecoStatus');if(!R){box.innerHTML='<p class="hint">Das Jahresmodell (Reiter Schichtung) ist noch nicht gerechnet – dafür werden die Wetterdaten seit dem 1. Januar gebraucht.</p>';return}
+ if(ECO.i==null)ECO.i=ecoIdx(Date.now());const h=ECO.i=ctCl(ECO.i,0,R.n-1),sl=$('ecoT');sl.max=R.n-1;sl.value=h;const t=R.t0+h*36e5,d=new Date(t);
+ $('ecoLab').textContent=d.toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const p=R.P.kie[h]+R.P.gru[h]+R.P.bla[h],chl=p/50,ph=ecoPhase(R,h),pc=v=>Math.round(v*100)+' %',ex=ecoAt(t);
+ box.innerHTML=`<div class="kGrid" style="margin-top:0"><div class="kCard"><div class="kLab">Plankton</div><ul class="kList"><li><span>Algen (Chlorophyll ca.)</span><b>${fmt1(chl)} µg/l</b></li><li><span>davon Kiesel/Grün/Blau</span><b>${pc(R.P.kie[h]/p)} · ${pc(R.P.gru[h]/p)} · ${pc(R.P.bla[h]/p)}</b></li><li><span>Zooplankton</span><b>${pc(R.Z[h]/R.mZ)} vom Jahresmax.</b></li><li><span>Phosphor gelöst oben/unten</span><b>${fmt1(R.N[h])} / ${fmt1(R.Nh[h])} µg/l</b></li></ul></div>
+  <div class="kCard"><div class="kLab">Wasser &amp; Fische</div><ul class="kList"><li><span>Wasser oben / Grund</span><b>${fmt1(R.T[h])} / ${fmt1(R.Th[h])} °C</b></li><li><span>Schichtung</span><b>${R.strat[h]?'geschichtet ('+fmt1(R.zmix[h])+' m)':'durchmischt'}</b></li><li><span>O₂ am Grund</span><b>${fmt1(R.Oh[h])} mg/l</b></li>${Object.keys(ECOG).filter(g=>R.hatG[g]).map(g=>`<li><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${ECOG[g].col};box-shadow:0 0 0 1px #0005"></i> ${ECOG[g].n}</span><b>${pc(R.A[g][h])}${R.J[g][h]>.01?' + Brut '+pc(R.J[g][h]):''}</b></li>`).join('')}</ul></div></div>
+  ${ph.length?`<div class="kCard"><div class="kLab">Was gerade passiert</div><ul style="margin:4px 0 0 18px;padding:0">${ph.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
+ const Z=ECO.zeig,ser=[];for(const a of ['kie','gru','bla'])if(Z[a])ser.push({a:R.P[a],mx:R.mP,col:ECOA[a].col});if(Z.zoo)ser.push({a:R.Z,mx:R.mZ,col:'#ff5fd8'});if(Z.nae)ser.push({a:R.N,mx:R.TP,col:'#7fb2ff',lw:1.4});if(Z.det)ser.push({a:R.D,mx:Math.max(1,...Array.from(R.D.filter((_,i)=>i%24===0))),col:'#c49a6c',lw:1.4});
+ ecoChart('ecoCv1',R,ser,h);const fs=[];for(const g in ECOG)if(R.hatG[g]){fs.push({a:R.A[g],mx:1,col:ECOG[g].col,lw:2});fs.push({a:R.J[g],mx:.6,col:ECOG[g].col,lw:1})}ecoChart('ecoCv2',R,fs,h,{ev:true});ecoTag(R,h);
+ $('ecoEv').innerHTML=R.ev.length?R.ev.map(e=>`<span class="kArt" style="border-left:4px solid ${ECOG[e.g].col}">${esc(e.n)} ${new Date(R.t0+e.h*36e5).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}${e.surv!=null?` · Brut ${e.surv>.35?'gut':e.surv>.15?'mittel':'schwach'}`:''}</span>`).join(''):'<span class="hint">Noch keine Laichzeit in diesem Jahr erreicht.</span>'}
+function ecoOeffnen(){document.querySelectorAll('#ecoZ input').forEach(i=>i.checked=!!ECO.zeig[i.dataset.ez]);requestAnimationFrame(ecoZeige)}
+$('ecoT').oninput=()=>{ECO.i=+$('ecoT').value;ecoZeige()};
+$('ecoJetzt').onclick=()=>{ECO.i=ecoIdx(Date.now());ecoZeige()};
+$('ecoPlay').onclick=()=>{if(ECO.play){clearInterval(ECO.play);ECO.play=0;$('ecoPlay').textContent='▶';return}$('ecoPlay').textContent='❚❚';ECO.play=setInterval(()=>{if(activeTab!=='eco'||!ECO.R){clearInterval(ECO.play);ECO.play=0;$('ecoPlay').textContent='▶';return}ECO.i=(ECO.i+24)%ECO.R.n;ecoZeige()},120)};
+document.querySelectorAll('#ecoZ input').forEach(i=>i.onchange=()=>{ECO.zeig[i.dataset.ez]=i.checked;LS.set('ecoZ',ECO.zeig);ecoZeige()});
+$('ecoCv1').addEventListener('pointerdown',e=>{if(!ECO.R)return;const r=e.currentTarget.getBoundingClientRect();ECO.i=Math.round(ctCl((e.clientX-r.left-8)/(r.width-16),0,1)*(ECO.R.n-1));ecoZeige()});
 
 $('zrPos').oninput=()=>{if(!ZR.L)return;ZR.b=+$('zrPos').value;ZR.f=0;if(ZR.an){zrFrame();zrAnzeige()}};
 function flInfo(){

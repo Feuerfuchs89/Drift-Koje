@@ -82,7 +82,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mut);padding:6px 0}
 #layui label{color:#10232b;margin:0;display:flex;gap:6px;align-items:center;min-height:28px;font-size:13px}
 #modebar{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:#10232b;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.35);font-weight:600;color:#10232b}
-#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fx,#fx2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .kz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.kz div{background:light-dark(#eef4f5,#1a2f37);border-radius:8px;padding:6px 8px}.kz b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.kz span{font-size:12px;color:var(--mut)}
 .hm{position:relative;height:150px;margin:4px 0 2px}.hm canvas,.pf canvas{position:absolute;inset:0;width:100%;height:100%}.pf{position:relative;height:300px;margin-top:6px}
 .leg{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--mut);margin:6px 0;flex-wrap:wrap}.leg i{width:16px;height:10px;border-radius:2px;display:inline-block}.leg span{margin-left:6px}
@@ -205,6 +205,8 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
 @media(max-width:380px){.kGrid{grid-template-columns:1fr}}
 #uebWrap{margin:8px 0 4px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}#uebKarte{display:block;cursor:pointer;touch-action:manipulation}.kHier{opacity:.7;font-size:11px}
 #zmess.on{background:#1f6fb2!important;color:#fff;outline:2px solid #fff}#zmess.gps{background:#e0662f!important}
+.agrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.agc{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(127,140,150,.14);font-size:13.5px;color:var(--ink);cursor:pointer;min-height:34px}
+.agc input{margin:0}.agc i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35)}.agc.dis{opacity:.45}
 #zrBox{position:absolute;left:10px;bottom:30px;z-index:3;pointer-events:none;color:#e9f3f7;background:rgba(6,12,20,.55);padding:8px 10px;border-radius:12px;max-width:62%;font-size:12px;line-height:1.35;backdrop-filter:blur(4px)}
 #zrBox b{display:block;font-size:20px;letter-spacing:.3px}#zrBox span{display:block}.zrGrad{display:block;height:6px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,hsl(255,90%,55%),hsl(190,90%,55%),hsl(120,90%,50%),hsl(55,95%,55%),hsl(5,90%,58%))}
 #zrBox small{display:flex;justify-content:space-between;font-size:10px;opacity:.8}#zrBox small span{display:inline}
@@ -214,7 +216,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
 <header><h1>Driftkoje</h1><select id="seeWahl" aria-label="See wählen"></select><small class="hsub">Treibgut, Strömung, Plankton &amp; Fische</small><span class="sp"></span><small id="hstat"></small></header>
 <div id="app">
  <div id="mapw">
-  <canvas id="map"></canvas><canvas id="fx"></canvas><div id="zrBox" hidden><b id="zrDat"></b><span id="zrTxt"></span><i class="zrGrad"></i><small><span>0°</span><span>10°</span><span>20°</span><span>28 °C</span></small></div>
+  <canvas id="map"></canvas><canvas id="fx"></canvas><canvas id="fx2"></canvas><div id="zrBox" hidden><b id="zrDat"></b><span id="zrTxt"></span><i class="zrGrad"></i><small><span>0°</span><span>10°</span><span>20°</span><span>28 °C</span></small></div>
   <div id="windui" class="mapui"><svg viewBox="-22 -22 44 44"><circle r="20" fill="#eef3f3" stroke="#9fb4ba"/><text y="-12" text-anchor="middle" font-size="8" fill="#5b6f76">N</text><g id="warr"><path d="M0,-15 L5,4 L0,1 L-5,4Z" fill="#0d4f6e" transform="rotate(180)"/></g></svg><div><b id="wv">–</b><br><span id="wd">kein Wind geladen</span></div></div>
   <div id="zoomui" class="mapui"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zres" aria-label="Ganzer See" style="font-size:15px">⌂</button><button id="zgps" aria-label="Mein Standort (GPS)" title="Mein Standort">📍</button><button id="zmess" aria-label="Entfernung messen" title="Entfernung messen (Wurfweite)" aria-pressed="false">📏</button></div>
   <div id="layui" class="mapui">
@@ -337,9 +339,20 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <div class="leg" id="flLeg"></div>
    <h2>Strömungsbild &amp; Jahres-Zeitraffer</h2>
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flBild"> Strömungsbild: dunkle Karte, leuchtende Strömungslinien (Farbe = Wassertemperatur, Helligkeit = Tempo)</label>
+   <div id="agRow" class="agrow" role="group" aria-label="Zusätzliche Ebenen im Strömungsbild">
+    <label class="agc"><input type="checkbox" data-ag="phy"><i style="background:#a6ff4d"></i>Phytoplankton</label>
+    <label class="agc"><input type="checkbox" data-ag="zoo"><i style="background:#ff5fd8"></i>Zooplankton</label>
+    <label class="agc"><input type="checkbox" data-ag="sed"><i style="background:#d8b48a"></i>Schwebstoffe</label>
+    <label class="agc"><input type="checkbox" data-ag="rau"><i style="background:#ff4b5c"></i>Raubfische</label>
+    <label class="agc"><input type="checkbox" data-ag="fri"><i style="background:#ffd23f"></i>Friedfische</label>
+    <label class="agc" id="agCorL"><input type="checkbox" data-ag="cor"><i style="background:#eef3ff"></i>Coregonen</label>
+   </div>
+   <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:2px 0"><label for="agStk" style="font-size:13.5px;color:var(--ink)">Stärke der Wolken</label><input type="range" id="agStk" min="25" max="250" value="100"></div>
+   <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:2px 0 6px"><label for="agFgr" style="font-size:13.5px;color:var(--ink)">Größe der Fische</label><input type="range" id="agFgr" min="50" max="200" value="100"></div>
+   <p class="hint" id="agInfo" style="display:none"></p>
    <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
    <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-   <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 29)</small></p>
+   <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 32)</small></p>
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flQu"> Wasser aus Zuflüssen und Grundwasser verfolgen</label>
    <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flSchicht" checked> Sprungschicht berücksichtigen (Strömung nur in der Deckschicht)</label>
    <div class="row" style="margin-top:12px"><button class="btn" id="flPlay" style="background:var(--alge);color:#fff;border-color:var(--alge);font-weight:600">▶ Start</button><button class="btn" id="flNeu">Gleichmäßig neu verteilen</button></div>
@@ -1375,8 +1388,8 @@ function bauTempFeld(){
 const tCol=t=>{const k=Math.max(0,Math.min(1,(t-4)/22));return`hsl(${230-230*k},75%,${45+8*Math.sin(k*3)}%)`};
 const vCol=s=>{const k=Math.max(0,Math.min(1,s/Math.max(0.005,flow.p95)));return`hsl(${220-170*k},80%,${40+20*k}%)`};
 // Overlay-Canvas für Spuren
-const fx=$('fx'),fxc=fx.getContext('2d');
-function fxClear(){fx.width=cv.width;fx.height=cv.height}
+const fx=$('fx'),fxc=fx.getContext('2d'),fx2=$('fx2'),fx2c=fx2.getContext('2d');
+function fxClear(){fx.width=cv.width;fx.height=cv.height;fx2.width=cv.width;fx2.height=cv.height}
 function flStep(){
  if(!flow)flowField(FL.dir,FL.kn);if(!FP)flSpawn();
  if(FP.qs)flQuellenEmit();
@@ -1399,8 +1412,9 @@ function flStep(){
   if(i>=nDr)continue;
   const col=FL.bild?bildCol(ZR.an?zrT(nx,ny):(tempFeld?tempFeld[gIdx(nx,ny)]||12:12),Math.hypot(u2,v2)):FL.farbe==='herkunft'||FP.c[i]>=6?HERK[FP.c[i]]:FL.farbe==='tempo'?vCol(Math.hypot(u2,v2)):tCol(tempFeld?tempFeld[gIdx(nx,ny)]||0:0);
   (groups[col]||(groups[col]=[])).push(x0,y0,nx,ny)}
- fxc.globalAlpha=FL.bild?.85:1;if(FL.bild)fxc.lineWidth=1.25;for(const col in groups){const g=groups[col];fxc.strokeStyle=col;fxc.beginPath();for(let k=0;k<g.length;k+=4){const p=w2s(g[k],g[k+1]),q=w2s(g[k+2],g[k+3]);fxc.moveTo(p[0],p[1]);fxc.lineTo(q[0]+.01,q[1])}fxc.stroke()}
- fxc.globalAlpha=1;if(surf){fxc.fillStyle='rgba(16,35,43,.55)';for(let i=0;i<n;i++)if(FP.st[i]===1){const p=w2s(FP.x[i],FP.y[i]);fxc.fillRect(p[0]-1,p[1]-1,2,2)}}
+ fxc.globalAlpha=FL.bild?(AG.on.phy||AG.on.zoo||AG.on.sed?.5:.85):1;if(FL.bild)fxc.lineWidth=1.25;for(const col in groups){const g=groups[col];fxc.strokeStyle=col;fxc.beginPath();for(let k=0;k<g.length;k+=4){const p=w2s(g[k],g[k+1]),q=w2s(g[k+2],g[k+3]);fxc.moveTo(p[0],p[1]);fxc.lineTo(q[0]+.01,q[1])}fxc.stroke()}
+ fxc.globalAlpha=1;if(FL.bild&&agAktiv())try{agStep(dt,fsm)}catch(e){console.error(e)}else if(fx2.dataset.voll){fx2c.setTransform(1,0,0,1,0,0);fx2c.clearRect(0,0,fx2.width,fx2.height);delete fx2.dataset.voll}
+ if(surf){fxc.fillStyle='rgba(16,35,43,.55)';for(let i=0;i<n;i++)if(FP.st[i]===1){const p=w2s(FP.x[i],FP.y[i]);fxc.fillRect(p[0]-1,p[1]-1,2,2)}}
  FP.t+=dt;if(!ZR.an)$('flZeit').textContent=`${Math.floor(FP.t/3600)} h ${String(Math.floor(FP.t%3600/60)).padStart(2,'0')} min simuliert`;
 }
 function flTick(){if(!flRun||activeTab!=='str'){flRaf=0;return}try{flStep()}catch(e){console.error(e)}flRaf=requestAnimationFrame(flTick)}
@@ -1461,6 +1475,94 @@ function zrStop(){ZR.an=false;flow=null;if(ZR.alt){FL.dir=ZR.alt.dir;FL.kn=ZR.al
 $('flBild').checked=!!FL.bild;
 $('flBild').onchange=()=>{FL.bild=$('flBild').checked;if(!ZR.an){LS.set('fl',FL);if(FL.bild&&!tempFeld)bauTempFeld()}fxClear();draw()};
 $('zrPlay').onclick=zrStart;$('zrTempo').onchange=()=>{ZR.tempo=+$('zrTempo').value;ZR.f=0};
+// ---------- Strömungsbild-Ebenen: Plankton, Schwebstoffe und Fischgruppen (schematische Verhaltensmodelle) ----------
+const AGT={phy:{n:5500,col:'#a6ff4d',rgb:[150,255,70]},zoo:{n:4500,col:'#ff5fd8',rgb:[255,95,216]},sed:{n:4500,col:'#e6cba2',rgb:[235,205,160],dep:'#c4955c',rgbD:[200,130,60]},rau:{n:70,col:'#ff4b5c'},fri:{n:180,col:'#ffd23f'},cor:{n:120,col:'#eef3ff'}};
+const AGW={};function agWolke(g,flt,rgb,key){const A=AG.A[g];if(!A)return;const n=NX*NY,D=new Float32Array(n);for(let k=0;k<A.n;k++){if(flt&&!flt(k))continue;const i=gIdx(A.x[k],A.y[k]);if(i>=0)D[i]++}
+ for(let p=0;p<4;p++){const o=new Float32Array(n);for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){let sm=0,w=0;for(let dr=-1;dr<=1;dr++){const rr=r+dr;if(rr<0||rr>=NY)continue;for(let dc=-1;dc<=1;dc++){const cc=c+dc;if(cc<0||cc>=NX)continue;const f=dr||dc?1:2;sm+=D[rr*NX+cc]*f;w+=f}}o[r*NX+c]=sm/w}D.set(o)}
+ let mx=0,sm=0,nw=0;for(let i=0;i<n;i++){if(D[i]>mx)mx=D[i];if(dep[i]>0){sm+=D[i];nw++}}const k2=key||g,W=AGW[k2]||(AGW[k2]={c:document.createElement('canvas'),mx:0,mw:0,E:null});if(!W.E||W.E.length!==n)W.E=Float32Array.from(D);else{const E=W.E;for(let i=0;i<n;i++)E[i]=E[i]*.8+D[i]*.2}D.set(W.E);mx=0;for(let i=0;i<n;i++)if(D[i]>mx)mx=D[i];W.mx=Math.max(mx,W.mx*.97);W.mw=W.mw?W.mw*.9+.1*(sm/Math.max(1,nw)):sm/Math.max(1,nw);const rel=key==='sedD';if(W.c.width!==NX){W.c.width=NX;W.c.height=NY}
+ const cx2=W.c.getContext('2d'),im=cx2.createImageData(NX,NY),d=im.data,sc=1/Math.max(1e-6,W.mx*.7),mw=Math.max(1e-6,W.mw);for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){const i=r*NX+c;if(dep[i]<=0&&D[i]<W.mx*.15)continue;const v=rel?Math.min(1,D[i]*sc):Math.max(0,Math.min(1,(D[i]/mw-.9)/1.6));if(v<.03)continue;const o=((NY-1-r)*NX+c)*4;d[o]=rgb[0];d[o+1]=rgb[1];d[o+2]=rgb[2];d[o+3]=Math.round(255*Math.min(1,Math.pow(v,.75)*.8*AG.stk))}cx2.putImageData(im,0,0)}
+function agWolkeMalen(fxc,key){const W=AGW[key];if(!W)return;const a=w2s(X0,Y0+NY*CS);fxc.imageSmoothingEnabled=true;fxc.imageSmoothingQuality='high';const op=fxc.globalCompositeOperation;fxc.globalCompositeOperation=key==='sedD'?'source-over':'screen';fxc.drawImage(W.c,a[0],a[1],NX*CS*view.s,NY*CS*view.s);fxc.globalCompositeOperation=op}
+const AGS=LS.get('agS',{stk:1,fgr:1});
+const AG={stk:AGS.stk||1,fgr:AGS.fgr||1,on:Object.assign({phy:false,zoo:false,sed:false,rau:false,fri:false,cor:false},LS.get('ag',{})),A:{},H:{},Dn:{},k:0,key:'',slope:null,R:rng(77)};
+function agCorOk(){return !FLUSS&&!(SEE.ohne||[]).includes('maraene')}
+function agAktiv(){for(const g in AG.on)if(AG.on[g]&&(g!=='cor'||agCorOk()))return true;return false}
+function agZeit(){return ZR.an&&ZR.L?ZR.L[ZR.b][0]:Date.now()}
+function agTemp(i){if(ZR.an&&ZR.wt){const w=ZR.wt[i];return w>1.5?ZR.Tr:ZR.Tf*(1-w)+ZR.Tt*w}return tempFeld&&tempFeld[i]?tempFeld[i]:12}
+function agZufall(H){const R=AG.R,{list}=wetIndex();for(let t=0;t<60;t++){const i=list[Math.floor(R()*list.length)];if(!H||R()<.15+.85*H[i]){const c=i%NX,r=(i/NX)|0;const x=X0+(c+R())*CS,y=Y0+(r+R())*CS;if(isWater(x,y))return[x,y]}}const i=list[0];return[X0+(i%NX+.5)*CS,Y0+(((i/NX)|0)+.5)*CS]}
+function agInit(){const key=SEE_ID+'|'+NX+'|'+NY;if(AG.key===key)return;AG.key=key;for(const k in AGW)delete AGW[k];AG.A={};AG.H={};AG.Dn={};AG.k=0;
+ const sl=new Float32Array(NX*NY);for(const i of wetIndex().list){const c=i%NX,r=(i/NX)|0;let g=0;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const cc=c+dc,rr=r+dr;if(cc<0||rr<0||cc>=NX||rr>=NY)continue;const j=rr*NX+cc;if(dep[j]>0)g=Math.max(g,Math.abs(dep[j]-dep[i])/CS)}sl[i]=g}AG.slope=sl}
+function agGruppe(g){if(AG.A[g])return AG.A[g];const n=Math.round(AGT[g].n*(innerWidth<820?.7:1)),x=new Float32Array(n),y=new Float32Array(n),a=new Float32Array(n),s=new Uint8Array(n);
+ const H=AG.H[g];for(let i=0;i<n;i++){const p=agZufall(H);x[i]=p[0];y[i]=p[1];a[i]=AG.R()*6.283}return AG.A[g]={n,x,y,a,s}}
+function agDichte(g){const A=AG.A[g],D=new Float32Array(NX*NY);if(!A)return AG.Dn[g]=D;for(let k=0;k<A.n;k++){if(g==='sed'&&!A.s[k])continue;const i=gIdx(A.x[k],A.y[k]);if(i>=0)D[i]++}
+ for(let p=0;p<2;p++){const o=new Float32Array(NX*NY);for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){let sm=0,w=0;for(let dr=-2;dr<=2;dr++){const rr=r+dr;if(rr<0||rr>=NY)continue;for(let dc=-2;dc<=2;dc++){const cc=c+dc;if(cc<0||cc>=NX)continue;sm+=D[rr*NX+cc];w++}}o[r*NX+c]=sm/w}D.set(o)}
+ let mx=0;for(let i=0;i<D.length;i++)if(D[i]>mx)mx=D[i];if(mx>0)for(let i=0;i<D.length;i++)D[i]/=mx;return AG.Dn[g]=D}
+function agHabitat(){const {list}=wetIndex(),Z=AG.Dn.zoo,P=AG.Dn.phy,Fr=AG.Dn.fri,sl=AG.slope,kr=SEE.kraut||(()=>0);
+ const Hc=new Float32Array(NX*NY),Hf=new Float32Array(NX*NY),Hr=new Float32Array(NX*NY),cl=(v,a,b)=>Math.max(a,Math.min(b,v));let mc=0,mf=0,mr=0;
+ for(const i of list){const d=dep[i],T=agTemp(i),c=i%NX,r=(i/NX)|0,x=X0+(c+.5)*CS,y=Y0+(r+.5)*CS;let k=0;try{k=cl(kr(d,1,x,y)||0,0,1)}catch(e){}
+  const z=Z?Z[i]:.5,ph=P?P[i]:.5,fr=Fr?Fr[i]:.3;
+  // Coregonen: Freiwasser über der Tiefe, bei warmem Oberflächenwasser noch tiefer; folgen dem Zooplankton
+  const tief=cl((d-6)/10,0,1),kuehl=T>15?.35+.65*cl((d-12)/10,0,1):1;Hc[i]=tief*kuehl*(.45+.55*z);
+  // Friedfische: warm = Flachwasser und Kraut, kalt = tiefer (Wintereinstand)
+  const wm=cl((T-6)/6,0,1),flach=d<.5?.2:d<=6?1:d<10?(10-d)/4:.05,winter=d<3?.15:d<=14?1:Math.max(.2,(22-d)/8);Hf[i]=(wm*flach*(.5+.5*k)+(1-wm)*winter)*(.6+.4*Math.max(z,ph));
+  // Raubfische: Kanten und Krautränder, folgen den Friedfischen; im Winter tiefer
+  const kante=cl(sl[i]/.15,0,1),dpr=wm>.5?(d<1?.2:d<=12?1:.35):(d<4?.3:d<=18?1:.5);Hr[i]=(.3+.7*kante)*dpr*(.35+.65*fr)*(.6+.4*k);
+  if(Hc[i]>mc)mc=Hc[i];if(Hf[i]>mf)mf=Hf[i];if(Hr[i]>mr)mr=Hr[i]}
+ for(const i of list){Hc[i]/=mc||1;Hf[i]/=mf||1;Hr[i]/=mr||1}AG.H={cor:Hc,fri:Hf,rau:Hr}}
+function agNeu(A,k,H){const p=agZufall(H);A.x[k]=p[0];A.y[k]=p[1];A.s[k]=0}
+function agStep(dt,fsm){agInit();const fxc=fx2c;fx2.dataset.voll=1;fxc.setTransform(1,0,0,1,0,0);fxc.clearRect(0,0,fx2.width,fx2.height);fxc.setTransform(DPR,0,0,DPR,0,0);const zs=Math.max(.6,Math.min(1.6,view.s*CS/6));const R=AG.R,cap=CS*.6,W=flow.W||0,F=flow.F,a=(FL.dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a),vref=Math.max(.002,ZR.an?ZR.vF:(flow.p95||.02));
+ const nacht=sonnenHoehe(agZeit())<-3;
+ if(AG.k%10===0){for(const g of ['phy','zoo','fri','sed'])if(AG.A[g])agDichte(g)}
+ if(AG.k%30===0)agHabitat();AG.k++;
+ const mv=(A,k,u,v)=>{let sp=Math.hypot(u,v)*dt;const f=sp>cap?cap/sp:1;const nx=A.x[k]+u*dt*f,ny=A.y[k]+v*dt*f;if(isWater(nx,ny)){A.x[k]=nx;A.y[k]=ny;return true}return false};
+ const dot=(A,col,sz,flt)=>{fxc.fillStyle=col;fxc.beginPath();for(let k=0;k<A.n;k++){if(flt&&!flt(k))continue;const p=w2s(A.x[k],A.y[k]);fxc.rect(p[0]-sz/2,p[1]-sz/2,sz,sz)}fxc.fill()};
+ // Phytoplankton: treibt mit Strömung und (oberflächennah) etwas mit dem Wind, sammelt sich am Leeufer und in Konvergenzen
+ if(AG.on.phy){const A=agGruppe('phy');for(let k=0;k<A.n;k++){if(A.s[k]){if(R()<.012)agNeu(A,k);continue}const [u,v]=velAt(A.x[k],A.y[k]),gi=gIdx(A.x[k],A.y[k]),f=gi<0?1:(F?F[gi]:1),j=(R()-.5)*.004;
+  if(!mv(A,k,u+ex*.006*W*f+j,v+ey*.006*W*f+j)&&!mv(A,k,u*.5,v*.5)&&R()<Math.min(.25,W/40))A.s[k]=1;if(R()<.0012)agNeu(A,k)}if(AG.k%3===1||!AGW.phy)agWolke('phy',null,AGT.phy.rgb);agWolkeMalen(fxc,'phy')}
+ // Zooplankton: tagsüber tiefer (weniger Drift), nachts oben; schwimmt langsam zu den Algen
+ if(AG.on.zoo){const A=agGruppe('zoo'),P=AG.Dn.phy,fk=nacht?1:.4;for(let k=0;k<A.n;k++){const [u,v]=velAt(A.x[k],A.y[k]);let gx=0,gy=0;
+  if(P){const g=(dx,dy)=>{const i=gIdx(A.x[k]+dx,A.y[k]+dy);return i<0?0:P[i]};gx=g(CS,0)-g(-CS,0);gy=g(0,CS)-g(0,-CS)}
+  const sw=.15*vref,gl=Math.hypot(gx,gy)||1;mv(A,k,u*fk+sw*gx/gl+(R()-.5)*vref*.6,v*fk+sw*gy/gl+(R()-.5)*vref*.6);if(R()<.0008)agNeu(A,k)}if(AG.k%3===2||!AGW.zoo)agWolke('zoo',null,AGT.zoo.rgb);agWolkeMalen(fxc,'zoo')}
+ // Schwebstoffe: schweben mit der Strömung, setzen sich in ruhigen Zonen ab (bleiben liegen), werden bei starker Strömung wieder aufgewirbelt
+ if(AG.on.sed){const A=agGruppe('sed');for(let k=0;k<A.n;k++){const [u,v]=velAt(A.x[k],A.y[k]),sp=Math.hypot(u,v);
+  if(A.s[k]){if(sp>1.1*vref&&R()<.04)A.s[k]=0;else if(R()<.003){const p=agZufall(null);for(let t=0;t<8;t++){const q=agZufall(null),i=gIdx(q[0],q[1]);if(i>=0&&dep[i]<4){p[0]=q[0];p[1]=q[1];break}}A.x[k]=p[0];A.y[k]=p[1];A.s[k]=0}continue}
+  if(!mv(A,k,u,v)||R()<(sp<.25*vref?.015:.001))A.s[k]=1}
+  if(AG.k%3===0||!AGW.sedS){agWolke('sed',k=>A.s[k],AGT.sed.rgbD,'sedD');agWolke('sed',k=>!A.s[k],AGT.sed.rgb,'sedS')}agWolkeMalen(fxc,'sedD');fxc.globalAlpha=.85;agWolkeMalen(fxc,'sedS');fxc.globalAlpha=1}
+ // Fischgruppen: schwimmen das Habitat-Gefälle hinauf und bleiben an guten Plätzen langsamer (Standplätze)
+ // Fischgruppen: weiche Kurven, halten Abstand zueinander, schwimmen das Habitat-Gefälle hinauf und stehen an guten Plätzen
+ const fisch=(g,len)=>{len=Math.max(6,Math.min(17,len*zs))*AG.fgr;const A=agGruppe(g),H=AG.H[g];if(!H)return;if(!A.v){A.v=new Float32Array(A.n);A.ph=Float32Array.from({length:A.n},()=>R()*6.283)}
+  const rr=CS*1.5,hash=new Map(),kc=(x,y)=>Math.floor(x/rr)*100003+Math.floor(y/rr);for(let k=0;k<A.n;k++){const q=kc(A.x[k],A.y[k]);let b=hash.get(q);if(!b)hash.set(q,b=[]);b.push(k)}
+  const col=AGT[g].col;
+  for(let k=0;k<A.n;k++){const h=(dx,dy)=>{const i=gIdx(A.x[k]+dx,A.y[k]+dy);return i<0||dep[i]<=0?-1:H[i]};const h0=h(0,0),gx=h(CS*1.5,0)-h(-CS*1.5,0),gy=h(0,CS*1.5)-h(0,-CS*1.5);
+   let sx=0,sy=0;const cx0=Math.floor(A.x[k]/rr),cy0=Math.floor(A.y[k]/rr);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const B=hash.get((cx0+a)*100003+cy0+b);if(!B)continue;for(const j of B){if(j===k)continue;const dx=A.x[k]-A.x[j],dy=A.y[k]-A.y[j],d=Math.hypot(dx,dy);if(d<rr&&d>1e-3){const w=(1-d/rr);sx+=dx/d*w;sy+=dy/d*w}}}
+   let tx=Math.sin(A.a[k]),ty=Math.cos(A.a[k]);const gl=Math.hypot(gx,gy);if(gl>1e-4){tx+=1.3*gx/gl;ty+=1.3*gy/gl}tx+=1.6*sx+(R()-.5)*.7;ty+=1.6*sy+(R()-.5)*.7;
+   let da=Math.atan2(tx,ty)-A.a[k];da=Math.atan2(Math.sin(da),Math.cos(da));A.a[k]+=Math.max(-.28,Math.min(.28,da));
+   const ts=cap*(h0>.75?.14:h0>.5?.36:.7)+(sx||sy?cap*.15:0);A.v[k]+=(ts-A.v[k])*.12;
+   const nx=A.x[k]+Math.sin(A.a[k])*A.v[k],ny=A.y[k]+Math.cos(A.a[k])*A.v[k];
+   if(isWater(nx,ny)){A.x[k]=nx;A.y[k]=ny}else{A.a[k]+=Math.PI*(.5+R()*.5);A.v[k]*=.5}
+   if(h0>=0&&h0<.04&&R()<.01)agNeu(A,k,H);
+   A.ph[k]+=.18+.9*A.v[k]/cap}
+  // Zeichnen: kleiner Fisch mit schlagender Schwanzflosse und dunklem Rand
+  fxc.lineJoin='round';
+  for(let k=0;k<A.n;k++){const p=w2s(A.x[k],A.y[k]);if(p[0]<-20||p[1]<-20||p[0]>VW+20||p[1]>VH+20)continue;const th=Math.atan2(-Math.cos(A.a[k]),Math.sin(A.a[k])),wg=Math.sin(A.ph[k])*.5,L=len;
+   fxc.save();fxc.translate(p[0],p[1]);fxc.rotate(th);
+   fxc.beginPath();fxc.ellipse(L*.08,0,L*.42,L*.17,0,0,6.283);
+   const tx0=-L*.3,c=Math.cos(wg),sn=Math.sin(wg),tp=(x,y)=>[tx0+x*c-y*sn,x*sn+y*c];const t1=tp(-L*.28,-L*.17),t2=tp(-L*.2,0),t3=tp(-L*.28,L*.17);
+   fxc.moveTo(tx0,0);fxc.lineTo(t1[0],t1[1]);fxc.lineTo(t2[0],t2[1]);fxc.lineTo(t3[0],t3[1]);fxc.closePath();
+   fxc.lineWidth=2.2;fxc.strokeStyle='rgba(0,0,0,.55)';fxc.stroke();fxc.fillStyle=col;fxc.fill();
+   fxc.fillStyle='rgba(255,255,255,.35)';fxc.beginPath();fxc.ellipse(L*.14,-L*.05,L*.22,L*.06,0,0,6.283);fxc.fill();fxc.restore()}};
+ if(AG.on.fri)fisch('fri',9);if(AG.on.cor&&agCorOk())fisch('cor',9);if(AG.on.rau)fisch('rau',13)}
+function agUI(){const ok=agCorOk();$('agCorL').classList.toggle('dis',!ok);$('agCorL').title=ok?'Coregonen (Maränen)':'In diesem Gewässer keine Coregonen';
+ document.querySelectorAll('#agRow input').forEach(c=>{c.checked=!!AG.on[c.dataset.ag]&&(c.dataset.ag!=='cor'||ok);c.disabled=c.dataset.ag==='cor'&&!ok});
+ const t=[];if(AG.on.phy)t.push('Grüne Wolke: Algen treiben mit der Strömung und etwas mit dem Wind und sammeln sich am Leeufer und in Strömungsfronten');if(AG.on.zoo)t.push('Pinke Wolke: Zooplankton folgt den Algen, tagsüber tiefer (treibt weniger), nachts oben');
+ if(AG.on.sed)t.push('Helle Sandwolke: Schwebstoffe in der Strömung; braune Flecken: dort hat sich Schlamm in ruhigen Zonen abgesetzt (Futterplätze für Friedfische)');if(AG.on.fri)t.push('Gelb: Friedfische – Flachwasser und Kraut, im Winter tiefer');
+ if(AG.on.rau)t.push('Rot: Raubfische – Kanten und Krautränder, folgen den Friedfischen');if(AG.on.cor&&ok)t.push('Weiß: Coregonen/Maränen – Freiwasser über der Tiefe, folgen dem Zooplankton');
+ const el=$('agInfo');el.style.display=t.length?'block':'none';el.textContent=t.length?t.join('. ')+'. Schematisches Verhaltensmodell – die genauere Rechnung bleibt die Fischkarte.':''}
+document.querySelectorAll('#agRow input').forEach(c=>c.onchange=()=>{const g=c.dataset.ag;AG.on[g]=c.checked;if(!c.checked){delete AG.A[g];for(const k in AGW)if(k.startsWith(g))delete AGW[k]}LS.set('ag',AG.on);
+ if(c.checked&&!FL.bild){FL.bild=true;$('flBild').checked=true;if(!ZR.an)LS.set('fl',FL);if(!tempFeld)bauTempFeld()}if(c.checked&&!flRun)flStart();agUI();fxClear();draw()});
+$('agStk').value=Math.round(AG.stk*100);$('agFgr').value=Math.round(AG.fgr*100);
+$('agStk').oninput=()=>{AG.stk=$('agStk').value/100;LS.set('agS',{stk:AG.stk,fgr:AG.fgr});for(const k in AGW)AGW[k].mx=AGW[k].mx};
+$('agFgr').oninput=()=>{AG.fgr=$('agFgr').value/100;LS.set('agS',{stk:AG.stk,fgr:AG.fgr})};
+setTimeout(()=>{try{agUI()}catch(e){}},0);
 $('zrPos').oninput=()=>{if(!ZR.L)return;ZR.b=+$('zrPos').value;ZR.f=0;if(ZR.an){zrFrame();zrAnzeige()}};
 function flInfo(){
  const f=flowField(FL.dir,FL.kn),T=bauTempFeld(),wb=T.wb;
@@ -2301,7 +2403,7 @@ function tiefenTipp(x,y){
  const gi=gIdx(x,y);if(gi<0||cls[gi]!==8)return;const C=fiPrep(),k=C.kOf[gi],t=$('tip');
  t.textContent=`Wassertiefe hier etwa ${fmt1(C.d[k])} m · ${Math.round(C.dsh[k])} m vom Ufer`+(LOT.length?'':' (C-MAP)')+(HARDG?' · Grund '+grundTxt(k):'')+(pflTxt(k)?' · '+pflTxt(k):'');t.style.display='block';clearTimeout(tiefenTipp.t);tiefenTipp.t=setTimeout(()=>t.style.display='none',3800);
 }
-function fiNachLake(){flow=null;FIMG=null;FI.res=null;fiReset();if($('lyFish').checked&&activeTab!=='sch')fiBerechne();else fiSync();if(PL.on)plBerechne();else plSync()}
+function fiNachLake(){try{agUI()}catch(e){}AG.key='';flow=null;FIMG=null;FI.res=null;fiReset();if($('lyFish').checked&&activeTab!=='sch')fiBerechne();else fiSync();if(PL.on)plBerechne();else plSync()}
 
 // ---------- Plankton, Schwebstoffe und Nahrungskette ----------
 // Zwei Wasserschichten mit eigener Strömung: Oberfläche (Winddrift, mit dem Wind) und Rückstrom darunter (gegen den Wind).

@@ -260,6 +260,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
     <label><input type="checkbox" id="lyPl"> Plankton</label>
     <label><input type="checkbox" id="lyGrund"> Bodenhärte</label>
     <label><input type="checkbox" id="lySed"> Schlammauflage</label>
+    <label><input type="checkbox" id="lyLang"> Schaumstreifen &amp; Lee-Wirbel (Müll-Hotspots)</label>
     <label><input type="checkbox" id="lyPfl"> Pflanzen &amp; Stege</label>
     <div class="lyg">Eigene Daten</div>
     <label><input type="checkbox" id="lyFang" checked> Fangbuch</label>
@@ -300,7 +301,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <p class="hint" id="matHint"></p>
    <h2>Zeitraum und Wind</h2>
    <div class="seg" id="zeitSeg">
-    <button data-z="rueck" class="on">Letzte Stunden</button><button data-z="vor">Vorhersage</button><button data-z="frei">Eigener Zeitraum</button><button data-z="hand">Wind von Hand</button>
+    <button data-z="um">−6 h bis +6 h</button><button data-z="rueck" class="on">Letzte Stunden</button><button data-z="vor">Vorhersage</button><button data-z="frei">Eigener Zeitraum</button><button data-z="hand">Wind von Hand</button>
    </div>
    <div class="row" id="zRow">
     <div><label for="dauer">Dauer</label><select id="dauer"><option value="6">6 h</option><option value="12">12 h</option><option value="24" selected>24 h</option><option value="48">48 h</option><option value="72">72 h</option></select></div>
@@ -326,10 +327,16 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
     </div>
     <p class="hint">Windfaktor: Anteil der Windgeschwindigkeit, mit dem die Oberfläche treibt (üblich 2–4 %). Ablenkung: Oberflächenströmung läuft auf der Nordhalbkugel oft leicht rechts vom Wind.</p>
    </details>
+   <details>
+    <summary>Fachbegriffe kurz erklärt</summary>
+    <p class="hint"><b>Epilimnion</b> (Deckschicht): die warme, vom Wind durchmischte obere Wasserschicht. <b>Thermokline</b> (Sprungschicht): die Grenze, an der es nach unten schnell kälter wird. <b>Homothermie</b> (Vollzirkulation): im Frühjahr und Herbst ist der See überall gleich warm und mischt sich ganz durch.<br><b>Windschlupf / Windfaktor</b> (direkter Windanteil): wie viel Prozent der Windgeschwindigkeit ein Gegenstand direkt vom Wind mitbekommt. <b>Luv</b> (dem Wind zugewandt) und <b>Lee</b> (Windschatten). <b>Kehrwasser / Lee-Wirbel</b> (rückdrehender Wirbel): hinter Landzungen und in Buchten dreht das Wasser im Kreis. <b>Luv-Ufer</b> (Wind-Anlandung): das Ufer, auf das der Wind zuweht.<br><b>Langmuir-Zirkulation</b> (Wind-Wasserwalzen): ab etwa 6–8 kn Wind bilden Wind und Wellen lange, gegenläufig drehende Walzen in der Deckschicht, fast parallel zum Wind. <b>Konvergenzzone</b> (Zusammenfluss- und Absinklinie): wo zwei Walzen an der Oberfläche aufeinander zulaufen und abtauchen, sammeln sich Schaum und Treibgut zu Streifen. <b>Divergenzzone</b> (Auftriebslinie): dazwischen quillt sauberes Wasser auf. <b>Corioliskraft</b> (Ablenkung durch die Erdrotation): lenkt Strömung und Walzen auf der Nordhalbkugel leicht nach rechts. <b>Skimmer</b> (Oberflächen-Schleppnetz): Netz, das die obersten Zentimeter abschöpft.</p>
+   </details>
    <div class="stick"><button class="btn pri" id="run">Drift berechnen</button></div>
    <div class="msg" id="msg"></div>
+   <div class="kCard" id="skimTip" style="display:none;margin-top:8px"></div>
    <div id="chartw"><canvas id="chart"></canvas></div>
-   <div class="play"><button class="btn" id="playB" aria-label="Abspielen">▶</button><input type="range" id="tSl" min="0" max="0" value="0" aria-label="Zeitpunkt"><span id="tlab">–</span></div>
+   <div class="play"><button class="btn" id="playB" aria-label="Abspielen">▶</button><button class="btn" id="stepZ" aria-label="Einen Schritt zurück">‹</button><input type="range" id="tSl" min="0" max="0" value="0" aria-label="Zeitpunkt"><button class="btn" id="stepV" aria-label="Einen Schritt vor">›</button></div>
+   <div class="play" style="margin-top:4px"><span id="tlab" style="flex:1;font-weight:600">–</span><button class="btn" id="jetztB" style="display:none">Jetzt</button><select id="playV" aria-label="Abspieltempo" style="width:auto"><option value="400">sehr langsam</option><option value="180">langsam</option><option value="70" selected>normal</option><option value="30">schnell</option><option value="12">sehr schnell</option></select></div>
   </section>
   <section class="pg" id="p-fis">
    <h2>Welche Fische, wo und wie groß?</h2>
@@ -412,7 +419,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 51)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 53)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -728,9 +735,10 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <form id="obsForm" style="display:none">
     <p class="hint" id="obsPos"></p>
     <div class="row">
-     <div><label for="oTyp">Was?</label><select id="oTyp"><optgroup label="Treibgut"><option>Blaualgen</option><option>Schaum</option><option>Laub/Pollen</option><option>Müll/Treibgut</option><option>Ölfilm</option></optgroup><optgroup label="Fisch und Natur"><option>Raubfisch jagt</option><option>Kleinfischschwarm</option><option>Vögel jagen</option><option>Fisch springt</option><option>Krautfeld</option><option>Schilf</option><option>Seerosen</option><option>Totholz/Steine</option></optgroup><optgroup label="Wasser und Grund"><option>Grundwasser (kalt)</option><option>Eisenocker (rostig)</option><option>Muscheln (an Kette/Stein)</option><option>Armleuchteralgen</option><option>Blutegel</option></optgroup><option>Sonstiges</option></select></div>
+     <div><label for="oTyp">Was?</label><select id="oTyp"><optgroup label="Treibgut"><option>Blaualgen</option><option>Schaum</option><option>Laub/Pollen</option><option>Müll/Treibgut</option><option>Ölfilm</option></optgroup><optgroup label="Fisch und Natur"><option>Raubfisch jagt</option><option>Kleinfischschwarm</option><option>Vögel jagen</option><option>Fisch springt</option><option>Krautfeld</option><option>Schilf</option><option>Seerosen</option><option>Totholz/Steine</option></optgroup><optgroup label="Treibgut / Müll-Check"><option>Langmuir-Schaumstreifen (Windstreifen)</option><option>Lee-Wirbel (Kehrwasser im Windschatten)</option><option>Luv-Ufer (Wind-Anlandung)</option></optgroup><optgroup label="Wasser und Grund"><option>Grundwasser (kalt)</option><option>Eisenocker (rostig)</option><option>Muscheln (an Kette/Stein)</option><option>Armleuchteralgen</option><option>Blutegel</option></optgroup><option>Sonstiges</option></select></div>
      <div><label for="oSt">Menge</label><select id="oSt"><option value="1">wenig</option><option value="2" selected>deutlich</option><option value="3">viel</option></select></div>
     </div>
+    <div id="oFundW" style="display:none"><label for="oFund">Fundart</label><select id="oFund"><option>Tüten/Folien</option><option>Makroplastik / Großmüll</option><option>Mikroplastik / Schaum</option><option>Angelmüll</option><option>Sauber / Kein Fund</option></select></div>
     <label for="oZeit">Zeitpunkt</label><input type="datetime-local" id="oZeit">
     <label for="oNote">Notiz</label><textarea id="oNote" placeholder="z. B. grüner Streifen am Steg, ca. 5 m breit"></textarea>
     <div class="row"><button class="btn" type="button" id="oAbb">Abbrechen</button><button class="btn" type="submit" style="background:var(--alge);color:#fff;border-color:var(--alge)">Speichern</button></div>
@@ -964,6 +972,7 @@ const MAT={
  algen:{n:'Blaualgen',c:3.0,pb:0.8,col:'#3f9b2a',hint:'Cyanobakterien. Blühen meist bei Wassertemperaturen über etwa 18 °C. Bei viel Wind mischen sie sich in die Tiefe, bei Flaute steigen sie auf. '+(SEE_ID==='cospudener'?'Im Cospudener See sind sie selten: Das Badegewässerprofil führt ihn als nährstoffarm ohne Cyanobakterien-Gefahr.':SEE_ID==='eilenburg'?'Die Kiesgrube Eilenburg ist ein klarer Badesee mit sehr guter Badewasserqualität, Blüten sind dort selten.':(SEE.flach||/elster|lindenau/.test(SEE.datei||'')?'Flache, nährstoffreiche Gewässer wie dieses neigen im Hochsommer eher zu Blüten – auf grünliche Schlieren am Leeufer achten.':'Wie oft es hier blüht, hängt vom Nährstoffgehalt ab – aktuelle Badewasser-Hinweise beachten.'))},
  laub:{n:'Laub / Pollen / Schaum',c:3.0,pb:0.85,col:'#b5822b',hint:'Pollenteppiche im Frühjahr, Laub im Herbst, Schaum nach Starkwind. Liegen flach auf und treiben mit etwa 3 % des Windes.'},
  plastik:{n:'Plastik / Treibgut',c:4.0,pb:0.6,col:'#d0477a',hint:'Flaschen, Folien, Holz. Ragen aus dem Wasser und treiben schneller. Am Ufer werden sie teils wieder abgespült.'},
+ schwebend:{n:'Schwebendes Treibgut (Tüten / Folien in 10–30 cm Tiefe)',c:0.9,pb:0.25,col:'#e07b22',hint:'Tüten, Folien und Lappen schweben knapp unter der Oberfläche im Epilimnion (der warmen, vom Wind durchmischten oberen Wasserschicht). Der Wind packt sie kaum direkt – Windschlupf (direkter Windanteil) nur 0,5–1,2 %. Sie folgen vor allem der Oberflächenströmung: Im Lee (Windschatten) hinter Landzungen und in geschützten Buchten fangen Kehrwasser (rückdrehende Wirbel) sie ein, dort kreisen sie statt anzulanden. Auf dem offenen See ziehen Langmuir-Walzen (gegenläufige Wind-Wasserwalzen) sie ab etwa 6–8 kn Wind in lange Streifen.'},
  oel:{n:'Öl- / Kraftstofffilm',c:3.5,pb:0.9,col:'#5b4a8a',hint:'Dünner Film von Motoren oder Tankstellen. Breitet sich aus und haftet am Ufer und an Schilf.'}
 };
 const ST=Object.assign({mat:'algen',zeit:'rueck',seed:'see',dauer:24,hKn:10,hDir:240,defl:0,K:0.15,N:3000,laufend:false,pkt:null},LS.get('st',{}));
@@ -1112,7 +1121,7 @@ function windAt(w,t){const T=w.t;let i=0;while(i<T.length-2&&T[i+1]<t)i++;const 
 // ---------- Simulation ----------
 function simuliere(cfg,w){
  const R=rng(cfg.seed||12345),gauss=()=>{let u=0,v=0;while(u===0)u=R();v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
- const M=MAT[cfg.mat],N=cfg.N,dt=60,steps=Math.round((cfg.t1-cfg.t0)/1000/dt),snapEvery=10;
+ const M=MAT[cfg.mat],N=cfg.N,dt=60,steps=Math.round((cfg.t1-cfg.t0)/1000/dt),snapEvery=cfg.snapEvery||10;
  const x=new Float32Array(N),y=new Float32Array(N),st=new Int8Array(N).fill(-1),sg=new Int16Array(N).fill(-1);
  const seedOne=i=>{
   if(cfg.pkt){for(let k=0;k<50;k++){const a=R()*2*Math.PI,rr=Math.sqrt(R())*30;const px=cfg.pkt[0]+Math.cos(a)*rr,py=cfg.pkt[1]+Math.sin(a)*rr;if(isWater(px,py)){x[i]=px;y[i]=py;st[i]=0;return}}x[i]=cfg.pkt[0];y[i]=cfg.pkt[1];st[i]=isWater(x[i],y[i])?0:-1;return}
@@ -1123,6 +1132,8 @@ function simuliere(cfg,w){
  const relPer=cfg.pkt&&cfg.laufend?N/steps:0;let relAcc=0;
  const sig=Math.sqrt(2*cfg.K*dt),cf=M.c/100,tau=1800;
  const snaps=[],nS=segs.length,segCnt=new Uint16Array(nS);
+ // schwebendes Treibgut: horizontale Oberflächenströmung + Scherströmung der Deckschicht (~1,2 % des Windes, ~15° rechts); Lee-Wirbel; Langmuir-Streifen
+ const susp=cfg.mat==='schwebend',hL=langH(cfg.t0),WI=wetIndex();let lsD=-1,lsU=-1,LZ=null,LP=null,SF=null,sfS=0;const ZR0=ZR.R?ZR.R:null;
  const snap=t=>snaps.push({t,x:x.slice(),y:y.slice(),st:st.slice(),seg:segCnt.slice(),rel:released});
  snap(cfg.t0);
  const windT=[];
@@ -1131,20 +1142,63 @@ function simuliere(cfg,w){
   if(relPer){relAcc+=relPer;while(relAcc>=1&&released<N){seedOne(released);released++;relAcc--}}
   const F=shelter(Math.round(W.d/5)%72);
   const ang=(W.d+180+cfg.defl)*DEG,dx0=Math.sin(ang)*dt,dy0=Math.cos(ang)*dt;
+  if(W.d!==lsD||Math.abs(W.u-lsU)>.3){lsD=W.d;lsU=W.u;LZ=leeZonen(W.d);LP=langPar(W.u,W.d,hL);if(susp){SF=stroemFeld(W.d);sfS=(Math.min(W.u,20)/(10/1.943844))**2}}
+  const aS=(W.d+180+15)*DEG,sx0=Math.sin(aS)*.008*W.u,sy0=Math.cos(aS)*.008*W.u;
   let phi=1;if(cfg.mat==='algen')phi=W.u<3?1:W.u>6?0.05:1-0.95*(W.u-3)/3;
   for(let i=0;i<N;i++){
    const s0=st[i];if(s0<0||s0===1)continue;
    if(cfg.mat==='algen'){if(s0===0&&R()<dt/tau*(1-phi))st[i]=2;else if(s0===2&&R()<dt/tau*phi)st[i]=0}
    const sub=st[i]===2;
    const gi=gIdx(x[i],y[i]),f=gi<0?1:F[gi],sp=cf*W.u*f*(sub?0.03:1);
-   const nx=x[i]+dx0*sp+gauss()*sig*(sub?0.5:1),ny=y[i]+dy0*sp+gauss()*sig*(sub?0.5:1);
+   let ex2=0,ey2=0,spL=1;if(!sub){const inL=LZ&&gi>=0&&LZ.z[gi]>=0;if(inL&&susp)spL=.3; // im Kehrwasser bestimmt der Wirbel, nicht der Wind
+    if(susp){const q=gi>=0?WI.id[gi]:-1,kf=inL?.3:1,ks=inL?.2:1;if(q>=0&&SF&&ZR.R){ex2+=(ZR.R[0][q]+sfS*SF.du[q])*dt*kf;ey2+=(ZR.R[1][q]+sfS*SF.dv[q])*dt*kf}ex2+=sx0*f*dt*ks;ey2+=sy0*f*dt*ks}
+    const lv=leeVel(LZ,x[i],y[i],W.u);if(lv){const kL=susp?1:.5;ex2+=lv[0]*dt*kL;ey2+=lv[1]*dt*kL}
+    const ls=LP?langStep(LP,x[i],y[i],t,dt,langOffen(LZ,F,gi)):null;if(ls){ex2+=ls[0];ey2+=ls[1]}}
+   const sgL=sub?0.5:spL<1?.5:1,nx=x[i]+dx0*sp*spL+ex2+gauss()*sig*sgL,ny=y[i]+dy0*sp*spL+ey2+gauss()*sig*sgL;
    if(isWater(nx,ny)){x[i]=nx;y[i]=ny}
-   else if(!sub&&R()<M.pb){st[i]=1;const k=naechsterSeg(nx,ny)[0];sg[i]=k;segCnt[k]++;x[i]=nx;y[i]=ny}
+   else if(!sub&&R()<M.pb*(LZ&&gi>=0&&LZ.z[gi]>=0?(susp?.08:.3):1)){st[i]=1;const k=naechsterSeg(nx,ny)[0];sg[i]=k;segCnt[k]++;x[i]=nx;y[i]=ny}
   }
   if((s+1)%snapEvery===0||s===steps-1)snap(t+dt*1000);
  }
  return{cfg,snaps,segCnt,sg,N,released,w};
 }
+
+// ---------- Langmuir-Zirkulation (Wind-Wasserwalzen) und Lee-Wirbel (Kehrwasser im Windschatten) ----------
+// Epilimnion = warme, winddurchmischte Deckschicht; Thermokline = Sprungschicht; Homothermie = Vollzirkulation, überall gleich warm.
+// Konvergenzzone = Zusammenfluss- und Absinklinie zweier Walzen: dort sammeln sich Schaum und Treibgut zu Streifen.
+function langH(t){try{const L=lake1&&lake1.rec;if(L&&L.length){let b=L[0],bd=1e18;for(const r of L){const d=Math.abs(r.t-t);if(d<bd){bd=d;b=r}}if(b.th!=null)return Math.max(2,b.th)}}catch(_){}
+ let zm=20;try{zm=hypso().zmax||20}catch(_){}return Math.min(20,Math.max(3,zm*.5))} // ohne Sprungschicht: Homothermie, Walzen reichen tiefer
+// Walzen-Geometrie: Achse ≈ Windrichtung, durch die Corioliskraft (Erdrotation) ~12° nach rechts versetzt; Streifenabstand ≈ 2,5 × Sprungschichttiefe
+function langPar(W,dir,h){if(!(W>3))return null;const ramp=Math.min(1,(W-3)/2),L=Math.max(8,Math.min(60,2.5*h)),a=(dir+180+12)*DEG,ax=Math.sin(a),ay=Math.cos(a);
+ return{L,h,ax,ay,nx:ay,ny:-ax,Uc:.01*W*ramp,Uj:.005*W*ramp,kn:W*1.943844,dir}}
+function langPhase(P,x,y,t){const sA=x*P.ax+y*P.ay,q=x*P.nx+y*P.ny+.12*P.L*Math.sin(2*Math.PI*sA/(5*P.L));let ph=2*Math.PI*q/P.L-.6*Math.sin((t||0)/2.4e6);ph=((ph+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return ph}
+// Querversatz in die nächste Konvergenzlinie (exakte Lösung von dφ/dt = −k·sin φ, stabil auch bei großen Zeitschritten) + schnellerer Strahl längs der Streifen
+function langStep(P,x,y,t,dt,open){if(!P||open<=0)return null;const ph=langPhase(P,x,y,t),k=2*Math.PI*P.Uc*open/P.L,pn=2*Math.atan(Math.tan(ph/2)*Math.exp(-k*dt)),dq=(pn-ph)*P.L/(2*Math.PI),jt=P.Uj*open*Math.cos(ph)*Math.min(dt,600);
+ return[dq*P.nx+jt*P.ax,dq*P.ny+jt*P.ay]}
+// Lee-Zonen je Windrichtung: Windschatten durch Wald/Bebauung (shelter) oder hinter Landzungen (kurzer Fetch = Windwirklänge, seitlich daneben langer Fetch)
+const LEEC={};
+function leeZonen(dir){const b=Math.round(dir/10)%36;if(LEEC[b])return LEEC[b];const d=b*10,F=shelter(Math.round(d/5)%72),ux=Math.sin(d*DEG),uy=Math.cos(d*DEG),px=uy,py=-ux,{list}=wetIndex(),n=NX*NY;
+ const fetch=(x,y)=>{if(!isWater(x,y))return 0;let L=0;for(;L<1500;L+=20)if(!isWater(x+ux*L,y+uy*L))break;return L};
+ const lee=new Uint8Array(n),luv=new Uint8Array(n),f0a=new Float32Array(n);
+ for(const i of list){const x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,f0=fetch(x,y);f0a[i]=f0;
+  if(F[i]<.6)lee[i]=1;else if(f0<160){const f1=fetch(x+px*120,y+py*120),f2=fetch(x-px*120,y-py*120);if(Math.max(f1,f2)>3*f0+200)lee[i]=1}
+  if(f0>300&&!isWater(x-ux*25,y-uy*25))luv[i]=1} // Luv-Ufer: Wind-Anlandung am Ufer, auf das der Wind zuweht
+ const z=new Int16Array(n).fill(-1),Z=[],ex=-ux,ey=-uy;
+ for(const i0 of list){if(!lee[i0]||z[i0]>=0)continue;const st=[i0],cells=[];z[i0]=Z.length;while(st.length){const i=st.pop();cells.push(i);const c=i%NX,r=i/NX|0;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const cc=c+dc,rr=r+dr;if(cc<0||rr<0||cc>=NX||rr>=NY)continue;const j=rr*NX+cc;if(lee[j]&&z[j]<0&&cls[j]===8){z[j]=Z.length;st.push(j)}}}
+  if(cells.length<3){for(const i of cells)z[i]=-2;continue}
+  let cx=0,cy=0;for(const i of cells){cx+=X0+(i%NX+.5)*CS;cy+=Y0+((i/NX|0)+.5)*CS}cx/=cells.length;cy/=cells.length;
+  let ox=0,oy=0;for(const i of cells){const c=i%NX,r=i/NX|0;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=(r+dr)*NX+c+dc;if(j>=0&&j<n&&cls[j]===8&&!lee[j]){ox+=X0+(c+dc+.5)*CS-cx;oy+=Y0+(r+dr+.5)*CS-cy}}}
+  const sg=Math.sign(-oy*ex+ox*ey)||1; // Drehsinn: die zum offenen Wasser zeigende Seite läuft mit dem Wind
+  Z.push({cx,cy,R:Math.max(25,Math.sqrt(cells.length*CS*CS/Math.PI)),s:sg,n:cells.length})}
+ for(let i=0;i<n;i++)if(z[i]===-2)z[i]=-1;
+ return LEEC[b]={z,Z,luv,lee,f0:f0a,dir:d}}
+// Kehrwasser-Geschwindigkeit (m/s) an einer Stelle: Drehung um die Zonenmitte + leichter Sog zur Mitte (dort sammelt sich Treibgut)
+function leeVel(LZ,x,y,W){const gi=gIdx(x,y);if(gi<0||!LZ)return null;const zi=LZ.z[gi];if(zi<0)return null;const Q=LZ.Z[zi],rx=x-Q.cx,ry=y-Q.cy,d=Math.hypot(rx,ry)||1,f=Math.min(1,d/Q.R)*Math.exp(-Math.max(0,d-Q.R)/Q.R),vE=.012*W;
+ return[(-ry/d)*Q.s*vE*f-.35*vE*f*rx/d,(rx/d)*Q.s*vE*f-.35*vE*f*ry/d]}
+// Offenheit für Langmuir-Walzen: nicht im Windschatten, nicht zu flach
+function langOffen(LZ,F,gi){if(gi<0)return 0;if(LZ&&LZ.z[gi]>=0)return 0;const f=F?F[gi]:1;return Math.min(1,Math.max(0,(f-.5)/.25))*Math.min(1,Math.max(0,(dep[gi]-1)/3))}
+// Oberflächenströmung (horizontal) aus den Strömungsmustern je Windrichtung – ohne die laufende Strömungsanzeige zu verändern
+function stroemFeld(dir){const fs=flow;try{zrBasis();return zrD(dir)}finally{flow=fs}}
 // ---------- Karte ----------
 const cv=$('map'),cx=cv.getContext('2d');let VW=0,VH=0,DPR=1;
 const view={s:0.15,cx:8550,cy:10900};
@@ -1191,6 +1245,7 @@ function drawNow(){
  if($('lyLines').checked)zeichneKontur();
  zeichneGrund();
  zeichneSed();
+ try{zeichneLang()}catch(e){console.error(e)}
  zeichnePfl();
  zeichnePlankton();
  zeichneLangzeit();
@@ -1293,6 +1348,7 @@ function drawChart(){
  cg.fillStyle=ink;const ds=(t1-t0)/36e5>30?6:(t1-t0)/36e5>12?3:1;
  for(let t=Math.ceil(t0/(ds*36e5))*ds*36e5;t<=t1;t+=ds*36e5){const q=windAt(w,t),x=X(t);cg.save();cg.translate(x,10);cg.rotate((q.d+180)*DEG);cg.beginPath();cg.moveTo(0,-6);cg.lineTo(4,4);cg.lineTo(0,2);cg.lineTo(-4,4);cg.closePath();cg.fill();cg.restore()}
  if(sim){const x=X(sim.snaps[curSnap].t);cg.strokeStyle='#c8432b';cg.lineWidth=2;cg.beginPath();cg.moveTo(x,T-2);cg.lineTo(x,T+ph);cg.stroke()}
+ if(sim&&sim.tJetzt&&sim.tJetzt>sim.snaps[0].t&&sim.tJetzt<sim.snaps[sim.snaps.length-1].t){const x=X(sim.tJetzt);cg.save();cg.setLineDash([4,3]);cg.strokeStyle='rgba(60,80,90,.8)';cg.lineWidth=1.5;cg.beginPath();cg.moveTo(x,T-2);cg.lineTo(x,T+ph);cg.stroke();cg.restore();cg.fillStyle='rgba(60,80,90,.9)';cg.font='600 10px system-ui,sans-serif';cg.textAlign='center';cg.fillText('jetzt',x,T-4)}
 }
 // ---------- Bedienung ----------
 let activeTab='kurz';
@@ -1304,7 +1360,7 @@ function syncUI(){
  document.querySelectorAll('#matSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mat));$('matHint').textContent=MAT[ST.mat].hint;
  document.querySelectorAll('#zeitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.z===ST.zeit));
  document.querySelectorAll('#seedSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===ST.seed));
- $('startW').style.display=ST.zeit==='frei'?'block':'none';$('handRow').style.display=ST.zeit==='hand'?'grid':'none';$('pktRow').style.display=ST.seed==='pkt'?'block':'none';
+ $('startW').style.display=ST.zeit==='frei'?'block':'none';$('zRow').style.display=ST.zeit==='um'?'none':'';$('handRow').style.display=ST.zeit==='hand'?'grid':'none';$('pktRow').style.display=ST.seed==='pkt'?'block':'none';
  $('dauer').value=ST.dauer;$('hKn').value=ST.hKn;$('hDir').value=ST.hDir;$('fDefl').value=ST.defl;$('fK').value=ST.K;$('fN').value=ST.N;$('laufend').checked=ST.laufend;
  $('fWind').value=ST.cMat&&ST.cMat[ST.mat]!=null?ST.cMat[ST.mat]:MAT[ST.mat].c;
 }
@@ -1318,6 +1374,7 @@ $('dauer').onchange=()=>{ST.dauer=+$('dauer').value;save()};$('laufend').onchang
 const toLocalInput=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
 $('start').value=toLocalInput(Date.now()-48*36e5);
 function zeitraum(){const h=ST.dauer*36e5,now=Math.floor(Date.now()/6e5)*6e5;
+ if(ST.zeit==='um')return[now-6*36e5,now+6*36e5];
  if(ST.zeit==='rueck')return[now-h,now];if(ST.zeit==='vor')return[now,now+h];
  if(ST.zeit==='frei'){const s=Date.parse($('start').value);if(isNaN(s))throw new Error('Bitte einen Beginn wählen.');return[s,s+h]}
  return[now,now+h]}
@@ -1332,21 +1389,36 @@ async function rechne(){
   wind=w;
   await new Promise(r=>setTimeout(r,20));
   const M=Object.assign({},MAT[ST.mat]);
-  const cfg={mat:ST.mat,t0,t1,N:ST.N,K:ST.K,defl:ST.defl,pkt:ST.seed==='pkt'?ST.pkt:null,laufend:ST.seed==='pkt'&&ST.laufend,seed:12345};
+  const cfg={mat:ST.mat,t0,t1,N:ST.N,K:ST.K,defl:ST.defl,pkt:ST.seed==='pkt'?ST.pkt:null,laufend:ST.seed==='pkt'&&ST.laufend,seed:12345,snapEvery:ST.zeit==='um'?2:ST.dauer<=12?5:10};
   const cOld=MAT[ST.mat].c;MAT[ST.mat].c=ST.cMat&&ST.cMat[ST.mat]!=null?ST.cMat[ST.mat]:cOld;
   try{sim=simuliere(cfg,w)}finally{MAT[ST.mat].c=cOld}
   sim.cUsed=ST.cMat&&ST.cMat[ST.mat]!=null?ST.cMat[ST.mat]:cOld;
-  curSnap=sim.snaps.length-1;$('tSl').max=curSnap;$('tSl').value=curSnap;zeitLabel();
-  ergebnis();draw();drawChart();
+  sim.tJetzt=Date.now();curSnap=sim.snaps.length-1;if(ST.zeit==='um')curSnap=snapNahe(sim.tJetzt);$('tSl').max=sim.snaps.length-1;$('tSl').value=curSnap;zeitLabel();
+  ergebnis();skimmerTipp();draw();drawChart();
   $('hstat').textContent=MAT[ST.mat].n+' · '+fmtT(t1);
  }catch(e){zeigeMsg(e.message,true)}
  finally{$('run').disabled=false;$('busy').style.display='none'}
 }
 $('run').onclick=rechne;
-function zeitLabel(){if(!sim)return;const S=sim.snaps[curSnap];$('tlab').textContent=fmtT(S.t)}
-$('tSl').oninput=()=>{curSnap=+$('tSl').value;zeitLabel();draw();drawChart()};
-let playT=0;$('playB').onclick=()=>{if(!sim)return;if(playT){clearInterval(playT);playT=0;$('playB').textContent='▶';return}if(curSnap>=sim.snaps.length-1)curSnap=0;$('playB').textContent='❚❚';
- playT=setInterval(()=>{curSnap++;if(curSnap>=sim.snaps.length-1){curSnap=sim.snaps.length-1;clearInterval(playT);playT=0;$('playB').textContent='▶'}$('tSl').value=curSnap;zeitLabel();draw();drawChart()},matchMedia('(prefers-reduced-motion: reduce)').matches?250:70)};
+
+// Hinweis für das Oberflächen-Schleppnetz (Skimmer): wo und in welcher Richtung fahren
+function skimmerTipp(){const el=$('skimTip');if(!el||!sim)return;const S=sim.snaps[curSnap],W=windAt(sim.w,S.t),P=langPar(W.u,W.d,langH(S.t)),LZ=leeZonen(W.d),kn=Math.round(W.u*1.943844);
+ let inLee=0,frei=0;for(let i=0;i<S.x.length;i++){if(S.st[i]!==0)continue;frei++;const gi=gIdx(S.x[i],S.y[i]);if(gi>=0&&LZ.z[gi]>=0)inLee++}
+ const kurs=Math.round((W.d+180+12)%360),gl=Math.round((W.d+12)%360);
+ el.innerHTML=`<div class="kLab">Skimmer-Bahnen (Oberflächen-Schleppnetz)</div><p style="margin:4px 0">`+(P?`Bei ${kn} kn Wind bilden sich <b>Langmuir-Schaumstreifen</b> (Konvergenzzonen = Zusammenfluss- und Absinklinien der Wind-Wasserwalzen) im Abstand von etwa <b>${Math.round(P.L)} m</b> (≈ 2,5 × Sprungschicht-Tiefe von ${fmt1(P.h)} m). Fahr <b>längs der Streifen</b>, also Kurs ${kurs}° bzw. ${gl}° (Windrichtung, ~12° nach rechts versetzt durch die Corioliskraft), und setz von Streifen zu Streifen quer um. Ebene „Schaumstreifen &amp; Lee-Wirbel“ zeigt die Linien.`:`Bei ${kn} kn Wind entstehen kaum Langmuir-Streifen (erst ab etwa 6–8 kn). Treibgut sammelt sich dann eher im Lee (Windschatten) und am Luv-Ufer (Ufer, auf das der Wind zuweht).`)+
+  `</p><p style="margin:4px 0">${frei?`${Math.round(inLee/frei*100)} % der noch treibenden Teilchen kreisen in Lee-Wirbeln (Kehrwasser hinter Landzungen und in Buchten) – dort lohnt eine Runde im Kreis.`:''}</p>`;el.style.display='block'}
+function snapNahe(t){let bi=0,bd=1e18;sim.snaps.forEach((S,i)=>{const d=Math.abs(S.t-t);if(d<bd){bd=d;bi=i}});return bi}
+function zeitLabel(){if(!sim)return;const S=sim.snaps[curSnap],tj=sim.tJetzt||Date.now(),d=Math.round((S.t-tj)/6e4),hm=m=>`${Math.floor(Math.abs(m)/60)}:${String(Math.abs(m)%60).padStart(2,'0')} h`;
+ const rel=sim.tJetzt?(Math.abs(d)<1?' · jetzt':d<0?` · vor ${hm(d)}`:` · in ${hm(d)} (Vorhersage)`):'';$('tlab').textContent=fmtT(S.t)+rel;
+ const jb=$('jetztB');if(jb)jb.style.display=sim.tJetzt&&sim.snaps[0].t<tj&&sim.snaps[sim.snaps.length-1].t>tj?'':'none'}
+function zeigeSnap(i){if(!sim)return;curSnap=Math.max(0,Math.min(sim.snaps.length-1,i));$('tSl').value=curSnap;zeitLabel();try{skimmerTipp()}catch(_){}draw();drawChart()}
+$('tSl').oninput=()=>{curSnap=+$('tSl').value;zeitLabel();try{skimmerTipp()}catch(_){}draw();drawChart()};
+let playT=0;const playStop=()=>{clearTimeout(playT);playT=0;$('playB').textContent='▶'};
+$('playV').value=String(ST.playV||70);$('playV').onchange=()=>{ST.playV=+$('playV').value;save()};
+$('playB').onclick=()=>{if(!sim)return;if(playT){playStop();return}if(curSnap>=sim.snaps.length-1)curSnap=0;$('playB').textContent='❚❚';
+ const tick=()=>{if(curSnap>=sim.snaps.length-1){playStop();return}zeigeSnap(curSnap+1);playT=setTimeout(tick,Math.max(+$('playV').value||70,matchMedia('(prefers-reduced-motion: reduce)').matches?250:0))};playT=setTimeout(tick,10)};
+$('stepZ').onclick=()=>{playStop();zeigeSnap(curSnap-1)};$('stepV').onclick=()=>{playStop();zeigeSnap(curSnap+1)};
+$('jetztB').onclick=()=>{if(!sim)return;playStop();zeigeSnap(snapNahe(sim.tJetzt))};
 // ---------- Ergebnis ----------
 function auswertung(s){
  const S=s.snaps[s.snaps.length-1],by={};let bea=0;
@@ -1383,6 +1455,7 @@ const OBSCOL={'Blaualgen':'#3f9b2a','Schaum':'#9fb4ba','Laub/Pollen':'#b5822b','
 const OBSFISCH={'Raubfisch jagt':{r:160,f:1.9,raub:1},'Kleinfischschwarm':{r:150,f:1.7,raub:1,klein:1},'Vögel jagen':{r:200,f:1.5,raub:1},'Fisch springt':{r:110,f:1.3}};
 const OBSSTRU={'Krautfeld':'kraut','Schilf':'schilf','Seerosen':'seerosen','Totholz/Steine':'totholz','Armleuchteralgen':'kraut'};
 const OBSGRUND={'Grundwasser (kalt)':1,'Eisenocker (rostig)':1,'Muscheln (an Kette/Stein)':1,'Armleuchteralgen':1,'Blutegel':1};
+Object.assign(OBSCOL,{'Langmuir-Schaumstreifen (Windstreifen)':'#4aa3c8','Lee-Wirbel (Kehrwasser im Windschatten)':'#e07b22','Luv-Ufer (Wind-Anlandung)':'#d2283c'});
 Object.assign(OBSCOL,{'Grundwasser (kalt)':'#2f7fd1','Eisenocker (rostig)':'#b5571c','Muscheln (an Kette/Stein)':'#4a4a6a','Armleuchteralgen':'#3d9a6a','Blutegel':'#7a3b2e'});
 // Summe der eigenen Gewässer-Beobachtungen (Stärke 1–3) für das Ökomodell
 // Grundwasser-Einfluss je Zelle (0–1): Grundwasser stark, Eisenocker als Hinweis auf Austritt schwächer; flach am Ufer stärker
@@ -1408,6 +1481,8 @@ function vogelGet(){return LS.get('voegel',SEE_ID==='cospudener'?Object.fromEntr
 function obsGrund(){const g={gw:0,ock:0,mu:0,ch:0,eg:0};for(const o of OBS){const st=o.st||2;if(o.typ==='Grundwasser (kalt)')g.gw+=st;else if(o.typ==='Eisenocker (rostig)')g.ock+=st;else if(o.typ==='Muscheln (an Kette/Stein)')g.mu+=st;else if(o.typ==='Armleuchteralgen')g.ch+=st;else if(o.typ==='Blutegel')g.eg+=st}return g}
 Object.assign(OBSCOL,{'Raubfisch jagt':'#c8432b','Kleinfischschwarm':'#2e86c1','Vögel jagen':'#6b6b6b','Fisch springt':'#1f9f8f','Krautfeld':'#4f8f2f','Schilf':'#a08a3a','Seerosen':'#d06fa0','Totholz/Steine':'#6b4a2a'});
 function obsNeu(){ECO.R=null;try{if(tempFeld)bauTempFeld();if(activeTab==='ct')ctNeu()}catch(_){}FCELL=null;PFIMG=null;fiReset();if(typeof lzAgg!=='undefined')lzAgg.c=null;if(FI.res&&$('lyFish').checked)fiBerechne()}
+const OBSMUELL={'Langmuir-Schaumstreifen (Windstreifen)':1,'Lee-Wirbel (Kehrwasser im Windschatten)':1,'Luv-Ufer (Wind-Anlandung)':1};
+const FUNDMAT={'Tüten/Folien':'schwebend','Makroplastik / Großmüll':'plastik','Mikroplastik / Schaum':'laub','Angelmüll':'plastik','Sauber / Kein Fund':'schwebend'};
 const OBSMAT={'Blaualgen':'algen','Schaum':'laub','Laub/Pollen':'laub','Müll/Treibgut':'plastik','Ölfilm':'oel','Sonstiges':'plastik'};
 $('obsMap').onclick=()=>{setTapMode('obs','Tippe auf die Stelle der Beobachtung');karteZeigen()};
 $('obsGps').onclick=()=>{if(!navigator.geolocation){alertBox('Dein Gerät bietet kein GPS an.');return}$('obsGps').disabled=true;
@@ -1417,14 +1492,15 @@ $('obsGps').onclick=()=>{if(!navigator.geolocation){alertBox('Dein Gerät bietet
 function alertBox(t){const l=$('obsList');l.insertAdjacentHTML('afterbegin',`<div class="msg err" style="display:block">${esc(t)}</div>`);setTimeout(()=>{const m=l.querySelector('.msg');m&&m.remove()},6000)}
 function neueObs(x,y,quelle){pendObs={x,y,quelle};const [ns,d]=naechsterSeg(x,y);$('obsPos').textContent=`Stelle: ${segs[ns].n}${d>60?' (auf dem Wasser, '+Math.round(d)+' m vom Ufer)':''} · ${quelle}`;$('oZeit').value=toLocalInput(Date.now());$('oNote').value='';$('obsForm').style.display='block';
  document.querySelector('.tabs button[data-p=beo]').click();if(innerWidth<=820)$('obsForm').scrollIntoView({behavior:'smooth'});draw()}
+$('oTyp').addEventListener('change',()=>{$('oFundW').style.display=OBSMUELL[$('oTyp').value]?'block':'none'});
 $('oAbb').onclick=()=>{pendObs=null;$('obsForm').style.display='none';draw()};
 $('obsForm').onsubmit=e=>{e.preventDefault();if(!pendObs)return;const t=Date.parse($('oZeit').value)||Date.now();
- OBS.unshift({id:Date.now().toString(36),t,typ:$('oTyp').value,st:+$('oSt').value,x:Math.round(pendObs.x*10)/10,y:Math.round(pendObs.y*10)/10,note:$('oNote').value.trim(),quelle:pendObs.quelle});
+ const tyM=OBSMUELL[$('oTyp').value];OBS.unshift({id:Date.now().toString(36),t,typ:$('oTyp').value,fund:tyM?$('oFund').value:undefined,st:+$('oSt').value,x:Math.round(pendObs.x*10)/10,y:Math.round(pendObs.y*10)/10,note:$('oNote').value.trim(),quelle:pendObs.quelle});
  LS.set('obs',OBS);pendObs=null;$('obsForm').style.display='none';obsNeu();zeigeObs();draw()};
 function zeigeObs(){
  const l=$('obsList');if(!OBS.length){l.innerHTML='<p class="hint">Noch keine Beobachtungen.</p>';return}
  const stx=['','wenig','deutlich','viel'];
- l.innerHTML=OBS.map(o=>{const [ns]=naechsterSeg(o.x,o.y);return`<div class="obs" data-id="${esc(o.id)}"><b style="color:${OBSCOL[o.typ]||'inherit'}">${esc(o.typ)}</b> · ${esc(stx[o.st]||'')} · ${esc(segs[ns].n)}<br><span class="res">${esc(fmtT(o.t))}${o.note?' · '+esc(o.note):''}</span>${o.check?`<div class="res"><b>Modell:</b> ${esc(o.check)}</div>`:''}<div class="a">${OBSFISCH[o.typ]||OBSSTRU[o.typ]||OBSGRUND[o.typ]?'':'<button class="btn" data-a="chk">Mit Modell prüfen</button>'}<button class="btn" data-a="zeig">Auf Karte</button><button class="btn" data-a="del">Löschen</button></div></div>`}).join('');
+ l.innerHTML=OBS.map(o=>{const [ns]=naechsterSeg(o.x,o.y);return`<div class="obs" data-id="${esc(o.id)}"><b style="color:${OBSCOL[o.typ]||'inherit'}">${esc(o.typ)}</b>${o.fund?' · '+esc(o.fund):''} · ${esc(stx[o.st]||'')} · ${esc(segs[ns].n)}<br><span class="res">${esc(fmtT(o.t))}${o.note?' · '+esc(o.note):''}</span>${o.check?`<div class="res"><b>Modell:</b> ${esc(o.check)}</div>`:''}<div class="a">${OBSFISCH[o.typ]||OBSSTRU[o.typ]||OBSGRUND[o.typ]?'':'<button class="btn" data-a="chk">Mit Modell prüfen</button>'}<button class="btn" data-a="zeig">Auf Karte</button><button class="btn" data-a="del">Löschen</button></div></div>`}).join('');
 }
 $('obsList').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.obs').dataset.id,o=OBS.find(q=>q.id===id);if(!o)return;
  if(b.dataset.a==='del'){if(b.dataset.sure){OBS=OBS.filter(q=>q!==o);LS.set('obs',OBS);obsNeu();zeigeObs();draw()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?'}return}
@@ -1432,7 +1508,7 @@ $('obsList').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)
  if(b.dataset.a==='chk'){b.disabled=true;b.textContent='Rechne …';try{o.check=await pruefeObs(o);LS.set('obs',OBS)}catch(err){o.check='nicht möglich: '+err.message}zeigeObs()}
 };
 async function pruefeObs(o){
- if(OBSFISCH[o.typ]||OBSSTRU[o.typ]||OBSGRUND[o.typ])return;const t1=o.t,t0=t1-24*36e5,w=await holeWind(t0,t1);const mat=OBSMAT[o.typ]||'plastik';
+ if(OBSFISCH[o.typ]||OBSSTRU[o.typ]||OBSGRUND[o.typ])return;const t1=o.t,t0=t1-24*36e5,w=await holeWind(t0,t1);const mat=OBSMUELL[o.typ]?(FUNDMAT[o.fund]||'schwebend'):(OBSMAT[o.typ]||'plastik');
  const s=simuliere({mat,t0,t1,N:3000,K:0.15,defl:ST.defl,pkt:null,laufend:false,seed:777},w);const S=s.snaps[s.snaps.length-1];
  const [ns,d]=naechsterSeg(o.x,o.y);
  if(d<=60){
@@ -1548,15 +1624,18 @@ function flStep(){
  if(ZR.an)zrFrame();
  const fsm=FS&&fsAn()&&!ZR.an;if(fsm&&FL.farbe!=='tempo'&&FL.farbe!=='herkunft'){FL.farbe='herkunft'}
  const dt=fsm?Math.max(2,FL.zr*1.5):FL.bild?Math.max(FL.zr*60,Math.min(30000,2.6/(view.s*Math.max(.002,ZR.an?ZR.vF:(flow.p95||.02))))):FL.zr*60,W=flow.W,F=flow.F,a=(FL.dir+180)*DEG,ex=Math.sin(a),ey=Math.cos(a),surf=FL.ebene==='oben',sig=Math.sqrt(2*0.03*dt)*(FL.bild?.2:1),rw=Math.sqrt(12),nDr=FL.bild?Math.max(400,Math.round(wetIndex().list.length*CS*CS*view.s*view.s/45)):1e9;
+ const lgOn=(surf||FL.bild)&&!fsm,lgZ=lgOn?leeZonen(FL.dir):null,lgP=lgOn?langPar(W,FL.dir,flHeff()||langH(Date.now())):null;
  const n=FP.x.length;fxc.setTransform(DPR,0,0,DPR,0,0);
  fxc.globalCompositeOperation='destination-out';fxc.fillStyle=FL.bild?'rgba(0,0,0,.04)':'rgba(0,0,0,.10)';fxc.fillRect(0,0,VW,VH);fxc.globalCompositeOperation='source-over';
  fxc.lineWidth=1.3;const groups={};
  const bmA=FL.bild&&!fsm;for(let i=0;i<n;i++){if(FP.st[i]){if(bmA)FP.st[i]=0;else continue}const x0=FP.x[i],y0=FP.y[i];
   let [u1,v1]=velAt(x0,y0);let [u2,v2]=velAt(x0+u1*dt/2,y0+v1*dt/2);
   let wx=0,wy=0;if(surf){const gi=gIdx(x0,y0),f=gi<0?1:F[gi];wx=ex*0.03*W*f;wy=ey*0.03*W*f}
+  if(lgOn){const lv=leeVel(lgZ,x0,y0,W);if(lv){wx+=lv[0];wy+=lv[1]}}
   let tb=sig;if(fsm){const k=fsZelle(x0,y0);tb=k>=0?Math.sqrt(2*FS.K[k]*dt):.5;if(k>=0&&FS.sink[k]&&FP.R()<.2){const q=fsQuelle(FP.R);FP.x[i]=q[0];FP.y[i]=q[1];FP.c[i]=q[2];continue}if(FP.R()<.002){const q=fsQuelle(FP.R);FP.x[i]=q[0];FP.y[i]=q[1];FP.c[i]=q[2];continue}}
   const bm=FL.bild&&!fsm;let dtp=dt;if(bm){const v0=Math.hypot(u1+wx,v1+wy),vm=Math.hypot(u2+wx,v2+wy),vx=Math.max(v0,vm,1e-5);dtp=Math.min(dt,CS*.6/vx);if(dtp<dt){[u2,v2]=velAt(x0+u1*dtp/2,y0+v1*dtp/2)}}
-  const nx=x0+(u2+(fsm?wx*.3:wx))*dtp+(FP.R()-.5)*tb*rw,ny=y0+(v2+(fsm?wy*.3:wy))*dtp+(FP.R()-.5)*tb*rw;
+  let lgx=0,lgy=0;if(lgOn&&lgP){const gi=gIdx(x0,y0),ls=langStep(lgP,x0,y0,FP.t*1000,dtp,langOffen(lgZ,F,gi));if(ls){lgx=ls[0];lgy=ls[1]}}
+  const nx=x0+(u2+(fsm?wx*.3:wx))*dtp+lgx+(FP.R()-.5)*tb*rw,ny=y0+(v2+(fsm?wy*.3:wy))*dtp+lgy+(FP.R()-.5)*tb*rw;
   if(isWater(nx,ny)&&!(fsm&&fsZelle(nx,ny)<0&&fsZelle(x0,y0)>=0)){FP.x[i]=nx;FP.y[i]=ny}
   else if(bm){if(FP.st2===undefined)FP.st2=new Uint8Array(n);if(++FP.st2[i]>2||surf){FP.st2[i]=0;for(let t=0;t<30;t++){const px=MK.x0+FP.R()*MK.nx*MK.cs,py=MK.y0+FP.R()*MK.ny*MK.cs;if(isWater(px,py)){FP.x[i]=px;FP.y[i]=py;break}}}continue}
   else if(surf&&!fsm){FP.st[i]=1;continue}else continue;
@@ -1899,6 +1978,22 @@ function ctMalen(o){o=o||{};const G=o.G||CT.G,cv3=o.cv?$(o.cv):$('ctCv'),haupt=!
   // Auf- und Abtrieb an den Ufern
   let a0=-1,a1=-1;for(let k=0;k<G.NC;k++)if(G.cols[k].b>1){if(a0<0)a0=k;a1=k}const vp=(k,auf)=>{const x=X(k),b=G.cols[k].b,y0=Y(Math.min(.6,b*.2)),y1=Y(Math.min(b*.8,5));if(x<ml||x>ml+pw)return;c.strokeStyle=auf?'#7fd8ff':'#ffd27f';c.fillStyle=c.strokeStyle;c.lineWidth=2;c.beginPath();c.moveTo(x,auf?y1:y0);c.lineTo(x,auf?y0:y1);c.stroke();const yt=auf?y0:y1,sg=auf?1:-1;c.beginPath();c.moveTo(x,yt);c.lineTo(x-4,yt+sg*6);c.lineTo(x+4,yt+sg*6);c.closePath();c.fill();c.font='600 10px system-ui,sans-serif';c.textAlign='center';c.fillText(auf?'Auftrieb':'Abtrieb',x,auf?y1+12:y1+12)};
   if(a0>=0&&a1>a0+10){const kA=Math.min(a1,a0+Math.round(25/ds)),kB=Math.max(a0,a1-Math.round(25/ds)),uA=G.Ua[kA]+G.Sd[kA],uB=G.Ua[kB]+G.Sd[kB];if(Math.abs(uA)>mx*.15)vp(kA,uA>0);if(Math.abs(uB)>mx*.15)vp(kB,uB<0)}}
+ // Langmuir-Walzen (gegenläufige Wind-Wasserwalzen) in der Deckschicht (Epilimnion): ▼ = Konvergenz (Schaumstreifen, Wasser taucht ab), ▲ = Divergenz (Auftrieb)
+ if(CT.lay.str&&G.W>3){const LZ=leeZonen(G.wdir),Fs=shelter(Math.round(G.wdir/5)%72),P=langPar(G.W,G.wdir,G.th||langH(Date.now()));
+  if(P){const tt=G.t||CT.t||Date.now(),phs=[];for(let k=k0;k<=k1;k++){const C=G.cols[k];phs.push(C.b>1.5&&C.gi>=0&&langOffen(LZ,Fs,C.gi)>.3?langPhase(P,C.x,C.y,tt):null)}
+   const mk=[];for(let k=k0+1;k<=k1;k++){const a=phs[k-k0-1],b=phs[k-k0];if(a==null||b==null){if(a!=null||b!=null)mk.push({k:k-.5,t:'x'});continue}
+    if(Math.abs(b-a)>Math.PI)mk.push({k:k-.5,t:'d'});else if(a<0&&b>=0||a>=0&&b<0){const f=a/(a-b);mk.push({k:k-1+f,t:'c'})}}
+   const Xf=kf=>ml+(kf*ds-OFF)*V.hpx;let nR=0;c.save();c.beginPath();c.rect(ml,mt,pw,hgt-mt-mb);c.clip();
+   for(let i=0;i<mk.length-1;i++){const A=mk[i],B=mk[i+1];if(A.t==='x'||B.t==='x'||A.t===B.t)continue;const xa=Xf(A.k),xb=Xf(B.k);if(Math.abs(xb-xa)<7)continue;
+    const km=Math.round((A.k+B.k)/2),bL=G.cols[Math.max(0,Math.min(G.NC-1,km))].b,hm=Math.min(bL*.9,P.h*.9,ctCl(P.L*.45,2,30)),yc=Y(hm/2),ry=Math.max(3,(Y(hm)-Y(0))/2-1),rx=Math.abs(xb-xa)/2-1.5,xc=(xa+xb)/2;
+    // Oberfläche läuft von der Divergenz (d) zur Konvergenz (c), taucht dort ab und kehrt unten zurück
+    const toC=(B.t==='c')?(xb>xa?1:-1):(xa>xb?1:-1),ccw=toC<0;c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.3;c.beginPath();c.ellipse(xc,yc,rx,ry,0,0,6.283);c.stroke();
+    const ay=yc-ry,ax=xc;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.moveTo(ax+toC*5,ay);c.lineTo(ax-toC*2,ay-3.5);c.lineTo(ax-toC*2,ay+3.5);c.closePath();c.fill();
+    c.beginPath();c.moveTo(ax-toC*5,yc+ry);c.lineTo(ax+toC*2,yc+ry-3.5);c.lineTo(ax+toC*2,yc+ry+3.5);c.closePath();c.fill();nR++}
+   for(const M of mk){if(M.t==='x')continue;const x=Xf(M.k);if(x<ml||x>ml+pw)continue;if(M.t==='c'){c.fillStyle='#fff';for(let j=-1;j<=1;j++){c.beginPath();c.arc(x+j*3,Y(0)+2,1.8,0,6.283);c.fill()}c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.moveTo(x,Y(0)+11);c.lineTo(x-3.5,Y(0)+5);c.lineTo(x+3.5,Y(0)+5);c.closePath();c.fill()}
+    else{c.fillStyle='rgba(150,220,255,.85)';c.beginPath();c.moveTo(x,Y(0)+4);c.lineTo(x-3,Y(0)+9);c.lineTo(x+3,Y(0)+9);c.closePath();c.fill()}}
+   c.restore();
+   if(haupt){c.fillStyle='rgba(255,255,255,.92)';c.font='600 10.5px system-ui,sans-serif';c.textAlign='left';c.fillText(nR?`Langmuir-Walzen (Wind-Wasserwalzen) · Streifenabstand ≈ ${Math.round(P.L)} m · ▼ Schaumstreifen (Konvergenz)`:`Langmuir-Walzen ≈ ${Math.round(P.L)} m Abstand – Schnitt läuft fast längs der Walzen`,ml+4,mt+12)}}}
  // Badegäste
  if(G.ba>.03){c.fillStyle='#fff';c.strokeStyle='rgba(10,40,60,.8)';c.lineWidth=1;const st2=Math.max(1,Math.round(7/(ds*V.hpx)));for(let k=k0;k<=k1;k+=st2){const v=G.bd[k];if(v>.15&&((k*7)%11)/11<v){c.beginPath();c.arc(X(k),Y(0)+2,2.3,0,6.283);c.fill();c.stroke()}}}
  // Fische
@@ -2108,6 +2203,27 @@ function sedRechne(){const e=entst(),key=SEE_ID+'|'+e.j+'|'+SC.troph+'|'+NX;if(S
  for(const i of list){const v=ctCl(d[i]/Math.max(.1,mx),0,1);if(v<.02)continue;const rr=(i/NX)|0,cc=i%NX,o=((NY-1-rr)*NX+cc)*4;D[o]=Math.round(200-90*v);D[o+1]=Math.round(150-95*v);D[o+2]=Math.round(90-60*v);D[o+3]=Math.round(60+170*v)}
  c.putImageData(im,0,0);Object.assign(SED,{key,d,r,img:cv,mx,Y,e});return SED}
 function sedAt(x,y){const S=sedRechne(),gi=gIdx(x,y);return gi>=0&&dep[gi]>0?{cm:S.d[gi],mm:S.r[gi],Y:S.Y}:null}
+
+// Kartenebene „Schaumstreifen & Lee-Wirbel“: Langmuir-Konvergenzlinien (weiß), Kehrwasser im Windschatten (orange mit Drehpfeil), Luv-Ufer mit Wind-Anlandung (rot)
+function langWind(){try{if((activeTab==='sim'||activeTab==='erg')&&sim){const t=sim.snaps[curSnap].t,W=windAt(sim.w,t);return{u:W.u,d:W.d,t}}
+ if(activeTab==='str'&&flow)return{u:flow.W,d:FL.dir,t:Date.now()};if(SZ&&SZ.an){const w=szWind();if(w)return{u:w.u!=null?w.u:w.kn/1.943844,d:w.d,t:SZ.t}}
+ if(wind&&wind.t)return Object.assign(windAt(wind,Math.min(wind.t[wind.t.length-1],Math.max(wind.t[0],Date.now()))),{t:Date.now()})}catch(_){}return null}
+function zeichneLang(){if(!$('lyLang')||!$('lyLang').checked)return;const w=langWind();if(!w)return;const LZ=leeZonen(w.d),F=shelter(Math.round(w.d/5)%72),P=langPar(w.u,w.d,(activeTab==='str'?flHeff():null)||langH(w.t));
+ cx.save();const cz=Math.max(1.5,CS*view.s);
+ // Lee-Zonen
+ cx.fillStyle='rgba(255,150,40,.28)';for(let i=0;i<LZ.z.length;i++)if(LZ.z[i]>=0){const p=w2s(X0+(i%NX)*CS,Y0+((i/NX|0)+1)*CS);cx.fillRect(p[0],p[1],cz,cz)}
+ cx.strokeStyle='rgba(200,90,10,.95)';cx.fillStyle=cx.strokeStyle;cx.lineWidth=2;
+ for(const Q of LZ.Z){if(Q.n<5)continue;const p=w2s(Q.cx,Q.cy),r=Math.max(7,Math.min(36,Q.R*.6*view.s)),a0=.3,a1=a0+4.6,ccw=Q.s>0;cx.beginPath();cx.arc(p[0],p[1],r,ccw?-a0:a0,ccw?-a1:a1,ccw);cx.stroke();
+  const ae=ccw?-a1:a1,hx=p[0]+r*Math.cos(ae),hy=p[1]+r*Math.sin(ae),tg=ae+(ccw?-Math.PI/2:Math.PI/2);cx.beginPath();cx.moveTo(hx+6*Math.cos(tg),hy+6*Math.sin(tg));cx.lineTo(hx+5*Math.cos(tg+2.3),hy+5*Math.sin(tg+2.3));cx.lineTo(hx+5*Math.cos(tg-2.3),hy+5*Math.sin(tg-2.3));cx.closePath();cx.fill()}
+ // Luv-Ufer
+ cx.fillStyle='rgba(210,40,60,.75)';const dr=Math.max(2,Math.min(5,cz*.6));for(let i=0;i<LZ.luv.length;i++)if(LZ.luv[i]){const p=w2s(X0+(i%NX+.5)*CS,Y0+((i/NX|0)+.5)*CS);cx.beginPath();cx.arc(p[0],p[1],dr,0,6.283);cx.fill()}
+ // Langmuir-Schaumstreifen
+ if(P){const vx0=X0+(-view.cx*0),A=[s2w(0,0),s2w(VW,0),s2w(0,VH),s2w(VW,VH)],qs=A.map(a=>a[0]*P.nx+a[1]*P.ny),ss=A.map(a=>a[0]*P.ax+a[1]*P.ay),q0=Math.min(...qs),q1=Math.max(...qs),s0=Math.min(...ss),s1=Math.max(...ss),nL=(q1-q0)/P.L;
+  if(nL<600){const off=.6*Math.sin((w.t||0)/2.4e6)/(2*Math.PI)*P.L,stp=Math.max(4,6/view.s),j0=Math.floor((q0-off)/P.L)-1,j1=Math.ceil((q1-off)/P.L)+1;
+   for(const pass of [0,1]){cx.strokeStyle=pass?'rgba(255,255,255,.9)':'rgba(20,60,80,.35)';cx.lineWidth=pass?Math.max(1.2,Math.min(3,P.L*view.s*.08)):Math.max(3,Math.min(5,P.L*view.s*.14));cx.lineCap='round';cx.beginPath();
+    for(let j=j0;j<=j1;j++){let pen=false;for(let sA=s0;sA<=s1;sA+=stp){const q=j*P.L+off-.12*P.L*Math.sin(2*Math.PI*sA/(5*P.L)),x=q*P.nx+sA*P.ax,y=q*P.ny+sA*P.ay,gi=gIdx(x,y),o=gi>=0&&isWater(x,y)?langOffen(LZ,F,gi):0;
+     if(o>.35){const p=w2s(x,y);if(pen)cx.lineTo(p[0],p[1]);else{cx.moveTo(p[0],p[1]);pen=true}}else pen=false}}cx.stroke()}}}
+ cx.restore()}
 function zeichneSed(){if(!$('lySed')||!$('lySed').checked)return;const S=sedRechne();if(!S.img)return;const a=w2s(X0,Y0+NY*CS);cx.save();cx.imageSmoothingEnabled=true;cx.globalAlpha=.85;cx.drawImage(S.img,a[0],a[1],NX*CS*view.s,NY*CS*view.s);cx.restore()}
 function sedTxt(s){return s?`Schlamm ca. ${s.cm<1?'unter 1':fmt1(s.cm)} cm (≈ ${fmt1(s.mm)} mm pro Jahr seit ${new Date().getFullYear()-s.Y})`:''}
 // Bohrkern: Jahresschichten von unten (Entstehung) nach oben (heute)
@@ -2131,6 +2247,7 @@ function steckbriefHtml(){const e=entst(),S=sedRechne(),{list}=wetIndex();let sm
 function steckbriefBinden(){const b=$('sbJahr');if(!b)return;b.onclick=()=>{const e=entst(),v=prompt('In welchem Jahr ist das Gewässer entstanden (Beginn der Flutung)?',e.j);if(v===null)return;const j=parseInt(v,10);if(j>1500&&j<=new Date().getFullYear()){LS.set('entst_'+SEE_ID,{j});SED.key='';try{kurzZeige()}catch(_){}draw()}else if(v.trim()===''){LS.set('entst_'+SEE_ID,null);SED.key='';try{kurzZeige()}catch(_){}}};
  $('sbSed').onclick=()=>{$('lySed').checked=true;LS.set('lySed',1);draw();toast('Schlamm-Ebene an – Karte antippen zeigt die Dicke')}}
 
+$('lyLang').checked=!!LS.get('lyLang',0);$('lyLang').onchange=()=>{LS.set('lyLang',$('lyLang').checked?1:0);if($('lyLang').checked){const w=langWind(),P=w&&langPar(w.u,w.d,langH(w.t||Date.now()));toast(P?`Weiße Linien = Langmuir-Schaumstreifen (Konvergenzzonen = Zusammenfluss-Linien), Abstand ca. ${Math.round(P.L)} m · orange = Lee-Wirbel (Kehrwasser im Windschatten) · rot = Luv-Ufer (Wind-Anlandung)`:'Wind unter ca. 6 kn: keine Langmuir-Streifen. Orange = Lee-Wirbel (Kehrwasser im Windschatten), rot = Luv-Ufer (Wind-Anlandung)')}draw()};
 $('lySed').checked=!!LS.get('lySed',0);$('lySed').onchange=()=>{LS.set('lySed',$('lySed').checked?1:0);if($('lySed').checked)toast('Schlammauflage seit Entstehung – Karte antippen zeigt die Dicke');draw()};
 // ---------- Artenkunde: Zooplankton und Wasserpflanzen – Nachschlagewerk, Bestimmung, Gütezeiger ----------
 // t: Trophie-Spanne [von,bis] mit 1=nährstoffarm, 2=mittel, 3=nährstoffreich; z: Zeigerwert (stark=2, normal=1, schwach=0)

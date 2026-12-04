@@ -220,6 +220,11 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
 #layBody .lyg{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:8px 0 2px;font-weight:700}#layBody .lyg:first-child{margin-top:0}
 #layBody label.lysb{display:flex;align-items:center;gap:6px}#layBody label.lysb i{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 #thmBtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;min-width:40px;height:40px;font-size:17px;cursor:pointer;margin-left:6px;flex:0 0 auto}
+.artK{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;background:var(--card,var(--pan));border:1px solid var(--lin);border-radius:12px;padding:8px;margin:8px 0;cursor:pointer}
+.artK.fund{border-color:var(--alge);box-shadow:0 0 0 2px rgba(31,157,107,.25)}.artB{width:92px;height:69px;border-radius:8px;background:rgba(127,160,180,.12);padding:2px}.artT{display:flex;flex-direction:column;gap:1px;min-width:0}
+.artT b{font-size:15px}.artT i{font-size:12.5px;color:var(--mut)}.artT small{font-size:12px;color:var(--mut)}.artD{grid-column:1/-1;font-size:14px;line-height:1.45}.artD p{margin:4px 0 8px}
+.artTr{display:inline-flex;gap:3px;margin-top:3px}.artTr i{width:22px;height:6px;border-radius:3px;background:rgba(127,140,150,.25)}.artTr i.on.t1{background:#3aa0e0}.artTr i.on.t2{background:#5fbf5a}.artTr i.on.t3{background:#d9a13a}
+button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);color:#fff}
 </style>
 </head>
 <body>
@@ -240,6 +245,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
     <label><input type="checkbox" id="lyFish"> Fische</label>
     <label><input type="checkbox" id="lyPl"> Plankton</label>
     <label><input type="checkbox" id="lyGrund"> Bodenhärte</label>
+    <label><input type="checkbox" id="lySed"> Schlammauflage</label>
     <label><input type="checkbox" id="lyPfl"> Pflanzen &amp; Stege</label>
     <div class="lyg">Eigene Daten</div>
     <label><input type="checkbox" id="lyFang" checked> Fangbuch</label>
@@ -262,7 +268,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    </div>
   </div>
   <button id="fishBtn" class="pill" aria-label="Fische auf der Karte zeigen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 12c3-5 8-7 12-5l3 2 5-3-1 6 1 6-5-3-3 2c-4 2-9 0-12-5zm13-1.2a1 1 0 100 2 1 1 0 000-2z"/></svg><span>Fische</span></button>
-  <div id="introFi"><b>Neu: Plankton</b><br>Wo sammeln sich Algen, Zooplankton und Fische bei welchem Wind? Reiter „Plankton“.<button id="introOk">Verstanden</button></div>
+  <div id="introFi"><b>Neu</b><br>See-CT (Schnitt durch den See mit Uhrzeit), Lebenszyklus (Plankton und Fische übers Jahr) und Schlamm seit Entstehung (Ebenen ▸ Schlammauflage).<button id="introOk">Verstanden</button></div>
   <div id="fishcard"><button id="fcX" aria-label="Schließen">×</button><div id="fcBody"></div></div>
   <div id="tip" role="status"></div>
   <div id="gpsInfo"><div id="gpsTxt" role="status" aria-live="polite"></div><div id="gpsAkt"><button data-g="obs">＋ Beobachtung</button><button data-g="lot">＋ Tiefe</button><button data-g="mes">＋ Messstelle</button><span id="gpsLot" style="display:none"><input id="gpsLotZ" type="number" inputmode="decimal" step="0.1" min="0" max="80" placeholder="m"><button data-g="lotOk">speichern</button></span></div></div>
@@ -272,7 +278,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
  <div id="grip" role="separator" aria-label="Kartenhöhe ziehen" aria-orientation="horizontal"><button id="gripKl" aria-label="Karte kleiner">▲ klein</button><i></i><button id="gripGr" aria-label="Karte größer">▼ groß</button></div>
  <aside id="side">
   <nav class="tabs" role="tablist" aria-label="Bereiche">
-   <button class="on" data-p="kurz">🎣 Angeln</button><button data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="aus">Aussicht</button><button data-p="pla">Plankton</button><button data-p="lzt" class="sek">Langzeit</button><button data-p="abg" class="sek">Abgleich</button><button data-p="erg" class="sek">Ergebnis</button><button data-p="str">Strömung</button><button data-p="ct">See-CT</button><button data-p="eco">Lebenszyklus</button><button data-p="sch" class="sek">Schichtung</button><button data-p="mes" class="sek">Messnetz</button><button data-p="beo" class="sek">Beobachtung</button><button data-p="met" class="sek">Methode</button><button type="button" class="mehr" id="tabMehr" aria-expanded="false">⋯ Mehr</button>
+   <button class="on" data-p="kurz">🎣 Angeln</button><button data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="aus">Aussicht</button><button data-p="pla">Plankton</button><button data-p="lzt" class="sek">Langzeit</button><button data-p="abg" class="sek">Abgleich</button><button data-p="erg" class="sek">Ergebnis</button><button data-p="str">Strömung</button><button data-p="ct">See-CT</button><button data-p="eco">Lebenszyklus</button><button data-p="art">Artenkunde</button><button data-p="sch" class="sek">Schichtung</button><button data-p="mes" class="sek">Messnetz</button><button data-p="beo" class="sek">Beobachtung</button><button data-p="met" class="sek">Methode</button><button type="button" class="mehr" id="tabMehr" aria-expanded="false">⋯ Mehr</button>
   </nav>
   <section class="pg" id="p-sim">
    <h2>Was treibt?</h2>
@@ -392,7 +398,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 40)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 42)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -442,7 +448,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <h2>See-CT: Schnitt durch den Wasserkörper</h2>
    <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:8px;margin:4px 0"><label for="ctMass" style="font-size:13.5px;color:var(--ink)">Maßstab</label><select id="ctMass"><option value="1">1:1 – echte Hangwinkel</option><option value="2">2-fach überhöht</option><option value="5">5-fach überhöht</option><option value="10">10-fach überhöht</option><option value="25">25-fach überhöht</option><option value="fit">ganzer Schnitt auf einen Blick</option></select></div>
    <div id="ctWrap" style="position:relative;margin:6px 0 4px;border-radius:12px;overflow:hidden;background:#06121c">
-    <canvas id="ctCv" style="display:block;width:100%;height:300px;touch-action:pan-y"></canvas><canvas id="ctMini" style="display:block;width:100%;height:34px;touch-action:none;cursor:pointer" aria-label="Übersicht des ganzen Schnitts"></canvas>
+    <canvas id="ctCv" style="display:block;width:100%;height:300px;touch-action:pan-y"></canvas><canvas id="ctMini" style="display:block;width:100%;height:34px;touch-action:none;cursor:pointer" aria-label="Übersicht des ganzen Schnitts"></canvas><canvas id="ctKern" style="display:none;width:100%;height:96px;background:var(--card,#fff);border-top:1px solid var(--lin)" aria-label="Bohrkern des Schlamms an der Stelle"></canvas>
     <div id="ctInfo" hidden style="position:absolute;top:8px;right:8px;max-width:58%;background:rgba(5,14,22,.82);color:#e8f2f6;font-size:11.5px;line-height:1.35;padding:6px 8px;border-radius:9px;pointer-events:none"></div>
    </div>
    <div class="row" style="grid-template-columns:44px 1fr 64px;align-items:center;gap:8px">
@@ -487,6 +493,15 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <div class="kCard"><div class="kLab">Tagesgang am gewählten Tag</div><canvas id="ecoCv3" style="width:100%;height:130px;display:block;margin-top:6px"></canvas>
     <p class="hint" style="margin:4px 0 0"><span style="color:#d9b44a">■</span> Licht · <span style="color:#5fd35a">■</span> Algenwachstum (über der Mitte = Zuwachs, darunter = Atmung/Abbau) · <span style="color:#ff5fd8">■</span> Zooplankton: oben = nachts an der Oberfläche, unten = tagsüber in der Tiefe</p></div>
    <p class="hint" style="opacity:.75">Vereinfachtes Ökosystem-Modell (NPZD mit Fischgruppen) in relativen Einheiten – es zeigt Abläufe und Zeitpunkte (Blüten, Klarwasser, Blaualgen, Laich und Brut), keine gemessenen Bestände. Die Ergebnisse steuern auch, wie viel Plankton und Fisch See-CT und Strömungsbild zeigen.</p>
+  </section>
+  <section class="pg" id="p-art">
+   <h2>Artenkunde: Zooplankton und Wasserpflanzen</h2>
+   <p class="hint">Nachschlagen und bestimmen: Filter nach Gruppe, Güte und Größe, Karte antippen für Merkmale. Markiere, was du gefunden hast – daraus schätzt die App die Nährstofflage. Die Zeichnungen sind schematisch; „📷 Freie Fotos“ öffnet frei lizenzierte Bilder auf Wikimedia Commons.</p>
+   <div class="seg" id="artTab" role="group" aria-label="Bereich"><button type="button" data-at="zoo" class="on">🦐 Zooplankton</button><button type="button" data-at="pfl">🌿 Wasserpflanzen</button></div>
+   <div id="artGuete" class="kCard" style="display:none;margin-top:10px"></div>
+   <div id="artFilt" style="margin:10px 0 4px"></div>
+   <div id="artOut"></div>
+   <p class="hint" style="opacity:.75;margin-top:10px">Tipp zum Bestimmen: Planktonnetz (55–100 µm) ein paar Meter durchs Freiwasser ziehen, Probe in ein Glas, mit Lupe oder Handy-Makrolinse ansehen. Wasserflöhe rudern ruckartig, Hüpferlinge springen, Rädertiere drehen sich langsam.</p>
   </section>
   <section class="pg" id="p-mes">
    <h2>Mein Messnetz am See</h2>
@@ -1158,6 +1173,7 @@ function drawNow(){
  if(satAn)cx.restore();
  if($('lyLines').checked)zeichneKontur();
  zeichneGrund();
+ zeichneSed();
  zeichnePfl();
  zeichnePlankton();
  zeichneLangzeit();
@@ -1220,6 +1236,7 @@ $('satVeg').onclick=()=>{$('satVeg').disabled=true;satVegetation().finally(()=>{
 let tapMode=null;
 function setTapMode(m,txt){tapMode=m;const b=$('modebar');b.style.display=m?'block':'none';b.textContent=txt||''}
 function tap(x,y){
+ if($('lySed')&&$('lySed').checked&&!WURF.an&&!(activeTab==='ct'&&CT.ziehen)){const sa=sedAt(x,y);if(sa)toast(sedTxt(sa))}
  if(activeTab==='ct'&&CT.ziehen){ctTap(x,y);return}
  if(WURF.an){messTap(x,y);return}
  if(!tapMode&&activeTab==='fis'&&$('lyFish').checked&&FI.res&&!(NETZ.st.some(s=>{const p=w2s(s.x,s.y),q=w2s(x,y);return $('lyNetz').checked&&Math.hypot(p[0]-q[0],p[1]-q[1])<14}))){if(isWater(x,y))fiTapp(x,y);return}
@@ -1261,7 +1278,7 @@ function drawChart(){
 }
 // ---------- Bedienung ----------
 let activeTab='kurz';
-document.querySelectorAll('.tabs button:not(.mehr)').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='ct')ctOeffnen();if(activeTab==='eco')ecoOeffnen();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
+document.querySelectorAll('.tabs button:not(.mehr)').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='ct')ctOeffnen();if(activeTab==='eco')ecoOeffnen();if(activeTab==='art')artOeffnen();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
 function save(){LS.set('st',ST)}
 function zeigeMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
 $('matSeg').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
@@ -1780,6 +1797,7 @@ function ctRechne(){
    G.F.gb[q]=nb*oxy*prG*stoer}}
  for(const g in G.F){const F=G.F[g];let m=0;for(let i=0;i<n;i++)if(F[i]>m)m=F[i];if(m>0)for(let i=0;i<n;i++)F[i]/=m}
  let m1=0,m2=0,m3=0;for(let i=0;i<n;i++){if(G.Ph[i]>m1)m1=G.Ph[i];if(G.Zo[i]>m2)m2=G.Zo[i];if(G.Se[i]>m3)m3=G.Se[i]}G.mPh=m1||1;G.mZo=m2||1;G.mSe=m3||1;
+ try{G.sedCm=new Float32Array(NC);G.sedMm=new Float32Array(NC);const S=sedRechne();for(let k=0;k<NC;k++){const gi=cols[k].gi;if(gi>=0&&cols[k].b>0){G.sedCm[k]=S.d[gi];G.sedMm[k]=S.r[gi]}}}catch(e){}
  flow=flowAlt;try{G.eco=ecoAt(t)}catch(e){G.eco=null}G.vref=vref;G.quelle=AGW.phy||AGW.zoo?'Strömungsbild':PR?'Planktonmodell':'';CT.G=G;return G}
 function ctTempCol(T){const k=ctCl(T/28,0,1),hh=255-250*k;return `hsl(${hh},85%,45%)`}
 function ctAnsicht(G,pw,ph,o){o=o||{};const vpx=ph/G.zmax,fit=pw/G.L,m=o.mass||CT.mass;let hpx=m==='fit'?fit:vpx/(+m||1);hpx=Math.max(fit,Math.min(hpx,vpx*1.5));
@@ -1809,6 +1827,11 @@ function ctMalen(o){o=o||{};const G=o.G||CT.G,cv3=o.cv?$(o.cv):$('ctCv'),haupt=!
  c.beginPath();c.moveTo(X(k0),mt+ph);for(let k=k0;k<=k1;k++){const b=G.cols[k].b;c.lineTo(X(k),b>0?Y(b):mt-1)}c.lineTo(X(k1),mt+ph);c.closePath();
  const gg=c.createLinearGradient(0,mt,0,mt+ph);gg.addColorStop(0,'#6b5640');gg.addColorStop(1,'#2d2318');c.fillStyle=gg;c.fill();c.strokeStyle='#e0bf8f';c.lineWidth=1.6;c.beginPath();
  for(let k=k0;k<=k1;k++){const b=G.cols[k].b;k>k0?c.lineTo(X(k),b>0?Y(b):mt-1):c.moveTo(X(k),b>0?Y(b):mt-1)}c.stroke();
+ // Schlammauflage unter dem Grund (überhöht, damit sie sichtbar ist)
+ if(G.sedCm){let mxc=.1;for(let k=k0;k<=k1;k++)if(G.sedCm[k]>mxc)mxc=G.sedCm[k];const pxcm=Math.min(14/mxc,6),ueS=pxcm/(V.vpx/100);c.beginPath();let on=false;
+  for(let k=k0;k<=k1;k++){const b=G.cols[k].b;if(b<=0){on=false;continue}const y=Y(b);on?c.lineTo(X(k),y):c.moveTo(X(k),y);on=true}
+  for(let k=k1;k>=k0;k--){const b=G.cols[k].b;if(b<=0)continue;c.lineTo(X(k),Y(b)+G.sedCm[k]*pxcm)}c.closePath();const sg=c.createLinearGradient(0,mt,0,mt+ph);sg.addColorStop(0,'rgba(120,110,70,.95)');sg.addColorStop(1,'rgba(80,70,45,.95)');c.fillStyle=sg;c.fill();
+  if(haupt){c.font='600 10px system-ui,sans-serif';c.textAlign='left';c.fillStyle='rgba(230,215,170,.9)';c.fillText(`Schlamm ${ueS>=1.5?Math.round(ueS)+'-fach dicker gezeichnet':''}`,ml+4,mt+ph-6)}}
  // Bewuchs
  const stp=Math.max(1,Math.round(5/(ds*V.hpx)));for(let k=k0;k<=k1;k+=stp){const b=G.cols[k].b;if(b<=0)continue;const kr=G.kr[k],ch=G.ch[k];if(kr>.15&&b<5){const hh=Math.min(b*.8,.6+1.6*kr)*V.vpx;c.strokeStyle='rgba(90,200,80,.85)';c.lineWidth=1.3;c.beginPath();c.moveTo(X(k),Y(b));c.quadraticCurveTo(X(k)+2,Y(b)-hh*.6,X(k)+(k%2?1.5:-1.5),Y(b)-hh);c.stroke()}
   else if(ch>.15){const hh=Math.max(2,.35*V.vpx*(1+ch));c.strokeStyle='rgba(40,140,70,.8)';c.lineWidth=1;c.beginPath();c.moveTo(X(k),Y(b));c.lineTo(X(k)+1,Y(b)-hh);c.stroke()}}
@@ -1854,10 +1877,10 @@ function ctMalen(o){o=o||{};const G=o.G||CT.G,cv3=o.cv?$(o.cv):$('ctCv'),haupt=!
  if(haupt&&CT.cross){const {k,j}=CT.cross,b=G.cols[k].b,z=(j+.5)*G.dzz,sm=Math.round(sOf(k));
   if(b<=0||z>b){ci.hidden=false;ci.innerHTML=`<b>${sm} m</b> · ${b<=0?'Land':'Grund bei '+fmt1(b)+' m'} · Hang ${Math.round(G.wi[k])}°`}
   else{const q=k*G.NZ+j,pct=v=>Math.round(v*100)+' %',fs=['pk','za','bh','gb'].map(g=>`<span style="color:${CTF[g].col}">■</span> ${CTF[g].n} ${pct(G.F[g][q])}`).join('<br>');
-   ci.hidden=false;ci.innerHTML=`<b>${sm} m · Tiefe ${fmt1(z)} m</b> (Grund ${fmt1(b)} m, Hang ${Math.round(G.wi[k])}°)<br>Temperatur ${fmt1(G.T[q])} °C · O₂ ${fmt1(G.O[q])} mg/l${G.O[q]<3?' ⚠':''}<br>Licht ${pct(G.Li[q])} · Phyto ${pct(G.Ph[q]/G.mPh)} · Zoo ${pct(G.Zo[q]/G.mZo)} · Schweb ${pct(G.Se[q]/G.mSe)}<br>Strömung ${ctStrTxt(G,k,z)}<br>Störung ${pct(G.bd[k])}${G.ub[k]>.08?' · Wellen wühlen Grund auf':''}${G.Dp[k]>.5?' · Schlamm setzt sich ab':''}<br>${fs}`}}
+   ci.hidden=false;ci.innerHTML=`<b>${sm} m · Tiefe ${fmt1(z)} m</b> (Grund ${fmt1(b)} m, Hang ${Math.round(G.wi[k])}°)<br>Temperatur ${fmt1(G.T[q])} °C · O₂ ${fmt1(G.O[q])} mg/l${G.O[q]<3?' ⚠':''}<br>Licht ${pct(G.Li[q])} · Phyto ${pct(G.Ph[q]/G.mPh)} · Zoo ${pct(G.Zo[q]/G.mZo)} · Schweb ${pct(G.Se[q]/G.mSe)}<br>Strömung ${ctStrTxt(G,k,z)}${G.sedCm?`<br>Schlamm am Grund ca. ${G.sedCm[k]<1?'unter 1':fmt1(G.sedCm[k])} cm`:''}<br>Störung ${pct(G.bd[k])}${G.ub[k]>.08?' · Wellen wühlen Grund auf':''}${G.Dp[k]>.5?' · Schlamm setzt sich ab':''}<br>${fs}`}}
  else ci.hidden=true;
  if(o.mark!=null){const x=X(o.mark);c.fillStyle='#fff';c.beginPath();c.arc(x,mt-1,9,0,6.283);c.fill();c.lineWidth=2.5;c.strokeStyle='#c8321e';c.stroke();c.fillStyle='#c8321e';c.font='bold 11px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(String(o.nr||''),x,mt-.5);c.textBaseline='alphabetic'}
- if(haupt)ctMini()}
+ if(haupt){ctMini();const kc=$('ctKern');if(kc){const ok=CT.cross&&G.sedCm&&G.cols[CT.cross.k].b>0;kc.style.display=ok?'block':'none';if(ok)sedKern('ctKern',G.sedCm[CT.cross.k],G.sedMm[CT.cross.k],entst())}}}
 function ctStrTxt(G,k,z){const b=G.cols[k].b,hA=G.th&&b>G.zt[k]+1?G.zt[k]:b,u=z<hA?G.Ua[k]+G.Sd[k]*(1-1.6*z/Math.max(.5,hA)):G.Ua[k]*.3,uc=G.Uc[k]*(z<hA?1:.3),cm=v=>fmt1(Math.abs(v)*100);
  return `${cm(Math.hypot(u,uc))} cm/s · entlang ${u>=0?'→':'←'} ${cm(u)}, quer ${uc>=0?'⊙':'⊗'} ${cm(uc)}`}
 function ctMini(){const G=CT.G,m=$('ctMini');if(!G||!m||!CT.ans)return;const w=m.clientWidth||360,h=m.clientHeight||34;if(m.width!==Math.round(w*DPR)){m.width=Math.round(w*DPR);m.height=Math.round(h*DPR)}
@@ -2004,6 +2027,191 @@ $('ecoJetzt').onclick=()=>{ECO.i=ecoIdx(Date.now());ecoZeige()};
 $('ecoPlay').onclick=()=>{if(ECO.play){clearInterval(ECO.play);ECO.play=0;$('ecoPlay').textContent='▶';return}$('ecoPlay').textContent='❚❚';ECO.play=setInterval(()=>{if(activeTab!=='eco'||!ECO.R){clearInterval(ECO.play);ECO.play=0;$('ecoPlay').textContent='▶';return}ECO.i=(ECO.i+24)%ECO.R.n;ecoZeige()},120)};
 document.querySelectorAll('#ecoZ input').forEach(i=>i.onchange=()=>{ECO.zeig[i.dataset.ez]=i.checked;LS.set('ecoZ',ECO.zeig);ecoZeige()});
 $('ecoCv1').addEventListener('pointerdown',e=>{if(!ECO.R)return;const r=e.currentTarget.getBoundingClientRect();ECO.i=Math.round(ctCl((e.clientX-r.left-8)/(r.width-16),0,1)*(ECO.R.n-1));ecoZeige()});
+
+// ---------- Gewässer-Steckbrief und Sedimentation seit Entstehung ----------
+// Entstehung: belegte Daten mit Quelle, sonst als Schätzung gekennzeichnet (im Steckbrief änderbar)
+const ENTST={
+ cospudener:{j:1998,bis:2000,typ:'tagebau',fl:'439 ha',tmax:54,tmit:25,txt:'Tagebau Cospuden (Nordfeld des Tagebaus Zwenkau, 1981 aufgeschlossen); geflutet 1998–2000 vor allem mit Sümpfungswasser aus dem Tagebau Profen, Freigabe zur EXPO 2000',q:'KuLaDig (LfD Sachsen); LMBV'},
+ kulkwitz:{j:1963,bis:1983,typ:'tagebau',fl:'ca. 1,5–1,6 km²',tmax:31,tmit:17,txt:'zwei Restlöcher des Braunkohletagebaus Kulkwitz-Miltiz; Flutung ab 1963, Naherholungsgebiet seit 1973, Flutung 1983 abgeschlossen',q:'KuLaDig; LfULG (Morphometrie)'},
+ markkleeberg:{j:1999,bis:2006,typ:'tagebau',fl:'252 ha',tmax:58,tmit:26,txt:'Nordteil des Tagebaus Espenhain; Flutung ab 20.07.1999 mit Grundwasser und Oberflächenwasser, Freigabe 2006',q:'LMBV konkret 07/2006; KuLaDig'},
+ zwenkau:{j:2006,bis:2015,typ:'tagebau',fl:'ca. 963 ha',tmax:48.5,tmit:17.7,txt:'Tagebau Zwenkau; Grundwasseranstieg ab April 2006, ab 2007 Flutung mit Wasser aus Profen, ab 2013 auch aus der Weißen Elster; Freigabe 2015',q:'KuLaDig; LMBV'},
+ lindenau:{j:1943,bis:1943,typ:'hafen',fl:'Hafenbecken ca. 1 km × 70–90 m',tmax:6,tmit:4,txt:'Lindenauer Hafen: Bau 1938–1943 als Endpunkt des Elster-Saale-Kanals (kriegsbedingt unvollendet); Verbindung zum Karl-Heine-Kanal 2015. Karl-Heine-Kanal ab 1856 gebaut, Saale-Leipzig-Kanal 1933–1943 (Teilstück)',q:'Leipziger Industriekultur; leipzig.travel; Stadt Leipzig'},
+ elster:{j:1950,bis:null,typ:'fluss',fl:'Fließgewässer',tmax:null,tmit:null,txt:'Fluss: im Hauptstrom wird Feinmaterial weitergetragen; Schlamm sammelt sich vor allem oberhalb von Wehren, in Buhnenfeldern und Altarmen. Startjahr ist eine Schätzung für die heutigen Staustufen',q:'Schätzung',sch:true},
+ schoenau:{j:1960,bis:1991,typ:'kies',fl:'mehrere Lachen',tmax:null,tmit:null,txt:'ehemaliger Kiessandtagebau am Westrand von Leipzig (Feldbahn bis 1991); daraus entstanden u. a. Schönauer Lache, Wiesenlache und Kiesgrube Rückmarsdorf. Entstehungsjahr der einzelnen Lachen geschätzt',q:'Jäger & Grosse 2014 (Jschr. Feldherpetol. Sachsen); Schätzung Startjahr',sch:true},
+ fortuna:{j:1930,bis:null,typ:'kies',fl:'drei Teiche',tmax:null,tmit:null,txt:'ehemaliges Naturbad in der Elsteraue bei Knautkleeberg, heute Angelgewässer. Entstehungsjahr nicht belegt – Schätzung',q:'Schätzung',sch:true},
+ kleinliebenau:{j:1937,bis:null,typ:'kies',fl:'Kiesgrube + Autobahnsee',tmax:null,tmit:null,txt:'Kiesgrube und Autobahnsee an der A9 – vermutlich Kiesentnahme beim Autobahnbau (1930er) und später. Entstehungsjahr nicht belegt – Schätzung',q:'Schätzung',sch:true},
+ eilenburg:{j:1975,bis:null,typ:'kies',fl:'Kiessee',tmax:null,tmit:null,txt:'aus dem Sand- und Kiesabbau entstandener Grundwassersee, Abbau im Norden noch aktiv (Kieswerk Sprotta). Entstehungsjahr nicht belegt – Schätzung',q:'leipzig.travel; Schätzung Startjahr',sch:true}};
+function entst(){const e=Object.assign({},ENTST[SEE_ID]||{j:1990,typ:'kies',txt:'Entstehung unbekannt – Schätzung',q:'Schätzung',sch:true}),u=LS.get('entst_'+SEE_ID,null);if(u&&u.j){e.j=u.j;e.eigen=true;e.sch=false}return e}
+const SED={key:'',d:null,r:null,img:null,mx:1,Y:0};
+function sedRechne(){const e=entst(),key=SEE_ID+'|'+e.j+'|'+SC.troph+'|'+NX;if(SED.key===key&&SED.d)return SED;
+ const {list}=wetIndex(),n=NX*NY,Y=Math.max(1,new Date().getFullYear()-e.j),base=({oligo:1.0,meso:2.0,eu:4.5}[SC.troph]||2)*(e.typ==='hafen'?1.6:e.typ==='fluss'?1.2:1),r=new Float32Array(n),d=new Float32Array(n);
+ let sm=0,nw=0;for(const i of list){sm+=dep[i];nw++}const dm=Math.max(.5,sm/Math.max(1,nw));
+ let ub=null;try{const Fe=plFetch(240);ub=new Float32Array(n);list.forEach((i,k)=>{if(dep[i]<10)ub[i]=plWelle(6,Fe[k],Math.max(.3,dep[i])).ub})}catch(_){}
+ let F=null;const fa=flow;try{F=flowField(240,12)}catch(_){F=null}const vr=Math.max(.002,F&&F.p95||.02);
+ let mx=0;for(const i of list){const foc=ctCl(Math.pow(dep[i]/dm,.8),.2,2.5),ero=ub?ctCl(1-ub[i]/.12,.05,1):1,v=F?Math.hypot(F.u[i],F.v[i]):0,cur=ctCl(1-v/(1.3*vr),.1,1);
+  let f=1;if(FLUSS&&FLUSS.I&&e.typ==='fluss')f=.25;r[i]=base*foc*ero*cur*f;d[i]=r[i]*Y/10*(1-.15*Math.min(1,Y/80));if(d[i]>mx)mx=d[i]}
+ if(FLUSS&&FLUSS.I&&e.typ==='fluss'){const inF=new Uint8Array(n);for(const i of FLUSS.I)inF[i]=1;for(const i of list)if(!inF[i]){r[i]*=4;d[i]*=4;if(d[i]>mx)mx=d[i]}} // Altarme/Buchten sammeln mehr
+ flow=fa;
+ // Bild
+ const cv=document.createElement('canvas');cv.width=NX;cv.height=NY;const c=cv.getContext('2d'),im=c.createImageData(NX,NY),D=im.data;
+ for(const i of list){const v=ctCl(d[i]/Math.max(.1,mx),0,1);if(v<.02)continue;const rr=(i/NX)|0,cc=i%NX,o=((NY-1-rr)*NX+cc)*4;D[o]=Math.round(200-90*v);D[o+1]=Math.round(150-95*v);D[o+2]=Math.round(90-60*v);D[o+3]=Math.round(60+170*v)}
+ c.putImageData(im,0,0);Object.assign(SED,{key,d,r,img:cv,mx,Y,e});return SED}
+function sedAt(x,y){const S=sedRechne(),gi=gIdx(x,y);return gi>=0&&dep[gi]>0?{cm:S.d[gi],mm:S.r[gi],Y:S.Y}:null}
+function zeichneSed(){if(!$('lySed')||!$('lySed').checked)return;const S=sedRechne();if(!S.img)return;const a=w2s(X0,Y0+NY*CS);cx.save();cx.imageSmoothingEnabled=true;cx.globalAlpha=.85;cx.drawImage(S.img,a[0],a[1],NX*CS*view.s,NY*CS*view.s);cx.restore()}
+function sedTxt(s){return s?`Schlamm ca. ${s.cm<1?'unter 1':fmt1(s.cm)} cm (≈ ${fmt1(s.mm)} mm pro Jahr seit ${new Date().getFullYear()-s.Y})`:''}
+// Bohrkern: Jahresschichten von unten (Entstehung) nach oben (heute)
+function sedKern(cvId,cm,mm,e){const cv=$(cvId);if(!cv)return;const w=cv.clientWidth||340,h=cv.clientHeight||96;if(cv.width!==Math.round(w*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR)}
+ const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);const ml=10,mr=10,top=18,bh=h-top-26,Y=Math.max(1,new Date().getFullYear()-e.j),basisW=46,pw=w-ml-mr-basisW;
+ const grund={tagebau:['#8a7f6a','Kippen-/Tertiärsand'],kies:['#a89a7c','Kies/Sand'],hafen:['#7d7468','Lehm/Kanalsohle'],fluss:['#9a8f78','Flusskies']}[e.typ]||['#8a7f6a','Untergrund'];
+ c.fillStyle=grund[0];c.fillRect(ml,top,basisW,bh);for(let k=0;k<14;k++){c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(ml+4+((k*13)%basisW-4),top+4+((k*7)%(bh-8)),1.6+(k%3),0,6.283);c.fill()}
+ c.fillStyle='#fff';c.font='600 10px system-ui,sans-serif';c.textAlign='center';c.fillText(grund[1].split('/')[0],ml+basisW/2,top+bh+12);
+ // Jahre: die ersten Jahre dicker (Feinmaterial von frischen Böschungen, Eisenocker), danach Frühjahr hell / Sommer dunkel / Winter grau
+ const wgt=Array.from({length:Y},(_,k)=>k<3?2.6-.5*k:1),sw=wgt.reduce((a,b)=>a+b,0),x0=ml+basisW;let x=x0;
+ for(let k=0;k<Y;k++){const ww=pw*wgt[k]/sw;if(k<3&&e.typ==='tagebau'){c.fillStyle=k===0?'#b5652e':'#9c6a3d';c.fillRect(x,top,ww,bh)}else{c.fillStyle='#cdbb8a';c.fillRect(x,top,ww*.35,bh);c.fillStyle='#5d5a3c';c.fillRect(x+ww*.35,top,ww*.45,bh);c.fillStyle='#8e8a7c';c.fillRect(x+ww*.8,top,ww*.2,bh)}x+=ww}
+ c.strokeStyle='rgba(0,0,0,.45)';c.strokeRect(ml,top,w-ml-mr,bh);
+ // Jahreszahlen
+ c.fillStyle='rgba(127,140,150,.95)';c.font='10px system-ui,sans-serif';const st=Y>60?20:Y>30?10:Y>12?5:Y>5?2:1;x=x0;let lx=-1e9;for(let k=0;k<=Y;k++){if((k%st===0||k===Y)&&(x-lx>34||k===Y)){if(k===Y&&x-lx<34)c.clearRect(lx-16,top+bh+5,32,12);c.strokeStyle='rgba(255,255,255,.8)';c.beginPath();c.moveTo(x,top+bh);c.lineTo(x,top+bh+4);c.stroke();c.fillText(k===Y?'heute':String(e.j+k),Math.min(w-mr-14,Math.max(x0+10,x)),top+bh+14);lx=x}if(k<Y)x+=pw*wgt[k]/sw}
+ c.textAlign='left';c.fillStyle='var(--ink)';c.fillStyle=getComputedStyle(document.body).color||'#10232b';c.font='600 11px system-ui,sans-serif';c.fillText(`Bohrkern: ca. ${cm<1?'unter 1':fmt1(cm)} cm Schlamm aus ${Y} Jahren (≈ ${fmt1(mm)} mm/Jahr)`,ml,12)}
+function steckbriefHtml(){const e=entst(),S=sedRechne(),{list}=wetIndex();let sm=0,mx=0;for(const i of list){sm+=S.d[i];if(S.d[i]>mx)mx=S.d[i]}const mit=sm/Math.max(1,list.length),Y=new Date().getFullYear()-e.j;
+ const z=(k,v)=>v!=null&&v!==''?`<li><span>${k}</span><b>${v}</b></li>`:'';
+ return `<div class="kCard"><div class="kLab">Gewässer-Steckbrief</div><ul class="kList">${z('Entstehung',`${e.j}${e.bis&&e.bis!==e.j?'–'+e.bis:''}${e.sch?' (Schätzung)':''}${e.eigen?' (eigene Angabe)':''}`)}${z('Alter',Y+' Jahre')}${z('Fläche',e.fl)}${z('Tiefe max. / mittel',e.tmax?`${fmt1(e.tmax)} / ${e.tmit?fmt1(e.tmit):'–'} m`:'')}${z('Sichttiefe (Modell)',fmt1(SC.secchi||3)+' m')}${z('Nährstofflage',(TROPH[SC.troph]||{}).n||SC.troph)}${z('Schlamm im Mittel / max.',`${fmt1(mit)} / ${fmt1(mx)} cm`)}</ul>
+ <p class="hint" style="margin:6px 0 4px">${esc(e.txt)}</p><p class="hint" style="margin:0 0 6px;opacity:.75">Quelle: ${esc(e.q)}. Schlamm: Schätzung aus Alter, Nährstofflage, Tiefe (Schlamm sammelt sich im Tiefen), Wellen und Strömung.</p>
+ <div class="row" style="grid-template-columns:1fr 1fr;gap:8px"><button class="btn" type="button" id="sbJahr">Entstehungsjahr ändern</button><button class="btn" type="button" id="sbSed">Schlamm auf Karte</button></div></div>`}
+function steckbriefBinden(){const b=$('sbJahr');if(!b)return;b.onclick=()=>{const e=entst(),v=prompt('In welchem Jahr ist das Gewässer entstanden (Beginn der Flutung)?',e.j);if(v===null)return;const j=parseInt(v,10);if(j>1500&&j<=new Date().getFullYear()){LS.set('entst_'+SEE_ID,{j});SED.key='';try{kurzZeige()}catch(_){}draw()}else if(v.trim()===''){LS.set('entst_'+SEE_ID,null);SED.key='';try{kurzZeige()}catch(_){}}};
+ $('sbSed').onclick=()=>{$('lySed').checked=true;LS.set('lySed',1);draw();toast('Schlamm-Ebene an – Karte antippen zeigt die Dicke')}}
+
+$('lySed').checked=!!LS.get('lySed',0);$('lySed').onchange=()=>{LS.set('lySed',$('lySed').checked?1:0);if($('lySed').checked)toast('Schlammauflage seit Entstehung – Karte antippen zeigt die Dicke');draw()};
+// ---------- Artenkunde: Zooplankton und Wasserpflanzen – Nachschlagewerk, Bestimmung, Gütezeiger ----------
+// t: Trophie-Spanne [von,bis] mit 1=nährstoffarm, 2=mittel, 3=nährstoffreich; z: Zeigerwert (stark=2, normal=1, schwach=0)
+const ARTZ=[
+ {id:'kell',g:'rot',l:'Kellicottia longispina',d:'Langdorniges Rädertier',mm:'0,1 (mit Dornen 0,6)',t:[1,2],z:2,s:'ganzjährig, Maximum Frühsommer',f:'rad',p:{dorn:4,hinten:1,lang:1},m:'Schmaler Panzer mit sehr langen, ungleichen Vorderdornen und einem langen Hinterdorn.',h:'Kühles, klares Freiwasser'},
+ {id:'cono',g:'rot',l:'Conochilus unicornis',d:'Kugel-Rädertier',mm:'0,2 (Kolonie bis 1)',t:[1,2],z:1,s:'Frühsommer',f:'kolonie',p:{},m:'Kugelige Kolonien aus vielen trichterförmigen Tieren in Gallerte, mit bloßem Auge als Pünktchen sichtbar.',h:'Freiwasser klarer Seen'},
+ {id:'poly',g:'rot',l:'Polyarthra spp.',d:'Federborsten-Rädertier',mm:'0,1–0,2',t:[1,3],z:0,s:'ganzjährig',f:'rad',p:{borsten:1},m:'Kastenförmig, seitlich mit Büscheln langer, federartiger Borsten – springt ruckartig.',h:'überall'},
+ {id:'kecoch',g:'rot',l:'Keratella cochlearis',d:'Facetten-Rädertier',mm:'0,1–0,2',t:[1,3],z:0,s:'ganzjährig',f:'rad',p:{dorn:6,hinten:1,facette:1},m:'Gefelderter, löffelförmiger Panzer, vorn sechs Dornen, hinten ein Dorn. Die Form „tecta“ ohne Hinterdorn zeigt nährstoffreiches Wasser.',h:'überall, sehr häufig'},
+ {id:'asp',g:'rot',l:'Asplanchna priodonta',d:'Sack-Rädertier (Räuber)',mm:'0,3–1,5',t:[2,3],z:1,s:'Frühjahr bis Herbst',f:'sack',p:{},m:'Großer, glasklarer Sack ohne Panzer und ohne Fuß; frisst andere Rädertiere.',h:'Freiwasser'},
+ {id:'brach',g:'rot',l:'Brachionus calyciflorus / angularis',d:'Wappentierchen',mm:'0,1–0,5',t:[3,3],z:2,s:'Sommer',f:'rad',p:{dorn:4,hinten:2,breit:1},m:'Breiter, glatter Panzer mit 4 Vorderdornen und oft 2 Hinterdornen; trägt Eier am Hinterende.',h:'nährstoffreiche Seen und Teiche – klassischer Zeiger'},
+ {id:'fili',g:'rot',l:'Filinia longiseta',d:'Borsten-Rädertier',mm:'0,1 (Borsten 0,4)',t:[3,3],z:2,s:'Sommer, warm',f:'rad',p:{borsten:2,rund:1},m:'Kleiner ovaler Körper mit drei sehr langen, steifen Borsten.',h:'warmes, nährstoffreiches Wasser'},
+ {id:'pomph',g:'rot',l:'Pompholyx sulcata',d:'Flach-Rädertier',mm:'0,1',t:[3,3],z:1,s:'Sommer',f:'rad',p:{rund:1,flach:1},m:'Flach gedrückter, rundlicher Panzer ohne Dornen, mit Längsfurchen.',h:'nährstoffreiche Seen'},
+ {id:'trich',g:'rot',l:'Trichocerca spp.',d:'Griffel-Rädertier',mm:'0,2–0,4',t:[2,3],z:1,s:'Sommer',f:'rad',p:{zehe:1},m:'Länglich-zylindrisch, leicht gedreht, mit einer langen griffelartigen Zehe.',h:'Freiwasser und Kraut'},
+ {id:'holo',g:'cla',l:'Holopedium gibberum',d:'Gallert-Wasserfloh',mm:'1–2 (mit Gallerte bis 5)',t:[1,1],z:2,s:'Sommer',f:'floh',p:{gallert:1},m:'Wasserfloh in einer großen, durchsichtigen Gallertkugel.',h:'nährstoffarme, weiche oder saure Seen'},
+ {id:'byth',g:'cla',l:'Bythotrephes longimanus',d:'Langschwanz-Raubwasserfloh',mm:'2–3 (mit Stachel 10)',t:[1,2],z:2,s:'Sommer, Herbst',f:'floh',p:{stachel:2,auge:2},m:'Großes schwarzes Auge, kurzer Körper, extrem langer Schwanzstachel mit Knick.',h:'klare, tiefe Seen; Räuber'},
+ {id:'eubos',g:'cla',l:'Bosmina (Eubosmina) longispina / coregoni',d:'Rüsselkrebs (groß)',mm:'0,4–1',t:[1,2],z:1,s:'ganzjährig',f:'floh',p:{ruessel:2,klein:1},m:'Rundlich, mit langen, nach unten gebogenen „Rüsseln“ (Antennen) am Kopf; Schale teils hoch gewölbt.',h:'nährstoffarme bis mittlere Seen; Maränenfutter'},
+ {id:'dlong',g:'cla',l:'Daphnia longispina / galeata / hyalina',d:'Großer Wasserfloh',mm:'1–3',t:[1,2],z:1,s:'Frühjahr–Herbst, Spitze Mai/Juni',f:'floh',p:{stachel:1},m:'Klassischer Wasserfloh: durchsichtige Schale, langer Schalenstachel, kräftige Ruderantennen, kein Helm.',h:'Freiwasser; sorgt für das Klarwasserstadium'},
+ {id:'dcuc',g:'cla',l:'Daphnia cucullata',d:'Helm-Wasserfloh',mm:'0,8–2',t:[2,3],z:1,s:'Sommer',f:'floh',p:{helm:1,stachel:1},m:'Kopf im Sommer zu einem spitzen Helm ausgezogen (Schutz vor Räubern).',h:'mittlere bis nährstoffreiche Seen'},
+ {id:'blong',g:'cla',l:'Bosmina longirostris',d:'Rüsselkrebs (klein)',mm:'0,3–0,5',t:[2,3],z:1,s:'ganzjährig',f:'floh',p:{ruessel:1,klein:1},m:'Sehr klein und rund, kurze Rüssel; oft massenhaft, wenn Fische die großen Daphnien wegfressen.',h:'nährstoffreiche, fischreiche Gewässer'},
+ {id:'cerio',g:'cla',l:'Ceriodaphnia spp.',d:'Kugel-Wasserfloh',mm:'0,4–1',t:[2,3],z:1,s:'Sommer',f:'floh',p:{rund:1,klein:1},m:'Rundlich-oval, kleiner Kopf mit Einbuchtung, kein langer Stachel.',h:'warmes, nährstoffreiches Wasser, Uferzone'},
+ {id:'chyd',g:'cla',l:'Chydorus sphaericus',d:'Linsenkrebs',mm:'0,3–0,5',t:[3,3],z:2,s:'Sommer',f:'floh',p:{rund:2,klein:1},m:'Fast kugelrund wie eine Linse, gelblich; hängt oft an Blaualgenflocken.',h:'nährstoffreich, Blaualgenblüten'},
+ {id:'diaph',g:'cla',l:'Diaphanosoma brachyurum',d:'Glas-Wasserfloh',mm:'0,8–1,2',t:[2,3],z:1,s:'Hochsommer',f:'floh',p:{lang:1},m:'Länglich, sehr durchsichtig, großer Kopf, kräftige zweiästige Ruderantennen, kein Stachel.',h:'warmes Freiwasser'},
+ {id:'dmag',g:'cla',l:'Daphnia magna / pulex',d:'Teich-Wasserfloh',mm:'2–5',t:[3,3],z:2,s:'Frühjahr–Herbst',f:'floh',p:{gross:1,stachel:1},m:'Sehr großer, rötlicher Wasserfloh; kommt fast nur ohne Fischbestand massenhaft vor.',h:'kleine, sehr nährstoffreiche Teiche und Tümpel'},
+ {id:'lepto',g:'cla',l:'Leptodora kindtii',d:'Glaskrebs (Räuber)',mm:'bis 15',t:[2,3],z:1,s:'Sommer, nachts oben',f:'lepto',p:{},m:'Riesig für Plankton, fast unsichtbar glasklar, langgestreckt mit kräftigen Fangbeinen.',h:'Freiwasser größerer Seen'},
+ {id:'sida',g:'cla',l:'Sida crystallina',d:'Kristall-Wasserfloh',mm:'2–4',t:[1,3],z:0,s:'Sommer',f:'floh',p:{lang:1,gross:1},m:'Groß, länglich, klar; heftet sich mit einem Nackenorgan an Pflanzen.',h:'Uferzone, im Kraut'},
+ {id:'eugra',g:'cop',l:'Eudiaptomus graciloides',d:'Schlanker Schwebkrebs',mm:'1–1,5',t:[1,1],z:2,s:'ganzjährig',f:'cal',p:{},m:'Calanoide Form: sehr lange erste Antennen (fast Körperlänge), ein Eisack.',h:'nährstoffarme Seen'},
+ {id:'eugrac',g:'cop',l:'Eudiaptomus gracilis',d:'Schwebkrebs',mm:'1–1,5',t:[1,3],z:0,s:'ganzjährig',f:'cal',p:{},m:'Wie oben, sehr verbreitet; Weibchen mit einem Eisack, oft rötlich.',h:'fast alle Seen'},
+ {id:'cabys',g:'cop',l:'Cyclops abyssorum',d:'Tiefen-Hüpferling',mm:'1–2',t:[1,2],z:1,s:'ganzjährig, Frühjahr',f:'cyc',p:{},m:'Cyclopoide Form: tropfenförmig, kurze Antennen, zwei seitliche Eisäckchen.',h:'tiefe, kühle Seen'},
+ {id:'thoith',g:'cop',l:'Thermocyclops oithonoides',d:'Kleiner Hüpferling',mm:'0,6–0,9',t:[2,2],z:1,s:'Sommer',f:'cyc',p:{klein:1},m:'Klein, schlank, cyclopoid mit zwei Eisäckchen.',h:'mittlere Seen'},
+ {id:'cvic',g:'cop',l:'Cyclops vicinus',d:'Frühjahrs-Hüpferling',mm:'1–2',t:[3,3],z:1,s:'Frühjahr',f:'cyc',p:{},m:'Großer Hüpferling, im zeitigen Frühjahr massenhaft, im Sommer im Schlamm ruhend.',h:'nährstoffreiche Seen'},
+ {id:'mesoc',g:'cop',l:'Mesocyclops leuckarti / Thermocyclops crassus',d:'Sommer-Hüpferling',mm:'0,8–1,2',t:[3,3],z:1,s:'Sommer, warm',f:'cyc',p:{},m:'Mittelgroße Hüpferlinge des warmen Sommerwassers.',h:'nährstoffreiche Seen'},
+ {id:'acant',g:'cop',l:'Acanthocyclops robustus',d:'Teich-Hüpferling',mm:'1–1,5',t:[3,3],z:1,s:'ganzjährig',f:'cyc',p:{},m:'Kräftiger Hüpferling kleiner Teiche.',h:'nährstoffreiche Teiche'},
+ {id:'chao',g:'and',l:'Chaoborus flavicans (Larve)',d:'Büschelmücken-Larve',mm:'5–12',t:[2,3],z:1,s:'ganzjährig; tags tief, nachts oben',f:'chao',p:{},m:'Glasklares „Stäbchen“ mit zwei dunklen, bohnenförmigen Luftblasen; Räuber.',h:'nährstoffreiche Seen mit sauerstoffarmer Tiefe'},
+ {id:'veli',g:'and',l:'Dreissena polymorpha (Veliger)',d:'Muschellarve',mm:'0,1–0,3',t:[2,3],z:0,s:'Sommer',f:'veli',p:{},m:'Winzige D-förmige Schale mit Wimpernkranz – Larve der Zebramuschel.',h:'nur wo Zebramuscheln leben'}];
+const ARTP=[
+ {id:'chcon',g:'cha',l:'Chara contraria / C. globularis',d:'Gegensätzliche / Zerbrechliche Armleuchteralge',tief:'1–12',t:[1,2],z:2,f:'chara',p:{},m:'Quirle aus gleich langen Ästchen am Stängel, rau, oft mit Kalkkrusten, riecht nach Knoblauch.',h:'bildet in klaren Seen dichte „Unterwasserwiesen“ bis in große Tiefe',fi:'Versteck für Jungfische, Schleie und Barsche'},
+ {id:'nitop',g:'cha',l:'Nitellopsis obtusa',d:'Stern-Armleuchteralge',tief:'3–10',t:[1,2],z:2,f:'chara',p:{gross:1},m:'Größer als Chara, glatte lange Ästchen, weiße sternförmige Knöllchen an der Basis.',h:'klare, kalkreiche Seen',fi:'großflächige Bestände – Jagdrevier für Hecht und Barsch'},
+ {id:'myrsp',g:'unt',l:'Myriophyllum spicatum',d:'Ähriges Tausendblatt',tief:'1–6',t:[2,3],z:1,f:'feder',p:{aehre:1},m:'Stängel mit Quirlen aus 4 fein gefiederten Blättern; im Sommer rötliche Blütenähre über Wasser.',h:'mittel bis nährstoffreich',fi:'Laich- und Standplatz für Hecht, Schleie, Rotfeder'},
+ {id:'myrve',g:'unt',l:'Myriophyllum verticillatum',d:'Quirliges Tausendblatt',tief:'0,5–3',t:[2,3],z:1,f:'feder',p:{},m:'Wie oben, meist 5 Blätter je Quirl; Tragblätter an der Ähre länger als die Blüten.',h:'ruhige Buchten, Teiche',fi:'Jungfischversteck'},
+ {id:'cerat',g:'unt',l:'Ceratophyllum demersum',d:'Raues Hornblatt',tief:'0,5–5',t:[3,3],z:2,f:'horn',p:{},m:'Wurzellos treibend, Quirle aus starren, gabelig geteilten, gezähnten Blättern; fühlt sich rau an.',h:'nährstoffreich, oft Massenbestände',fi:'Schleie, Rotfeder, Karpfen; nachts Sauerstoffzehrung'},
+ {id:'elocan',g:'unt',l:'Elodea canadensis',d:'Kanadische Wasserpest',tief:'0,5–4',t:[2,3],z:1,f:'elodea',p:{},m:'Stängel mit dichten Quirlen aus je 3 kleinen, länglichen Blättchen (stumpf).',h:'eingeschleppt, mittel bis nährstoffreich',fi:'Unterstand für Barsch und Jungfische'},
+ {id:'elonut',g:'unt',l:'Elodea nuttallii',d:'Nuttalls Wasserpest',tief:'0,5–5',t:[3,3],z:1,f:'elodea',p:{schmal:1},m:'Wie Kanadische Wasserpest, aber schmalere, spitze, oft gedrehte Blättchen.',h:'nährstoffreich, verdrängt heimische Arten',fi:'wie oben'},
+ {id:'stuck',g:'unt',l:'Stuckenia pectinata',d:'Kamm-Laichkraut',tief:'0,5–4',t:[2,3],z:1,f:'faden',p:{},m:'Fadenförmige, fächerig verzweigte, sehr schmale Blätter mit Scheiden; bildet lange Strähnen.',h:'nährstoffreich, auch leicht salzig',fi:'Wasservögel- und Fischnahrung'},
+ {id:'potperf',g:'unt',l:'Potamogeton perfoliatus',d:'Durchwachsenes Laichkraut',tief:'1–5',t:[1,3],z:0,f:'laich',p:{umfasst:1},m:'Rundlich-ovale Blätter umfassen den Stängel herzförmig („durchwachsen“).',h:'klare bis mittlere Seen',fi:'Hecht steht gern an Laichkrautkanten'},
+ {id:'potcri',g:'unt',l:'Potamogeton crispus',d:'Krauses Laichkraut',tief:'0,5–3',t:[3,3],z:1,f:'laich',p:{kraus:1},m:'Längliche Blätter mit stark gewelltem, fein gesägtem Rand; wächst schon im Winter/Frühjahr.',h:'nährstoffreich',fi:'früher Unterstand im Frühjahr'},
+ {id:'potluc',g:'unt',l:'Potamogeton lucens',d:'Glänzendes Laichkraut',tief:'1–5',t:[2,2],z:1,f:'laich',p:{lang:1},m:'Große, durchscheinend glänzende, längliche Blätter mit Stachelspitze.',h:'mittlere, kalkreiche Seen',fi:'Standplatz Hecht/Barsch'},
+ {id:'najas',g:'unt',l:'Najas marina',d:'Großes Nixkraut',tief:'0,5–3',t:[2,3],z:1,f:'najas',p:{},m:'Gabelig verzweigt, schmale Blätter mit groben Stachelzähnen; spröde.',h:'warme, mittlere bis nährstoffreiche Seen',fi:'Jungfischversteck'},
+ {id:'utric',g:'unt',l:'Utricularia vulgaris',d:'Gemeiner Wasserschlauch',tief:'0,2–1,5',t:[1,2],z:1,f:'utric',p:{},m:'Wurzellos, fein zerteilte Blätter mit kleinen Fangblasen (fleischfressend); gelbe Blüten über Wasser.',h:'ruhige, eher nährstoffarme Buchten',fi:'–'},
+ {id:'nuphar',g:'sch',l:'Nuphar lutea',d:'Gelbe Teichrose',tief:'0,5–3',t:[2,3],z:1,f:'seerose',p:{gelb:1},m:'Große, herzförmige Schwimmblätter, gelbe kugelige Blüten; dazu salatartige Unterwasserblätter.',h:'mittel bis nährstoffreich, schlammiger Grund',fi:'Schatten und Deckung – Hecht, Rotfeder, Schleie'},
+ {id:'nymph',g:'sch',l:'Nymphaea alba',d:'Weiße Seerose',tief:'0,5–2,5',t:[2,3],z:1,f:'seerose',p:{},m:'Runde Schwimmblätter mit tiefem Einschnitt, große weiße Blüten.',h:'ruhige, warme Buchten',fi:'wie Teichrose'},
+ {id:'potnat',g:'sch',l:'Potamogeton natans',d:'Schwimmendes Laichkraut',tief:'0,5–2',t:[1,3],z:0,f:'schwimmlaich',p:{},m:'Länglich-ovale, ledrige Schwimmblätter mit „Gelenk“ am Stiel.',h:'Teiche, Altarme',fi:'Deckung'},
+ {id:'persam',g:'sch',l:'Persicaria amphibia',d:'Wasser-Knöterich',tief:'0–2',t:[2,3],z:0,f:'schwimmlaich',p:{rosa:1},m:'Längliche Schwimmblätter, rosa Blütenähren über Wasser.',h:'Ufer, Altwasser',fi:'–'},
+ {id:'hydro',g:'frei',l:'Hydrocharis morsus-ranae',d:'Froschbiss',tief:'0–1',t:[2,3],z:1,f:'froschbiss',p:{},m:'Kleine, runde, nierenförmige Schwimmblätter in Rosetten, freischwimmend; weiße Blüten.',h:'ruhige, windgeschützte Buchten',fi:'–'},
+ {id:'lemna',g:'frei',l:'Lemna minor',d:'Kleine Wasserlinse',tief:'Oberfläche',t:[3,3],z:2,f:'lemna',p:{},m:'Winzige ovale Schwimmglieder mit je einer Wurzel; grüne Teppiche.',h:'sehr nährstoffreich, windstill',fi:'Teppiche dunkeln ab – Sauerstoffmangel möglich'},
+ {id:'phrag',g:'roe',l:'Phragmites australis',d:'Schilf',tief:'0–1,5',t:[1,3],z:0,f:'schilf',p:{},m:'Bis 4 m hohe Halme, breite Blätter, braune Rispen; bildet dichte Gürtel.',h:'fast alle Ufer',fi:'Laichplatz Hecht; Jungfische; Schilfkante = Raubfischplatz'},
+ {id:'typlat',g:'roe',l:'Typha latifolia / angustifolia',d:'Rohrkolben',tief:'0–1',t:[2,3],z:1,f:'typha',p:{},m:'Schwertförmige Blätter, braune „Zigarren“-Kolben.',h:'nährstoffreiche Flachufer',fi:'Deckung'},
+ {id:'schoen',g:'roe',l:'Schoenoplectus lacustris',d:'Teichsimse',tief:'0,3–3',t:[2,3],z:0,f:'simse',p:{},m:'Runde, blattlose, dunkelgrüne Halme mit kleinem Blütenbüschel an der Spitze; steht weiter draußen als Schilf.',h:'Ufer, auch wellenexponiert',fi:'Hechtstand vor dem Schilf'},
+ {id:'clado',g:'alg',l:'Cladophora, Spirogyra u. a.',d:'Fadenalgen (keine Pflanzen)',tief:'0–3',t:[2,3],z:1,f:'fadenalge',p:{},m:'Grüne, watteartige oder schleimige Fäden; bei Wärme treiben sie als Matten auf.',h:'nährstoffreich, warm, flach',fi:'zeigen Nährstoffüberschuss'}];
+const ARTG={rot:'Rädertiere',cla:'Wasserflöhe',cop:'Ruderfußkrebse',and:'Weitere',cha:'Armleuchteralgen',unt:'Untergetauchte Pflanzen',sch:'Schwimmblattpflanzen',frei:'Frei schwimmend',roe:'Röhricht',alg:'Algen'};
+const ART={tab:'zoo',filt:{},fund:LS.get('artFund_'+SEE_ID,{}),offen:null};
+// --- Zeichnungen (schematisch, selbst gebaut) ---
+function artSvg(a){const C='currentColor',p=a.p||{},W='<svg viewBox="0 0 120 90" width="100%" height="100%" style="color:var(--ink)" aria-hidden="true">',E='</svg>',k=[];
+ const lin=(d,w=1.6,f='none',o=1)=>k.push(`<path d="${d}" fill="${f}" stroke="${C}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`);
+ const kr=(x,y,r,f='none',w=1.4,o=1)=>k.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${C}" stroke-width="${w}" opacity="${o}"/>`);
+ const el=(x,y,rx,ry,f='none',w=1.6,rot=0)=>k.push(`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${C}" stroke-width="${w}" transform="rotate(${rot} ${x} ${y})"/>`);
+ const gr='rgba(110,170,90,.35)',wa='rgba(100,170,220,.18)';
+ switch(a.f){
+  case 'rad':{const br=p.breit?26:p.rund?20:16,ln=p.rund?20:28;lin(`M${60-br},28 Q${60-br-2},${28+ln} 60,${30+ln+8} Q${60+br+2},${28+ln} ${60+br},28 Z`,1.8,wa);
+   const nd=p.dorn||0;for(let i=0;i<nd;i++){const x=60-br+(2*br)*(i/(Math.max(1,nd-1))),L=p.lang?(i===0?32:i===nd-1?20:12):10;lin(`M${x},28 L${x+(x<60?-3:3)},${28-L}`)}
+   if(p.hinten){for(let i=0;i<p.hinten;i++)lin(`M${60+(i?6:-0)*(p.hinten>1?1:0)-(p.hinten>1?3:0)},${30+ln+8} L${60+(p.hinten>1?(i?10:-10):0)},${30+ln+(p.lang?34:18)}`)}
+   if(p.facette)for(let i=0;i<3;i++)lin(`M${60-br+6},${36+i*7} L${60+br-6},${36+i*7}`,.8);
+   if(p.borsten){const L=p.borsten>1?40:18;lin(`M${60-br},40 L${60-br-L},${30}`,1);lin(`M${60-br},44 L${60-br-L},${54}`,1);lin(`M${60+br},40 L${60+br+L},30`,1);lin(`M${60+br},44 L${60+br+L},56`,1)}
+   if(p.zehe)lin(`M60,${30+ln+8} L66,${30+ln+30}`,1.4);for(let i=0;i<7;i++)lin(`M${60-br+4+i*(2*br-8)/6},27 l0,-4`,.8);break}
+  case 'kolonie':kr(60,45,30,wa);for(let i=0;i<14;i++){const a2=i/14*6.283;lin(`M60,45 L${60+26*Math.cos(a2)},${45+26*Math.sin(a2)}`,1);kr(60+27*Math.cos(a2),45+27*Math.sin(a2),3,'none',1)}break;
+  case 'sack':el(60,45,22,30,wa);kr(60,26,8,'none',1);lin('M48,60 Q60,70 72,60',1);break;
+  case 'floh':{const s=p.gross?1.15:p.klein?.8:1,cx=56,cy=48;if(p.gallert)kr(cx,cy,38,wa,1.2);
+   lin(`M${cx-24*s},${cy-10*s} Q${cx-30*s},${cy+22*s} ${cx+4*s},${cy+24*s} Q${cx+30*s},${cy+18*s} ${cx+26*s},${cy-8*s} Q${cx+8*s},${cy-22*s} ${cx-24*s},${cy-10*s} Z`,1.8,wa);
+   if(p.helm)lin(`M${cx-22*s},${cy-12*s} Q${cx-34*s},${cy-34*s} ${cx-16*s},${cy-40*s} Q${cx-14*s},${cy-24*s} ${cx-8*s},${cy-18*s}`,1.6,wa);
+   kr(cx-24*s,cy-4*s,p.auge>1?6:3,C);
+   if(p.ruessel)lin(`M${cx-30*s},${cy} Q${cx-40*s},${cy+10*s} ${cx-36*s},${cy+(p.ruessel>1?24:14)*s}`,1.6);
+   lin(`M${cx-14*s},${cy-14*s} L${cx-2*s},${cy-34*s} M${cx-2*s},${cy-34*s} l14,-4 M${cx-2*s},${cy-34*s} l12,6`,1.4);
+   if(p.stachel)lin(`M${cx+24*s},${cy+6*s} L${cx+(p.stachel>1?56:42)*s},${cy+(p.stachel>1?2:10)*s}`,1.6);
+   if(!p.rund)lin(`M${cx-8*s},${cy+4*s} q8,-4 16,0`,1,'rgba(200,120,60,.5)');break}
+  case 'lepto':lin('M12,50 Q40,40 90,46 Q104,48 110,58',2,wa);lin('M30,44 l-10,-20 M40,43 l-4,-24 M50,43 l2,-22 M60,44 l8,-20',1.4);kr(18,48,3,C);break;
+  case 'cal':el(52,48,10,20,wa,1.8);lin('M52,68 L52,80 M52,80 l-5,6 M52,80 l5,6',1.4);lin('M44,32 Q10,34 6,70 M60,32 Q96,34 100,70',1.4);kr(52,36,2,C);el(60,64,6,9,'rgba(200,120,60,.45)',1.2);break;
+  case 'cyc':lin('M52,26 Q36,34 42,58 Q52,64 62,58 Q68,34 52,26 Z',1.8,wa);lin('M52,62 L52,82 M52,82 l-5,6 M52,82 l5,6',1.4);lin('M46,30 Q30,26 24,40 M58,30 Q74,26 80,40',1.4);kr(52,32,2,C);el(38,66,5,9,'rgba(200,120,60,.45)',1.2,-20);el(66,66,5,9,'rgba(200,120,60,.45)',1.2,20);break;
+  case 'chao':lin('M14,46 Q60,40 104,46',8,'none',.25);lin('M14,46 Q60,40 104,46',1.4);el(36,44,6,3,C,1);el(86,44,6,3,C,1);lin('M104,46 l8,-6 M104,46 l8,6',1.2);break;
+  case 'veli':lin('M30,60 Q30,24 60,24 Q90,24 90,60 Z',1.8,wa);for(let i=0;i<9;i++)lin(`M${34+i*6.5},24 l0,-8`,.9);break;
+  // Pflanzen
+  case 'chara':{lin('M60,88 L60,6',2);for(let y=16;y<84;y+=16)for(let i=0;i<6;i++){const a2=-Math.PI/2+(i-2.5)*.45,L=p.gross?22:16;lin(`M60,${y} q${Math.cos(a2)*L*.5},${-4} ${Math.cos(a2)*L},${-Math.sin(a2)*-L*.2}`,1.3,'none');lin(`M60,${y} q${-Math.cos(a2)*L*.5},${-4} ${-Math.cos(a2)*L},${Math.sin(a2)*L*.2}`,1.3)}if(p.gross)kr(60,86,3,'#fff');break}
+  case 'feder':{lin('M60,88 L60,4',1.8);for(let y=14;y<80;y+=13){for(const sg of[-1,1]){lin(`M60,${y} q${sg*10},-2 ${sg*22},4`,1.2);for(let j=1;j<6;j++)lin(`M${60+sg*j*4},${y+j*.5} l${sg*1},-5 M${60+sg*j*4},${y+j*.5} l${sg*1},5`,.7)}}if(p.aehre){lin('M60,4 L60,-2',2,'none');for(let i=0;i<4;i++)kr(60,i*3,1.6,'#c0566a',.8)}break}
+  case 'horn':{lin('M60,88 Q62,46 58,4',1.8);for(let y=12;y<84;y+=12)for(let i=0;i<5;i++){const a2=(i-2)*.55,L=13;const x2=60+Math.sin(a2)*L,y2=y-Math.cos(a2)*L*.6;lin(`M60,${y} L${x2},${y2} M${x2},${y2} l${Math.sin(a2+.4)*5},-4 M${x2},${y2} l${Math.sin(a2-.4)*5},-4`,1.1);lin(`M60,${y} L${120-x2},${y2}`,1.1)}break}
+  case 'elodea':{lin('M60,88 L60,4',1.6);for(let y=8;y<86;y+=6)for(const a2 of[-50,10,70]){const w=p.schmal?2:3.2;el(60+Math.cos(a2*DEG)*7,y+Math.sin(a2*DEG)*2,7,w,gr,1,a2)}break}
+  case 'faden':{for(let i=0;i<6;i++)lin(`M60,88 Q${50+i*4},50 ${30+i*12},${6+i*3}`,1.1);break}
+  case 'laich':{lin('M60,88 Q58,46 62,4',1.6);for(let i=0;i<5;i++){const y=74-i*15,sg=i%2?1:-1;if(p.umfasst){el(60+sg*2,y,14,8,gr,1.4)}else if(p.kraus){lin(`M60,${y} q${sg*6},-6 ${sg*12},-2 q${sg*6},-6 ${sg*14},0 q${-sg*8},8 ${-sg*26},2`,1.3,gr)}else{el(60+sg*(p.lang?16:12),y-2,p.lang?17:12,p.lang?5:6,gr,1.4,sg*-20)}}break}
+  case 'najas':{lin('M60,88 L60,40 L44,10 M60,40 L78,12 M60,62 L84,44 M60,62 L36,46',1.6);for(const [x,y] of[[52,26],[70,26],[74,52],[46,54]])lin(`M${x},${y} l-3,-3 M${x},${y} l3,-3`,1);break}
+  case 'utric':{lin('M10,60 Q60,52 110,58',1.6);for(let i=0;i<10;i++){const x=16+i*10;lin(`M${x},58 q-4,10 2,16 M${x},58 q6,8 4,14`,.9);kr(x+3,74,1.8,'none',1)}lin('M60,55 L60,18',1.4);kr(60,14,5,'#e7c33b',1);break}
+  case 'seerose':{lin('M0,40 L120,40',1,'none',.4);el(40,40,24,7,gr,1.6);lin('M40,40 L54,36',1.4);el(84,41,16,5,gr,1.4);lin('M60,88 Q50,64 40,40 M60,88 Q74,66 84,41',1.2);if(p.gelb)kr(64,32,6,'#e7c33b',1.2);else for(let i=0;i<8;i++){const a2=i/8*6.283;el(64+5*Math.cos(a2),30+3*Math.sin(a2),5,2.5,'#fff',1,i*45)}break}
+  case 'schwimmlaich':{lin('M0,40 L120,40',1,'none',.4);el(42,40,20,6,gr,1.5,-5);el(82,40,18,5,gr,1.5,8);lin('M60,88 Q50,60 42,40 M60,88 Q70,62 82,40',1.2);if(p.rosa)lin('M62,40 L62,20',2.5,'none'),kr(62,18,3,'#d96b9b',1);break}
+  case 'froschbiss':{lin('M0,40 L120,40',1,'none',.4);for(const x of[36,60,84]){el(x,40,9,4,gr,1.4);lin(`M${x},40 l0,${18+x%5}`,.9)}kr(60,32,3,'#fff',1);break}
+  case 'lemna':{lin('M0,40 L120,40',1,'none',.4);for(let i=0;i<14;i++){const x=8+i*8,y=39+(i%3);el(x,y,3.2,2.2,gr,1);lin(`M${x},${y+2} l0,${8+(i%4)*3}`,.6)}break}
+  case 'schilf':{lin('M0,66 L120,66',1,'none',.4);for(const x of[40,60,80]){lin(`M${x},88 L${x+2},8`,1.8);lin(`M${x+1},40 q14,-4 22,4 M${x+1},54 q-14,-4 -22,4`,1.2);lin(`M${x+2},8 q6,6 2,16 q-6,-4 -2,-16`,1,'rgba(150,100,60,.6)')}break}
+  case 'typha':{lin('M0,66 L120,66',1,'none',.4);for(const x of[46,72]){lin(`M${x},88 L${x},10`,1.8);el(x,26,4,10,'rgba(120,80,45,.9)',1.2);lin(`M${x},88 Q${x-14},40 ${x-18},14 M${x},88 Q${x+14},44 ${x+16},20`,1.2)}break}
+  case 'simse':{lin('M0,66 L120,66',1,'none',.4);for(let i=0;i<7;i++){const x=30+i*10;lin(`M${x},88 L${x+(i-3)*2},${10+i%3*4}`,1.6);if(i%2)kr(x+(i-3)*2+1,14+i%3*4,2.5,'rgba(150,100,60,.8)',.8)}break}
+  case 'fadenalge':{for(let i=0;i<9;i++)lin(`M${10+i*12},84 Q${20+i*8},${50-i%3*10} ${30+i*10},${20+i%4*6} T${60+i*6},${10+i%2*8}`,1,'none',.9);break}
+ }return W+k.join('')+E}
+function artTrophie(t){const n=['','nährstoffarm','mittel','nährstoffreich'];return t[0]===t[1]?n[t[0]]:`${n[t[0]]} bis ${n[t[1]]}`}
+function artBalken(t){return `<span class="artTr">${[1,2,3].map(i=>`<i class="${i>=t[0]&&i<=t[1]?'on t'+i:''}"></i>`).join('')}</span>`}
+function artListe(){return ART.tab==='zoo'?ARTZ:ARTP}
+function artFilter(a){const f=ART.filt[ART.tab]||{};if(f.g&&a.g!==f.g)return false;if(f.t&&!(a.t[0]<=f.t&&a.t[1]>=f.t))return false;
+ if(f.q){const q=f.q.toLowerCase();if(!(a.l+' '+a.d+' '+a.m).toLowerCase().includes(q))return false}
+ if(ART.tab==='zoo'&&f.gr){const m=parseFloat(String(a.mm).replace(',','.'));if(f.gr==='k'&&!(m<.5))return false;if(f.gr==='m'&&!(m>=.3&&m<=2))return false;if(f.gr==='g'&&!(m>=1.5))return false}
+ if(f.nur&&!ART.fund[a.id])return false;return true}
+function artGuete(){const L=[...ARTZ,...ARTP].filter(a=>ART.fund[a.id]);let s=0,w=0;for(const a of L){const g=1+a.z,m=(a.t[0]+a.t[1])/2;s+=m*g*(a.t[1]-a.t[0]<2?1:.3);w+=g*(a.t[1]-a.t[0]<2?1:.3)}return{n:L.length,v:w?s/w:null}}
+function artZeige(){const box=$('artOut');if(!box)return;const f=ART.filt[ART.tab]||(ART.filt[ART.tab]={});const gs=[...new Set(artListe().map(a=>a.g))];
+ $('artFilt').innerHTML=`<input type="search" id="artQ" placeholder="Suchen (Name, Merkmal) …" value="${esc(f.q||'')}" style="width:100%;margin-bottom:6px">
+  <div class="agrow"><button type="button" class="agc${!f.g?' on':''}" data-fg="">alle</button>${gs.map(g=>`<button type="button" class="agc${f.g===g?' on':''}" data-fg="${g}">${ARTG[g]}</button>`).join('')}</div>
+  <div class="agrow">${[[0,'jede Güte'],[1,'nährstoffarm'],[2,'mittel'],[3,'nährstoffreich']].map(([v,n])=>`<button type="button" class="agc${(f.t||0)===v?' on':''}" data-ft="${v}">${n}</button>`).join('')}</div>
+  ${ART.tab==='zoo'?`<div class="agrow">${[['','jede Größe'],['k','unter 0,5 mm'],['m','0,3–2 mm'],['g','über 1,5 mm']].map(([v,n])=>`<button type="button" class="agc${(f.gr||'')===v?' on':''}" data-fgr="${v}">${n}</button>`).join('')}</div>`:''}
+  <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;min-height:34px"><input type="checkbox" id="artNur"${f.nur?' checked':''}> nur meine Funde</label>`;
+ const L=artListe().filter(artFilter);
+ box.innerHTML=L.length?L.map(a=>`<div class="artK${ART.fund[a.id]?' fund':''}" data-a="${a.id}"><div class="artB">${artSvg(a)}</div><div class="artT"><b>${esc(a.d)}</b><i>${esc(a.l)}</i><small>${ART.tab==='zoo'?esc(a.mm)+' mm · ':'Tiefe '+esc(a.tief)+' m · '}${ARTG[a.g]}</small>${artBalken(a.t)}</div>
+  <div class="artD" ${ART.offen===a.id?'':'hidden'}><div style="height:180px;background:rgba(127,160,180,.10);border-radius:10px;padding:6px;margin-bottom:6px">${ART.offen===a.id?artSvg(a):''}</div><p>${esc(a.m)}</p><p><b>Lebensraum:</b> ${esc(a.h)}${a.s?`<br><b>Zeit:</b> ${esc(a.s)}`:''}${a.fi?`<br><b>Für Fische:</b> ${esc(a.fi)}`:''}<br><b>Zeigt:</b> ${artTrophie(a.t)}${a.z===2?' (guter Zeiger)':a.z===0?' (kaum Zeigerwert)':''}</p>
+  <div class="row" style="grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn" data-fund="${a.id}">${ART.fund[a.id]?'✓ gefunden':'＋ Habe ich gefunden'}</button><a class="btn" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(a.l.split(/[\/(]/)[0].replace('spp.','').trim())}&title=Special:MediaSearch&type=image">📷 Freie Fotos</a></div></div></div>`).join(''):'<p class="hint">Keine Art passt zu den Filtern.</p>';
+ const gu=artGuete(),G=$('artGuete');if(gu.n){const tv=gu.v<1.6?'oligo':gu.v<2.4?'meso':'eu';G.innerHTML=`<b>Deine ${gu.n} Funde${ART.fund._dat?' (zuletzt '+esc(ART.fund._dat)+')':''} deuten auf: ${TROPH[tv].n}</b> (Index ${fmt1(gu.v)} von 1 bis 3)${tv!==SC.troph?`<br><button type="button" class="btn" id="artUeb" style="margin-top:6px">Für ${esc(SEE.name)} ins Modell übernehmen</button>`:'<br><span class="hint">Passt zur Einstellung im Modell.</span>'}`;G.style.display='block';const ub=$('artUeb');if(ub)ub.onclick=()=>{SC.troph=tv;try{LS.set('sc',SC)}catch(_){}try{const s=$('scTroph');if(s){s.value=tv;s.dispatchEvent(new Event('change'))}}catch(_){}ECO.key='';SED.key='';toast('Nährstofflage übernommen: '+TROPH[tv].n);artZeige()}}else G.style.display='none';
+ $('artQ').oninput=e=>{f.q=e.target.value;const pos=e.target.selectionStart;artZeige();const q=$('artQ');q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}};
+ document.querySelectorAll('#artFilt [data-fg]').forEach(b=>b.onclick=()=>{f.g=b.dataset.fg||'';artZeige()});document.querySelectorAll('#artFilt [data-ft]').forEach(b=>b.onclick=()=>{f.t=+b.dataset.ft;artZeige()});
+ document.querySelectorAll('#artFilt [data-fgr]').forEach(b=>b.onclick=()=>{f.gr=b.dataset.fgr;artZeige()});$('artNur').onchange=e=>{f.nur=e.target.checked;artZeige()};
+ box.querySelectorAll('.artK').forEach(k=>k.querySelector('.artB').parentElement.onclick=e=>{if(e.target.closest('.artD'))return;ART.offen=ART.offen===k.dataset.a?null:k.dataset.a;artZeige()});
+ box.querySelectorAll('[data-fund]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.fund;if(ART.fund[id])delete ART.fund[id];else{ART.fund[id]=1;ART.fund._dat=new Date().toLocaleDateString('de-DE')}LS.set('artFund_'+SEE_ID,ART.fund);artZeige()})}
+function artOeffnen(){document.querySelectorAll('#artTab button').forEach(b=>b.classList.toggle('on',b.dataset.at===ART.tab));artZeige()}
+document.querySelectorAll('#artTab button').forEach(b=>b.onclick=()=>{ART.tab=b.dataset.at;ART.offen=null;artOeffnen()});
 
 $('zrPos').oninput=()=>{if(!ZR.L)return;ZR.b=+$('zrPos').value;ZR.f=0;if(ZR.an){zrFrame();zrAnzeige()}};
 function flInfo(){
@@ -2816,7 +3024,7 @@ async function fiSorgeLake(){
 async function fiAnzeigen(){
  fiMsg('');if(!(await fiSorgeLake())){fiMsg('Das Wassermodell konnte nicht gerechnet werden.',true);return}
  $('lyFish').checked=true;fiBerechne();LS.set('fi',{sp:FI.sp,gr:FI.gr});
- const ob=$('introFi');if(ob){ob.style.display='none';LS.set('introFi2',1)}
+ const ob=$('introFi');if(ob){ob.style.display='none';LS.set('introFi3',1)}
 }
 function fiAus(){$('lyFish').checked=false;$('fishcard').style.display='none';fiSync();draw()}
 function fiToggle(){($('lyFish').checked&&FI.res)?fiAus():fiAnzeigen()}
@@ -3956,9 +4164,10 @@ function kurzZeige(){
  h+=`<div class="kCard"><div class="kLab">Heute am ehesten</div><div class="kArten">${arten.map(a=>`<span class="kArt ${farbe(a.v)}">${esc(a.sp.n)} <b>${f(a.v)}</b>${schonAktiv(a.sp.id)?' <em>Schonzeit</em>':''}</span>`).join('')}</div>
   <p class="hint">Index aus Luftdruck, Wind, Licht und Lufttemperatur der nächsten 14 Stunden, dazu die Wassertemperatur, die jede Art mag. Die Karte oben zeigt, wo ${esc(name)} gerade am ehesten stehen.</p></div>`;
  if(pts.length)h+=`<div class="kCard"><div class="kLab">Tiefenprofil an der Stelle</div><div class="seg" id="kPrSel" role="group" aria-label="Stelle wählen">${pts.map((q,n)=>`<button type="button" data-n="${n}"${n?'':' class="on"'}>${n+1}</button>`).join('')}</div><div style="border-radius:10px;overflow:hidden;background:#06121c;margin-top:8px"><canvas id="kPrCv" style="width:100%;height:190px;display:block"></canvas></div><p class="hint" id="kPrTxt" style="margin:6px 0"></p><button class="btn" id="kPrCT" type="button" style="width:100%">Im See-CT genauer ansehen</button></div>`;
+ try{h+=steckbriefHtml()}catch(e){console.error(e)}
  const schon=FZ.filter(sp=>schonAktiv(sp.id));if(schon.length)h+=`<div class="msg err" style="display:block">⚠ Schonzeit: ${schon.map(sp=>esc(sp.n)+' ('+esc(schonTxt(sp.id))+')').join(', ')}</div>`;
  h+=`<p class="cap">Stand ${uhr(W.at)} · Modellschätzung, keine Garantie. Gewässerordnung beachten.</p>`;
- $('kOut').innerHTML=h;try{kProfilBinden()}catch(e){console.error(e)}
+ $('kOut').innerHTML=h;try{kProfilBinden()}catch(e){console.error(e)}try{steckbriefBinden()}catch(e){console.error(e)}
 }
 $('kOut').onclick=e=>{const b=e.target.closest('[data-go]');if(!b||!AR||!AR.pts)return;const q=AR.pts[+b.dataset.go];GPS.ziel=q;if(!GPS.on)gpsStart();view.cx=q.x;view.cy=q.y;if(view.s<0.8)view.s=0.8;GPS.follow=false;gpsKnopf();draw();karteZeigen&&karteZeigen()};
 // ---------- Beißfenster-Hinweis ----------
@@ -3996,7 +4205,7 @@ setInterval(bwPruefen,30*6e4);document.addEventListener('visibilitychange',()=>{
  try{await ladeDaten()}catch(e){$('busy').style.display='flex';$('busy').textContent='Seedaten fehlen ('+(SEE.datei||'eigener See')+').';return}
  bwSync();setTimeout(bwPruefen,4000);kurzOeffnen();
  try{if(localStorage.getItem('drk_gpsAuto')){localStorage.removeItem('drk_gpsAuto');setTimeout(gpsStart,800)}}catch(e){}
- wendeLotungAn();baueBasis();syncUI();zoomAll();resize();zeigeTiefenCheck();fiSync();plSync();$('lyPl').checked=false;$('introFi').style.display=LS.get('introFi2',0)?'none':'block';$('introOk').onclick=()=>{$('introFi').style.display='none';LS.set('introFi2',1)};const lo=LS.get('layOpen',innerWidth>820);$('layui').classList.toggle('zu',!lo);$('layTog').setAttribute('aria-expanded',lo);$('layTog').textContent='Ebenen '+(lo?'▾':'▸');$('layTog').onclick=()=>{const z=$('layui').classList.toggle('zu');LS.set('layOpen',!z);$('layTog').setAttribute('aria-expanded',!z);$('layTog').textContent='Ebenen '+(z?'▸':'▾')};zeigeObs();zeigeMessListe();flSync();zeigeNetz();$('legT').innerHTML=[0,5,10,15,20,25].map(t=>`<i style="background:${tColS(t)}"></i>`).join('')+'<span>0 → 25 °C</span>';$('legO').innerHTML=[0,2,4,6,8,10,12].map(c=>`<i style="background:${o2Col(c)}"></i>`).join('')+'<span>0 → 12 mg/l</span>';
+ wendeLotungAn();baueBasis();syncUI();zoomAll();resize();zeigeTiefenCheck();fiSync();plSync();$('lyPl').checked=false;$('introFi').style.display=LS.get('introFi3',0)?'none':'block';$('introOk').onclick=()=>{$('introFi').style.display='none';LS.set('introFi3',1)};const lo=LS.get('layOpen',innerWidth>820);$('layui').classList.toggle('zu',!lo);$('layTog').setAttribute('aria-expanded',lo);$('layTog').textContent='Ebenen '+(lo?'▾':'▸');$('layTog').onclick=()=>{const z=$('layui').classList.toggle('zu');LS.set('layOpen',!z);$('layTog').setAttribute('aria-expanded',!z);$('layTog').textContent='Ebenen '+(z?'▸':'▾')};zeigeObs();zeigeMessListe();flSync();zeigeNetz();$('legT').innerHTML=[0,5,10,15,20,25].map(t=>`<i style="background:${tColS(t)}"></i>`).join('')+'<span>0 → 25 °C</span>';$('legO').innerHTML=[0,2,4,6,8,10,12].map(c=>`<i style="background:${o2Col(c)}"></i>`).join('')+'<span>0 → 12 mg/l</span>';
  new ResizeObserver(resize).observe($('mapw'));
  if(ST.seed==='pkt'&&ST.pkt)$('pktHint').textContent='Startpunkt gesetzt. Tippe erneut auf die Karte, um ihn zu verschieben.';
  window.__T={indexFuerFang,ausRechne,get AR(){return AR},AUS,ausTeile,ausIndex,get NX(){return NX},bewerte,seeFuer,mitZustand,get FANG(){return FANG},set FANG(v){FANG=v},abgleichen,eichen,get KAL(){return KAL},wkEichen,punktVergleich,unsicherheit,grundBild,get LZ(){return LZ},set LZ(v){LZ=v},LZE,LZV,lzRechnen,lzBerechne,lzPack,lzUnpack,lzTag,lzLayers,lzAgg,lzNeu,simLake,set lake1(v){lake1=v},fiStat,fiSatz,PL,plRechne,plBerechne,plAnzeigen,get PLR(){return PLR},plFischGesamt,fiRec,FI,FZ,fiAnzeigen,fiBerechne,fiKarteFuer,fiPrep,fiKontur,tiefenKenn,fiTapp,get lot(){return LOT},get sim(){return sim},get NETZ(){return NETZ},quellen,kalibriere,messPunkte,flowField,simLake,hypso,wedderburn,get lake1(){return lake1},rechneLake,flStart,flStop,get FP(){return FP},FL,SC,simuliere,shelter,segs:()=>segs,isWater,ll2utm,utm2ll,handWind,rechne,ST,view,draw:drawNow,auswertung};

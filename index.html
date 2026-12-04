@@ -410,7 +410,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 46)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 49)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -497,6 +497,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <div class="row" style="grid-template-columns:44px 1fr auto;align-items:center;gap:8px"><button class="btn" id="ecoPlay" aria-label="Jahr abspielen" style="padding:6px 0">▶</button><input type="range" id="ecoT" min="0" max="1" step="6" value="0" aria-label="Zeitpunkt im Jahr"><button class="btn" id="ecoJetzt" style="padding:6px 12px">Jetzt</button></div>
    <p style="margin:2px 0 6px;font-weight:650" id="ecoLab"></p>
    <div id="ecoStatus"></div>
+   <div class="kCard"><div class="kLab">Vögel am See</div><div class="agrow" id="ecoVog"></div><p class="hint" id="ecoVogTxt" style="margin:2px 0 0"></p></div>
    <div class="kCard"><div class="kLab">Plankton und Nährstoffe übers Jahr</div>
     <canvas id="ecoCv1" style="width:100%;height:200px;display:block;margin-top:6px;cursor:pointer"></canvas>
     <div class="agrow" id="ecoZ"><label class="agc"><input type="checkbox" data-ez="kie"><i style="background:#d8bf5a"></i>Kieselalgen</label><label class="agc"><input type="checkbox" data-ez="gru"><i style="background:#5fd35a"></i>Grünalgen</label><label class="agc"><input type="checkbox" data-ez="bla"><i style="background:#25c2b0"></i>Blaualgen</label><label class="agc"><input type="checkbox" data-ez="zoo"><i style="background:#ff5fd8"></i>Zooplankton</label><label class="agc"><input type="checkbox" data-ez="nae"><i style="background:#7fb2ff"></i>Phosphor gelöst</label><label class="agc"><input type="checkbox" data-ez="det"><i style="background:#c49a6c"></i>Detritus</label></div>
@@ -724,7 +725,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <form id="obsForm" style="display:none">
     <p class="hint" id="obsPos"></p>
     <div class="row">
-     <div><label for="oTyp">Was?</label><select id="oTyp"><optgroup label="Treibgut"><option>Blaualgen</option><option>Schaum</option><option>Laub/Pollen</option><option>Müll/Treibgut</option><option>Ölfilm</option></optgroup><optgroup label="Fisch und Natur"><option>Raubfisch jagt</option><option>Kleinfischschwarm</option><option>Vögel jagen</option><option>Fisch springt</option><option>Krautfeld</option><option>Schilf</option><option>Seerosen</option><option>Totholz/Steine</option></optgroup><option>Sonstiges</option></select></div>
+     <div><label for="oTyp">Was?</label><select id="oTyp"><optgroup label="Treibgut"><option>Blaualgen</option><option>Schaum</option><option>Laub/Pollen</option><option>Müll/Treibgut</option><option>Ölfilm</option></optgroup><optgroup label="Fisch und Natur"><option>Raubfisch jagt</option><option>Kleinfischschwarm</option><option>Vögel jagen</option><option>Fisch springt</option><option>Krautfeld</option><option>Schilf</option><option>Seerosen</option><option>Totholz/Steine</option></optgroup><optgroup label="Wasser und Grund"><option>Grundwasser (kalt)</option><option>Eisenocker (rostig)</option><option>Muscheln (an Kette/Stein)</option><option>Armleuchteralgen</option><option>Blutegel</option></optgroup><option>Sonstiges</option></select></div>
      <div><label for="oSt">Menge</label><select id="oSt"><option value="1">wenig</option><option value="2" selected>deutlich</option><option value="3">viel</option></select></div>
     </div>
     <label for="oZeit">Zeitpunkt</label><input type="datetime-local" id="oZeit">
@@ -1377,9 +1378,33 @@ function ergebnis(){
 let OBS=LS.get('obs',[]);let pendObs=null;
 const OBSCOL={'Blaualgen':'#3f9b2a','Schaum':'#9fb4ba','Laub/Pollen':'#b5822b','Müll/Treibgut':'#d0477a','Ölfilm':'#5b4a8a','Sonstiges':'#555'};
 const OBSFISCH={'Raubfisch jagt':{r:160,f:1.9,raub:1},'Kleinfischschwarm':{r:150,f:1.7,raub:1,klein:1},'Vögel jagen':{r:200,f:1.5,raub:1},'Fisch springt':{r:110,f:1.3}};
-const OBSSTRU={'Krautfeld':'kraut','Schilf':'schilf','Seerosen':'seerosen','Totholz/Steine':'totholz'};
+const OBSSTRU={'Krautfeld':'kraut','Schilf':'schilf','Seerosen':'seerosen','Totholz/Steine':'totholz','Armleuchteralgen':'kraut'};
+const OBSGRUND={'Grundwasser (kalt)':1,'Eisenocker (rostig)':1,'Muscheln (an Kette/Stein)':1,'Armleuchteralgen':1,'Blutegel':1};
+Object.assign(OBSCOL,{'Grundwasser (kalt)':'#2f7fd1','Eisenocker (rostig)':'#b5571c','Muscheln (an Kette/Stein)':'#4a4a6a','Armleuchteralgen':'#3d9a6a','Blutegel':'#7a3b2e'});
+// Summe der eigenen Gewässer-Beobachtungen (Stärke 1–3) für das Ökomodell
+// Grundwasser-Einfluss je Zelle (0–1): Grundwasser stark, Eisenocker als Hinweis auf Austritt schwächer; flach am Ufer stärker
+let GWF=null,GWK='';function gwFeld(){const L=OBS.filter(o=>o.typ==='Grundwasser (kalt)'||o.typ==='Eisenocker (rostig)'),k=SEE_ID+'|'+NX+'|'+L.map(o=>o.typ[0]+o.st+o.x+','+o.y).join(';');if(GWK===k)return GWF;GWK=k;if(!L.length){GWF=null;return null}
+ const F=new Float32Array(NX*NY);for(const i of wetIndex().list){const x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS;let w=0;for(const o of L){const r=o.typ[0]==='G'?90:70,a=(o.typ[0]==='G'?.9:.45)*(o.st||2)/3,d=Math.hypot(x-o.x,y-o.y);if(d<r*2.5)w+=a*Math.exp(-((d/r)**2))}F[i]=Math.min(1,w)*Math.max(.25,Math.min(1,3/Math.max(.5,dep[i])))}GWF=F;return F}
+const TGW=10;
+// Wasservögel – Jahresgang aus GBIF-Beobachtungen am Cospudener See (Datensätze je Monat, Jan–Dez; fehlende Monate geschätzt). Winter ist durch die Wasservogelzählungen etwas überbetont.
+const VOG={kormoran:{n:'Kormoran',m:[67,53,31,28,27,10,8,13,8,12,25,49],e:'frisst größere Fische, vor allem Plötzen und Barsche'},
+ gsaeger:{n:'Gänsesäger',m:[22,14,3,0,1,0,0,0,2,2,2,17],e:'Wintergast, taucht nach Fischen bis Handlänge'},
+ hauben:{n:'Haubentaucher',m:[71,61,36,38,37,25,10,12,10,14,32,47],e:'taucht nach kleinen Fischen, füttert im Sommer Junge mit Fischbrut'},
+ reiher:{n:'Graureiher',m:[38,31,17,27,25,15,6,6,5,4,14,25],e:'lauert im Flachen auf Fische'},
+ seeschwalbe:{n:'Flussseeschwalbe',m:[0,0,0,4,24,16,11,5,0,0,0,0],e:'stößt von Mai bis August auf Fischbrut an der Oberfläche'},
+ eisvogel:{n:'Eisvogel',m:[14,3,1,1,0,0,0,1,1,1,4,7],e:'jagt vor allem im Winter kleine Fische von Ästen und Stegen'},
+ moewe:{n:'Klein- und Großmöwen',m:[10,10,8,7,7,7,7,7,8,9,10,10],e:'fressen Jungfische und Aas, bringen etwas Nährstoff (Kot)'},
+ blaess:{n:'Blässhühner',m:[73,62,44,36,47,45,20,22,20,30,32,57],e:'viel Kot im Winter, fressen Muscheln und Armleuchteralgen'},
+ reiherente:{n:'Reiherente',m:[77,76,32,20,8,3,3,4,4,10,32,60],e:'Wintergast, taucht nach Dreikant- und Quaggamuscheln'},
+ schell:{n:'Schellente',m:[71,74,30,14,12,2,0,4,0,2,29,52],e:'Wintergast, frisst Muscheln, Schnecken und Insektenlarven am Grund'},
+ seeadler:{n:'Seeadler',m:[1,4,1,0,0,0,0,0,0,0,1,3],e:'seltener Wintergast, holt kranke Fische und Wasservögel (im Modell ohne Wirkung)'}};
+for(const k in VOG){const mx=Math.max(...VOG[k].m)||1;VOG[k].s=VOG[k].m.map(v=>v/mx)}
+const VMON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+function vogZeit(k){const s=VOG[k].s,a=s.map((v,i)=>[v,i]).filter(x=>x[0]>=.6).map(x=>x[1]);return a.length?a.map(i=>VMON[i]).join(', '):''}
+function vogelGet(){return LS.get('voegel',SEE_ID==='cospudener'?Object.fromEntries(Object.keys(VOG).map(k=>[k,1])):{})}
+function obsGrund(){const g={gw:0,ock:0,mu:0,ch:0,eg:0};for(const o of OBS){const st=o.st||2;if(o.typ==='Grundwasser (kalt)')g.gw+=st;else if(o.typ==='Eisenocker (rostig)')g.ock+=st;else if(o.typ==='Muscheln (an Kette/Stein)')g.mu+=st;else if(o.typ==='Armleuchteralgen')g.ch+=st;else if(o.typ==='Blutegel')g.eg+=st}return g}
 Object.assign(OBSCOL,{'Raubfisch jagt':'#c8432b','Kleinfischschwarm':'#2e86c1','Vögel jagen':'#6b6b6b','Fisch springt':'#1f9f8f','Krautfeld':'#4f8f2f','Schilf':'#a08a3a','Seerosen':'#d06fa0','Totholz/Steine':'#6b4a2a'});
-function obsNeu(){FCELL=null;PFIMG=null;fiReset();if(typeof lzAgg!=='undefined')lzAgg.c=null;if(FI.res&&$('lyFish').checked)fiBerechne()}
+function obsNeu(){ECO.R=null;try{if(tempFeld)bauTempFeld();if(activeTab==='ct')ctNeu()}catch(_){}FCELL=null;PFIMG=null;fiReset();if(typeof lzAgg!=='undefined')lzAgg.c=null;if(FI.res&&$('lyFish').checked)fiBerechne()}
 const OBSMAT={'Blaualgen':'algen','Schaum':'laub','Laub/Pollen':'laub','Müll/Treibgut':'plastik','Ölfilm':'oel','Sonstiges':'plastik'};
 $('obsMap').onclick=()=>{setTapMode('obs','Tippe auf die Stelle der Beobachtung');karteZeigen()};
 $('obsGps').onclick=()=>{if(!navigator.geolocation){alertBox('Dein Gerät bietet kein GPS an.');return}$('obsGps').disabled=true;
@@ -1396,7 +1421,7 @@ $('obsForm').onsubmit=e=>{e.preventDefault();if(!pendObs)return;const t=Date.par
 function zeigeObs(){
  const l=$('obsList');if(!OBS.length){l.innerHTML='<p class="hint">Noch keine Beobachtungen.</p>';return}
  const stx=['','wenig','deutlich','viel'];
- l.innerHTML=OBS.map(o=>{const [ns]=naechsterSeg(o.x,o.y);return`<div class="obs" data-id="${esc(o.id)}"><b style="color:${OBSCOL[o.typ]||'inherit'}">${esc(o.typ)}</b> · ${esc(stx[o.st]||'')} · ${esc(segs[ns].n)}<br><span class="res">${esc(fmtT(o.t))}${o.note?' · '+esc(o.note):''}</span>${o.check?`<div class="res"><b>Modell:</b> ${esc(o.check)}</div>`:''}<div class="a">${OBSFISCH[o.typ]||OBSSTRU[o.typ]?'':'<button class="btn" data-a="chk">Mit Modell prüfen</button>'}<button class="btn" data-a="zeig">Auf Karte</button><button class="btn" data-a="del">Löschen</button></div></div>`}).join('');
+ l.innerHTML=OBS.map(o=>{const [ns]=naechsterSeg(o.x,o.y);return`<div class="obs" data-id="${esc(o.id)}"><b style="color:${OBSCOL[o.typ]||'inherit'}">${esc(o.typ)}</b> · ${esc(stx[o.st]||'')} · ${esc(segs[ns].n)}<br><span class="res">${esc(fmtT(o.t))}${o.note?' · '+esc(o.note):''}</span>${o.check?`<div class="res"><b>Modell:</b> ${esc(o.check)}</div>`:''}<div class="a">${OBSFISCH[o.typ]||OBSSTRU[o.typ]||OBSGRUND[o.typ]?'':'<button class="btn" data-a="chk">Mit Modell prüfen</button>'}<button class="btn" data-a="zeig">Auf Karte</button><button class="btn" data-a="del">Löschen</button></div></div>`}).join('');
 }
 $('obsList').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.obs').dataset.id,o=OBS.find(q=>q.id===id);if(!o)return;
  if(b.dataset.a==='del'){if(b.dataset.sure){OBS=OBS.filter(q=>q!==o);LS.set('obs',OBS);obsNeu();zeigeObs();draw()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?'}return}
@@ -1404,7 +1429,7 @@ $('obsList').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)
  if(b.dataset.a==='chk'){b.disabled=true;b.textContent='Rechne …';try{o.check=await pruefeObs(o);LS.set('obs',OBS)}catch(err){o.check='nicht möglich: '+err.message}zeigeObs()}
 };
 async function pruefeObs(o){
- if(OBSFISCH[o.typ]||OBSSTRU[o.typ])return;const t1=o.t,t0=t1-24*36e5,w=await holeWind(t0,t1);const mat=OBSMAT[o.typ]||'plastik';
+ if(OBSFISCH[o.typ]||OBSSTRU[o.typ]||OBSGRUND[o.typ])return;const t1=o.t,t0=t1-24*36e5,w=await holeWind(t0,t1);const mat=OBSMAT[o.typ]||'plastik';
  const s=simuliere({mat,t0,t1,N:3000,K:0.15,defl:ST.defl,pkt:null,laufend:false,seed:777},w);const S=s.snaps[s.snaps.length-1];
  const [ns,d]=naechsterSeg(o.x,o.y);
  if(d<=60){
@@ -1501,10 +1526,11 @@ function schichtLage(){ // aktuelle Schichtung aus Modell oder Sommer-Annahme
 let tempFeld=null;
 function bauTempFeld(){
  const L=schichtLage(),{id,list}=wetIndex();tempFeld=new Float32Array(NX*NY);
- if(L.h==null){tempFeld.fill(L.Ts);return{L,wb:null}}
+ if(L.h==null){tempFeld.fill(L.Ts);const G=gwFeld();if(G)for(const i of list)if(G[i])tempFeld[i]+=(TGW-tempFeld[i])*G[i]*.5;return{L,wb:null}}
  const wb=wedderburn(L.Ts,L.Th,L.h,FL.kn/1.943844,FL.dir),f=wb.f,mid=(f.lo+f.hi)/2;
  for(const i of list){const x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,s=((x*f.ex+y*f.ey)-mid)/(f.L/2);
   const hz=L.h+s*Math.min(wb.dh/2,L.h*3);const k=Math.max(0,Math.min(1,(hz+1)/3));tempFeld[i]=L.Th+(L.Ts-L.Th)*k}
+ {const G=gwFeld();if(G)for(const i of list)if(G[i])tempFeld[i]+=(TGW-tempFeld[i])*G[i]*.5}
  return{L,wb};
 }
 const tCol=t=>{const k=Math.max(0,Math.min(1,(t-4)/22));return`hsl(${230-230*k},75%,${45+8*Math.sin(k*3)}%)`};
@@ -1548,7 +1574,7 @@ const ZR={an:false,B:null,L:null,b:0,f:0,tempo:6,D:{},R:null,qk:null,u:null,v:nu
 const BCOL=new Map();
 function bildCol(T,sp){const tb=Math.round(Math.max(0,Math.min(28,T))*2)/2,vb=Math.min(5,Math.floor(sp/Math.max(.001,ZR.an?ZR.vF:(flow&&flow.p95||.05)*1.3)*6)),k=tb+'_'+vb;let c=BCOL.get(k);
  if(!c){const h=255-250*(tb/28);c=`hsl(${Math.round(h)},${85+vb*2}%,${34+vb*8}%)`;BCOL.set(k,c)}return c}
-function zrT(x,y){const gi=gIdx(x,y),w=gi>=0&&ZR.wt?ZR.wt[gi]:1;return w>1.5?ZR.Tr:ZR.Tf*(1-w)+ZR.Tt*w}
+function zrT(x,y){const gi=gIdx(x,y),w=gi>=0&&ZR.wt?ZR.wt[gi]:1,T=w>1.5?ZR.Tr:ZR.Tf*(1-w)+ZR.Tt*w,G=gwFeld();return G&&gi>=0&&G[gi]?T+(TGW-T)*G[gi]*.5:T}
 async function zrDaten(){
  const t1=Date.now()-6*864e5,t0=t1-365*864e5,tS=t0-60*864e5,d=x=>new Date(x).toISOString().slice(0,10),key='zr_'+d(t1).slice(0,7);
  let j=null;try{j=await idbGet(key)}catch(e){}if(j&&j.B&&j.B.length>1000)return j.B;
@@ -1779,6 +1805,7 @@ function ctRechne(){
   for(const key of ['phy','zoo','sed']){const a=PR[key];if(!a)continue;let sm=0;for(let k=0;k<a.length;k++)sm+=a[k];PM[key]=sm/Math.max(1,a.length)}}
  const hf=(key,gi)=>{const Wd=AGW[key==='sed'?'sedS':key];if(Wd&&Wd.E&&Wd.mw&&gi>=0)return ctCl(Wd.E[gi]/Wd.mw,.3,3);if(PR&&PR[key]&&PM[key]&&gi>=0){const k=CT.ki[gi];if(k>=0)return ctCl(PR[key][k]/PM[key],.3,3)}return 1};
  const Asurf=1.4*ctCl((Tp[0]-8)/12,0,1),dTd=z=>Asurf*Math.max(0,Math.sin(Math.PI*(h-9)/12))*Math.exp(-z/1.3)-((h<7||h>21)?.3*Asurf*Math.exp(-z/1.5):0);
+ const GWF0=gwFeld(),GWc=GWF0?Float32Array.from(cols,c=>c.gi>=0?Math.min(1,GWF0[c.gi]/Math.max(.25,Math.min(1,3/Math.max(.5,c.b||1)))):0):null;
  const n=NC*NZ,G={NC,NZ,zmax,dzz,L,cols,wi,cux,cuy,th,amp,W,wdir,h,sh,I0,ba,ux,uy,ex,ey,lake:P.ok,T:new Float32Array(n),O:new Float32Array(n),Li:new Float32Array(n),Ph:new Float32Array(n),Zo:new Float32Array(n),Se:new Float32Array(n),
   F:{pk:new Float32Array(n),za:new Float32Array(n),bh:new Float32Array(n),gb:new Float32Array(n)},Ua:new Float32Array(NC),Uc:new Float32Array(NC),Sd:new Float32Array(NC),Dp:new Float32Array(NC),Hs:new Float32Array(NC),vref:0,quelle:'',zt:new Float32Array(NC),kr:new Float32Array(NC),ch:new Float32Array(NC),bd:new Float32Array(NC),sl:new Float32Array(NC),ub:new Float32Array(NC)};
  const ip=(arr,ze)=>{const f=ctCl(ze/.5,0,nzp-1),i0=Math.floor(f),i1=Math.min(nzp-1,i0+1),a=f-i0;return arr[i0]*(1-a)+arr[i1]*a};
@@ -1793,9 +1820,9 @@ function ctRechne(){
   // Zooplankton-Tagestiefe: unter/in der Sprungschicht, aber nur wo genug Sauerstoff ist
   let zDay=th?Math.min(b-.4,zt+1.5):Math.min(b-.4,Math.max(Math.min(4,b*.7),.6*b));while(zDay>1&&ip(Cp,zeOf(zDay))<2)zDay-=.5;
   const zc=zDay*(1-nacht)+Math.min(1.2,b*.5)*nacht,hp=hf('phy',c.gi),hz=hf('zoo',c.gi),zp=Math.min(b,ctCl(.35*zeu,1,6)+(I0>.8?1:0)),wp=Math.max(1.5,.3*zeu);
-  const slN=ctCl(G.sl[k]/.12,0,1),kk=G.kr[k];
+  const slN=ctCl(G.sl[k]/.12,0,1),kk=G.kr[k],gwC=GWc;
   for(let j=0;j<NZ;j++){const z=(j+.5)*dzz;if(z>b)break;const q=k*NZ+j,ze=zeOf(z);
-   const T=ip(Tp,ze)+dTd(z),li2=I0*Math.exp(-kd*z);
+   let T=ip(Tp,ze)+dTd(z);const li2=I0*Math.exp(-kd*z);if(gwC&&gwC[k])T+=(TGW-T)*gwC[k]*Math.exp(-(b-z)/1.8);
    const epi=th?(z<zt+1?1:Math.exp(-(z-zt-1)/1.5)):1,phD=Math.exp(-Math.pow((z-zp)/wp,2)),phN=Math.exp(-Math.pow((z-zp-1.5)/(wp*1.8),2));const ph=(phD*dfac+phN*(1-dfac))*epi*hp*trf;
    let O=ip(Cp,ze)+.8*I0*ph*(h>11&&h<19?1:.5)-.25*ph*(1-dfac);O=Math.max(0,O);
    const zo=Math.exp(-Math.pow((z-zc)/2.2,2))*hz*(O>1.5?1:.2);
@@ -1950,11 +1977,11 @@ const ECOG={pk:{n:'Planktonfresser',col:'#eef3ff',Topt:16,Tw:8},za:{n:'Zander/Aa
 const LAICH=[{id:'hecht',g:'bh',n:'Hecht',m:[2,4],T:[6,10]},{id:'barsch',g:'bh',n:'Barsch',m:[3,5],T:[8,14]},{id:'zander',g:'za',n:'Zander',m:[3,5],T:[12,16]},{id:'rotauge',g:'pk',n:'Rotauge',m:[3,5],T:[10,15]},
  {id:'brassen',g:'gb',n:'Brassen',m:[4,6],T:[15,20]},{id:'schleie',g:'gb',n:'Schleie',m:[5,7],T:[19,24]},{id:'karpfen',g:'gb',n:'Karpfen',m:[4,6],T:[18,22]},{id:'maraene',g:'pk',n:'Maräne',m:[10,12],T:[3,7]},{id:'kmaraene',g:'pk',n:'Kleine Maräne',m:[10,11],T:[4,7]},{id:'aal',g:'za',n:'Aal',m:[-1,-1],T:[0,0]}];
 function ecoRechne(){
- if(!lake1||!lake1.rec||lake1.rec.length<8)return null;const R0=lake1.rec,key=SEE_ID+'|'+R0.length+'|'+R0[R0.length-1].t+'|'+SC.troph+'|'+SC.secchi;if(ECO.R&&ECO.key===key)return ECO.R;
- const H=hypso(),zmax=H.zmax||10,TP={oligo:10,meso:25,eu:70}[SC.troph]||25,kd0=1.7/(SC.secchi||3),CP=41,t0=R0[0].t,t1=R0[R0.length-1].t,n=Math.floor((t1-t0)/36e5)+1;
+ if(!lake1||!lake1.rec||lake1.rec.length<8)return null;const R0=lake1.rec,OG=obsGrund(),VG=vogelGet(),key=JSON.stringify(VG)+SEE_ID+'|'+R0.length+'|'+R0[R0.length-1].t+'|'+SC.troph+'|'+SC.secchi+'|'+JSON.stringify(OG);if(ECO.R&&ECO.key===key)return ECO.R;
+ const H=hypso(),zmax=H.zmax||10,fFe=1-Math.min(.3,.04*OG.ock+.02*OG.gw),fV=1+(VG.blaess?.03:0)+(VG.moewe?.01:0)+(VG.kormoran?.01:0)+(VG.reiherente?.01:0),TP=({oligo:10,meso:25,eu:70}[SC.troph]||25)*fFe*fV,muF=Math.min(.15,.015*OG.mu)*Math.max(.4,1-(VG.blaess?.15:0)-(VG.reiherente?.2:0)-(VG.schell?.1:0)),kd0=1.7/(SC.secchi||3),CP=41,t0=R0[0].t,t1=R0[R0.length-1].t,n=Math.floor((t1-t0)/36e5)+1;
  const da=ids=>FZ.some(s=>ids.includes(s.id)),hatG={pk:da(['maraene','kmaraene','rotauge','rotfeder','barsch']),za:da(['zander','aal','wels']),bh:da(['hecht','barsch']),gb:da(['brassen','schleie','karpfen','graskarpfen'])};
  const LA=LAICH.filter(l=>l.m[0]>=0&&FZ.some(s=>s.id===l.id));
- const out={t0,n,TP,hatG,T:new Float32Array(n),Th:new Float32Array(n),strat:new Uint8Array(n),zmix:new Float32Array(n),I:new Float32Array(n),N:new Float32Array(n),Nh:new Float32Array(n),D:new Float32Array(n),Dh:new Float32Array(n),Z:new Float32Array(n),Oh:new Float32Array(n),
+ const out={t0,n,TP,hatG,fFe,muF,OG,VG,fV,T:new Float32Array(n),Th:new Float32Array(n),strat:new Uint8Array(n),zmix:new Float32Array(n),I:new Float32Array(n),N:new Float32Array(n),Nh:new Float32Array(n),D:new Float32Array(n),Dh:new Float32Array(n),Z:new Float32Array(n),Oh:new Float32Array(n),
   P:{kie:new Float32Array(n),gru:new Float32Array(n),bla:new Float32Array(n)},Pr:new Float32Array(n),A:{},J:{},ev:[]};for(const g in ECOG){out.A[g]=new Float32Array(n);out.J[g]=new Float32Array(n)}
  // Startwerte (Winter)
  let N=TP*.75,Nh=0,D=TP*.1*CP,Dh=0,Z=6;const P={kie:8,gru:4,bla:1},A={},J={},laich={},jahr={};for(const g in ECOG){A[g]=hatG[g]?.5:0;J[g]=0}
@@ -1971,6 +1998,8 @@ function ecoRechne(){
   for(const a of ['kie','gru','bla']){const p=ECOA[a],fI=(a==='bla'?Ibl:Iav)/((a==='bla'?Ibl:Iav)+p.Ik),g=p.mu*(a==='bla'?trB:1)*fTa(a,Tep)*fI*(a==='bla'?fNb:fN)*P[a]*dt;
    const resp=.04*q10*P[a]*dt,sink=p.sink*(strat?1:.15)/Math.max(1,zmix/4)*P[a]*dt,graz=food>0?gr*P[a]*p.pref/food:0;P[a]=Math.max(.6*Math.max(1,TP/25),P[a]+g-resp-sink-graz);upt+=g;prod+=g-resp;D+=resp*.5;N+=resp*.5/CP;Dh+=sink;if(!strat)D+=sink,Dh-=sink}
   N=Math.max(.2,N-upt/CP);
+  // Muscheln (Dreikant-/Quaggamuscheln) filtern im Uferbereich Algen, scheiden gelösten Phosphor aus und legen Kot am Grund ab
+  if(muF>0&&Tep>8){const fr=muF*Math.min(1,(Tep-8)/8)*dt;let ff=0;for(const a of ['kie','gru','bla']){const l=P[a]*fr*(a==='bla'?.4:1);P[a]-=l;ff+=l}N+=ff*.4/CP;Dh+=ff*.6}
   // Zooplankton: wächst vom Fraß, wird von Planktonfressern gefressen
   const grD=.35*q10*Z*D/(D+150)*dt;D-=grD;const fAll=food+.5*D,fPk=(A.pk+J.pk*.6),trF={oligo:.6,meso:1,eu:2.4}[SC.troph]||1,pred=.4*trF*fPk*Z/(Z+40)*dt,zm=((.04+.06*(1-fAll/(fAll+40*Math.max(1,TP/25))))*Z+.004*Z*Z)*q10*dt;Z=Math.max(.3,Z+.3*gr+.2*grD-zm-pred);D+=.45*gr+.5*grD+zm*.7;N+=(.25*gr+.3*grD+zm*.3)/CP;
   // Detritus: Abbau im Freiwasser, Absinken bei Schichtung; Rücklösung aus dem Tiefenwasser bei Durchmischung
@@ -1980,10 +2009,10 @@ function ecoRechne(){
   // Fische
   const prey=J.pk+J.gb+.3*A.pk+.2*A.gb,fdt=dt;
   for(const g in ECOG){if(!hatG[g])continue;const G=ECOG[g],fT=Math.exp(-Math.pow((Tep-G.Topt)/G.Tw,2)),fo=g==='pk'?Z/(Z+40):g==='gb'?(D+Dh*.3)/(D+Dh*.3+80):prey/(prey+.4);
-   let m=.0006;if(g==='pk'&&strat&&Tep>21&&Ohy<3)m+=.004; // Sommerklemme: oben zu warm, unten zu wenig Sauerstoff
+   let m=.0006;if(g==='pk'&&strat&&Tep>21&&Ohy<3)m+=.004;if(g==='pk'||g==='bh'){const vs=k=>VG[k]?VOG[k].s[mon]:0;m+=.0014*vs('kormoran')+.0006*vs('reiher');if(g==='pk')m+=.0010*vs('gsaeger')+.0004*vs('hauben')} // Sommerklemme: oben zu warm, unten zu wenig Sauerstoff
    if(Tep<4)m+=.0004;A[g]=Math.max(.01,A[g]+(.012*fT*fo*A[g]*(1-A[g])-m*A[g])*fdt*24/24);
    // Brut: Sterblichkeit hängt am Futter (Zooplankton) – Match oder Mismatch
-   const zr=Z/(Z+30),mj=(.06*(1-zr)+.01+(Tep<4?.01:0))*fdt,rf=(g==='pk'||g==='gb')?.0015*fdt*A.bh:.0;J[g]=Math.max(0,J[g]-mj*J[g]-rf*J[g]*10);const reif=.002*fdt*J[g];J[g]-=reif;A[g]=Math.min(1,A[g]+reif*.15)}
+   const zr=Z/(Z+30),vj=(g==='pk'||g==='gb'||g==='bh')?(.025*(VG.seeschwalbe?VOG.seeschwalbe.s[mon]:0)+.008*(VG.hauben?Math.max(VOG.hauben.s[mon],mon>=4&&mon<=7?.8:0):0)+.012*(VG.eisvogel?VOG.eisvogel.s[mon]:0)+.004*(VG.moewe?1:0)+.003*(VG.reiher?VOG.reiher.s[mon]:0)+.003*(VG.kormoran?VOG.kormoran.s[mon]:0)):0,mj=(.06*(1-zr)+.01+vj+(Tep<4?.01:0))*fdt,rf=(g==='pk'||g==='gb')?.0015*fdt*A.bh:.0;J[g]=Math.max(0,J[g]-mj*J[g]-rf*J[g]*10);const reif=.002*fdt*J[g];J[g]-=reif;A[g]=Math.min(1,A[g]+reif*.15)}
   const yr=d.getUTCFullYear();for(const l of LA){const k=l.id+yr;if(laich[k])continue;if(mon>=l.m[0]&&mon<=l.m[1]&&Tep>=l.T[0]&&Tep<=l.T[1]&&d.getUTCHours()===12){laich[k]={h,J0:0};const add=.35*(A[l.g]||.3);J[l.g]+=add;out.ev.push({h,g:l.g,id:l.id,n:l.n,T:Tep,add,surv:null})}}
   out.T[h]=Tep;out.Th[h]=Thy;out.strat[h]=strat;out.zmix[h]=zmix;out.I[h]=I0;out.N[h]=N;out.Nh[h]=Nh;out.D[h]=D;out.Dh[h]=Dh;out.Z[h]=Z;out.Oh[h]=Ohy;out.P.kie[h]=P.kie;out.P.gru[h]=P.gru;out.P.bla[h]=P.bla;out.Pr[h]=prod/dt;
   for(const g in ECOG){out.A[g][h]=A[g];out.J[g][h]=J[g]}}
@@ -2026,12 +2055,16 @@ function ecoTag(R,h){const cv=$('ecoCv3');if(!cv)return;const w=cv.clientWidth||
  lin(i=>{const sh=sonnenHoehe(R.t0+i*36e5),nacht=ctCl((4-sh)/12,0,1);return .15+.8*nacht},'#ff5fd8',1.8);
  c.fillStyle='rgba(127,140,150,.9)';c.font='10px system-ui,sans-serif';c.textAlign='center';for(const k of [0,6,12,18,23])c.fillText(k===23?'24 Uhr':k+'',X(k),hh-5);
  const hr=new Date(R.t0+h*36e5).getUTCHours();c.strokeStyle='#ff7043';c.lineWidth=2;c.beginPath();c.moveTo(X(hr),mt);c.lineTo(X(hr),mt+ph);c.stroke()}
-function ecoZeige(){const R=ecoRechne(),box=$('ecoStatus');if(!R){box.innerHTML='<p class="hint">Das Jahresmodell (Reiter Schichtung) ist noch nicht gerechnet – dafür werden die Wetterdaten seit dem 1. Januar gebraucht.</p>';return}
+function ecoVogUI(){const el=$('ecoVog');if(!el)return;const V=vogelGet();el.innerHTML=Object.entries(VOG).map(([k,v])=>`<label class="agc"><input type="checkbox" data-vg="${k}"${V[k]?' checked':''}>${v.n}</label>`).join('');
+ $('ecoVogTxt').innerHTML=(Object.entries(VOG).filter(([k])=>V[k]).map(([k,v])=>`<b>${v.n}:</b> ${v.e}${vogZeit(k)?' · meist '+vogZeit(k):''}`).join('<br>')||'Hake an, welche Vögel du am See siehst – sie fressen Fische und Brut und bringen Nährstoffe.')+'<br><span style="opacity:.75">Jahresgang aus GBIF-Beobachtungsdaten rund um den Cospudener See (Vogelzählungen und Bürgerwissenschaft, über 11.000 Vogel-Datensätze).</span>';
+ el.querySelectorAll('input').forEach(i=>i.onchange=()=>{const V2=vogelGet();if(i.checked)V2[i.dataset.vg]=1;else delete V2[i.dataset.vg];LS.set('voegel',V2);ECO.R=null;ECOK.tag=-1;ecoZeige();draw()})}
+function ecoZeige(){try{ecoVogUI()}catch(_){}const R=ecoRechne(),box=$('ecoStatus');if(!R){box.innerHTML='<p class="hint">Das Jahresmodell (Reiter Schichtung) ist noch nicht gerechnet – dafür werden die Wetterdaten seit dem 1. Januar gebraucht.</p>';return}
  if(ECO.i==null)ECO.i=ecoIdx(Date.now());const h=ECO.i=ctCl(ECO.i,0,R.n-1),sl=$('ecoT');sl.max=R.n-1;sl.value=h;const t=R.t0+h*36e5,d=new Date(t);
  $('ecoLab').textContent=d.toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  const p=R.P.kie[h]+R.P.gru[h]+R.P.bla[h],chl=p/50,ph=ecoPhase(R,h),pc=v=>Math.round(v*100)+' %',ex=ecoAt(t);
  box.innerHTML=`<div class="kGrid" style="margin-top:0"><div class="kCard"><div class="kLab">Plankton</div><ul class="kList"><li><span>Algen (Chlorophyll ca.)</span><b>${fmt1(chl)} µg/l</b></li><li><span>davon Kiesel/Grün/Blau</span><b>${pc(R.P.kie[h]/p)} · ${pc(R.P.gru[h]/p)} · ${pc(R.P.bla[h]/p)}</b></li><li><span>Zooplankton</span><b>${pc(R.Z[h]/R.mZ)} vom Jahresmax.</b></li><li><span>Phosphor gelöst oben/unten</span><b>${fmt1(R.N[h])} / ${fmt1(R.Nh[h])} µg/l</b></li></ul></div>
   <div class="kCard"><div class="kLab">Wasser &amp; Fische</div><ul class="kList"><li><span>Wasser oben / Grund</span><b>${fmt1(R.T[h])} / ${fmt1(R.Th[h])} °C</b></li><li><span>Schichtung</span><b>${R.strat[h]?'geschichtet ('+fmt1(R.zmix[h])+' m)':'durchmischt'}</b></li><li><span>O₂ am Grund</span><b>${fmt1(R.Oh[h])} mg/l</b></li>${Object.keys(ECOG).filter(g=>R.hatG[g]).map(g=>`<li><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${ECOG[g].col};box-shadow:0 0 0 1px #0005"></i> ${ECOG[g].n}</span><b>${pc(R.A[g][h])}${R.J[g][h]>.01?' + Brut '+pc(R.J[g][h]):''}</b></li>`).join('')}</ul></div></div>
+  ${(R.fFe<1||R.muF>0||R.OG.ch||R.OG.eg)?`<div class="kCard"><div class="kLab">Deine Beobachtungen im Modell</div><ul style="margin:4px 0 0 18px;padding:0">${R.fFe<1?`<li>Grundwasser und Eisenocker binden Phosphor: ${Math.round((1-R.fFe)*100)} % weniger Nährstoffe im Wasser</li>`:''}${R.muF>0?`<li>Muscheln filtern ab 8 °C bis zu ${fmt1(R.muF*100)} % der Algen pro Tag</li>`:''}${R.OG.gw?'<li>Grundwasser-Stellen: im Sommer kühler, im Winter milder – Fische stehen dort bei Hitze gern</li>':''}${R.OG.ch?'<li>Armleuchteralgen zählen als Krautfeld: Deckung und Jagdrevier</li>':''}${R.OG.eg?'<li>Blutegel: Zeichen für sauerstoffreiches, nicht belastetes Ufer (kein Einfluss aufs Modell)</li>':''}</ul></div>`:''}
   ${ph.length?`<div class="kCard"><div class="kLab">Was gerade passiert</div><ul style="margin:4px 0 0 18px;padding:0">${ph.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
  const Z=ECO.zeig,ser=[];for(const a of ['kie','gru','bla'])if(Z[a])ser.push({a:R.P[a],mx:R.mP,col:ECOA[a].col});if(Z.zoo)ser.push({a:R.Z,mx:R.mZ,col:'#ff5fd8'});if(Z.nae)ser.push({a:R.N,mx:R.TP,col:'#7fb2ff',lw:1.4});if(Z.det)ser.push({a:R.D,mx:Math.max(1,...Array.from(R.D.filter((_,i)=>i%24===0))),col:'#c49a6c',lw:1.4});
  ecoChart('ecoCv1',R,ser,h);const fs=[];for(const g in ECOG)if(R.hatG[g]){fs.push({a:R.A[g],mx:1,col:ECOG[g].col,lw:2});fs.push({a:R.J[g],mx:.6,col:ECOG[g].col,lw:1})}ecoChart('ecoCv2',R,fs,h,{ev:true});ecoTag(R,h);
@@ -2891,8 +2924,11 @@ function fiKarte(par,rec){
 // eigene Fisch-Sichtungen (Raubfisch jagt, Kleinfischschwarm …) heben die Karte für einige Stunden an
 const RAUB=['hecht','zander','barsch','aal','doebel','wels'];
 function fiObsBoost(par,rec,C){
- const L=OBS.filter(o=>OBSFISCH[o.typ]&&Math.abs((rec.t||Date.now())-o.t)<8*36e5);if(!L.length)return null;
- const raub=RAUB.includes(par.sid),B=new Float32Array(C.m).fill(1);let any=false;
+ const L=OBS.filter(o=>OBSFISCH[o.typ]&&Math.abs((rec.t||Date.now())-o.t)<8*36e5);const raub=RAUB.includes(par.sid),B=new Float32Array(C.m).fill(1);let any=false;
+ {const Ts=rec&&rec.T?rec.T[0]:12,warmL=['schleie','karpfen','graskarpfen','rotfeder','sonnenbarsch'].includes(par.sid),fw=Ts>18&&!warmL?1+.5*ctCl((Ts-18)/6,0,1):Ts<5?1.2:1,muL=['rotauge','brassen','aal'].includes(par.sid);
+  for(const o of OBS){let f=1,r=0;if(o.typ==='Grundwasser (kalt)'&&fw!==1){f=1+(fw-1)*(o.st||2)/2;r=70}else if(o.typ==='Muscheln (an Kette/Stein)'&&muL){f=1+.15*(o.st||2);r=50}if(!r)continue;
+   for(let k=0;k<C.m;k++){const i=C.list[k],x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,d=Math.hypot(x-o.x,y-o.y);if(d<r*2){B[k]*=1+(f-1)*Math.exp(-((d/r)**2));any=true}}}}
+ if(!L.length)return any?B:null;
  for(const o of L){const q=OBSFISCH[o.typ];if(q.raub&&!raub&&!(q.klein&&par.ci===0))continue;const age=Math.abs((rec.t||Date.now())-o.t)/36e5,w=Math.exp(-age/4)*(o.st||2)/2;
   for(let k=0;k<C.m;k++){const i=C.list[k],x=X0+(i%NX+.5)*CS,y=Y0+((i/NX|0)+.5)*CS,d=Math.hypot(x-o.x,y-o.y);if(d<q.r*1.6){B[k]*=1+(q.f-1)*w*Math.exp(-((d/q.r)**2));any=true}}}
  return any?B:null;

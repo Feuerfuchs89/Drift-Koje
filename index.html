@@ -419,7 +419,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 53)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 54)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -1646,7 +1646,7 @@ function flStep(){
  fxc.globalAlpha=FL.bild?(AG.on.phy||AG.on.zoo||AG.on.sed?.5:.85):1;if(FL.bild)fxc.lineWidth=1.25;for(const col in groups){const g=groups[col];fxc.strokeStyle=col;fxc.beginPath();for(let k=0;k<g.length;k+=4){const p=w2s(g[k],g[k+1]),q=w2s(g[k+2],g[k+3]);fxc.moveTo(p[0],p[1]);fxc.lineTo(q[0]+.01,q[1])}fxc.stroke()}
  fxc.globalAlpha=1;if(FL.bild&&agAktiv())try{agStep(dt,fsm)}catch(e){console.error(e)}else if(fx2.dataset.voll){fx2c.setTransform(1,0,0,1,0,0);fx2c.clearRect(0,0,fx2.width,fx2.height);delete fx2.dataset.voll}
  if(surf){fxc.fillStyle='rgba(16,35,43,.55)';for(let i=0;i<n;i++)if(FP.st[i]===1){const p=w2s(FP.x[i],FP.y[i]);fxc.fillRect(p[0]-1,p[1]-1,2,2)}}
- FP.t+=dt;if(!ZR.an)$('flZeit').textContent=`${Math.floor(FP.t/3600)} h ${String(Math.floor(FP.t%3600/60)).padStart(2,'0')} min simuliert`;
+ FP.t+=dt;if(!ZR.an){const p95=flow.p95||0,schw=p95<.01;$('flZeit').textContent=`${Math.floor(FP.t/3600)} h ${String(Math.floor(FP.t%3600/60)).padStart(2,'0')} min simuliert`+(FL.bild?` · Strömung meist unter ${p95<.01?fmt1(p95*100):Math.round(p95*100)} cm/s`+(schw?' – fast stehendes Wasser, die Bewegung im Bild ist stark beschleunigt':' (Bild beschleunigt)'):'')}
 }
 function flTick(){if(!flRun||activeTab!=='str'){flRaf=0;return}try{flStep()}catch(e){console.error(e)}flRaf=requestAnimationFrame(flTick)}
 function flStart(){if(fsAn()){fsBau();if(FS&&FP)for(let i=0;i<FP.x.length;i++){const k=fsZelle(FP.x[i],FP.y[i]);if(k>=0)FP.c[i]=FS.gr[k]}}if(!FP)flSpawn();flowField(FL.dir,FL.kn);if(FL.farbe==='temp')bauTempFeld();flRun=true;$('flPlay').textContent='❚❚ Pause';if(!flRaf)flRaf=requestAnimationFrame(flTick)}
@@ -1725,7 +1725,8 @@ function agAktiv(){if(BADE.mod)return true;for(const g in AG.on)if(AG.on[g]&&(g!
 const TZ={h:null};function agZeit(){const b=SZ.an&&SZ.t!=null?SZ.t:ZR.an&&ZR.L?ZR.L[ZR.b][0]:Date.now();if(SZ.an&&SZ.t!=null&&TZ.h==null)return b;if(TZ.h==null)return b;const d=new Date(b);d.setHours(Math.floor(TZ.h)%24,Math.round((TZ.h%1)*60),0,0);return d.getTime()}
 function tzStunde(t){const d=new Date(t);return d.getHours()+d.getMinutes()/60}
 function badeKurve(h){return h<8||h>=22?0:h<12?(h-8)/4:h<=18?1:(22-h)/4} // ruhig 22–8 Uhr, Spitze 12–18 Uhr
-function agTemp(i){if(ZR.an&&ZR.wt){const w=ZR.wt[i];return w>1.5?ZR.Tr:ZR.Tf*(1-w)+ZR.Tt*w}return tempFeld&&tempFeld[i]?tempFeld[i]:12}
+const AGTS={t:0,T:12};function agTs(){const t=agZeit();if(Math.abs(t-AGTS.t)<36e5)return AGTS.T;AGTS.t=t;try{if(SZ.an&&ECO.R){const h=ecoIdx(t);if(ECO.R.T[h]!=null)return AGTS.T=ECO.R.T[h]}const L=lake1&&lake1.rec;if(L&&L.length){let b=L[0],bd=1e18;for(const r of L){const d=Math.abs(r.t-t);if(d<bd){bd=d;b=r}}const v=b.T&&b.T[0];if(v!=null)return AGTS.T=v}}catch(_){}return AGTS.T=12}
+function agTemp(i){if(ZR.an&&ZR.wt){const w=ZR.wt[i];return w>1.5?ZR.Tr:ZR.Tf*(1-w)+ZR.Tt*w}if(tempFeld&&tempFeld[i])return tempFeld[i];const G=typeof gwFeld==='function'?gwFeld():null,T=agTs();return G&&G[i]?T+(TGW-T)*G[i]*.5:T}
 function agZufall(H){const R=AG.R,{list}=wetIndex();for(let t=0;t<60;t++){const i=list[Math.floor(R()*list.length)];if(!H||R()<.15+.85*H[i]){const c=i%NX,r=(i/NX)|0;const x=X0+(c+R())*CS,y=Y0+(r+R())*CS;if(isWater(x,y))return[x,y]}}const i=list[0];return[X0+(i%NX+.5)*CS,Y0+(((i/NX)|0)+.5)*CS]}
 function agInit(){const key=SEE_ID+'|'+NX+'|'+NY;if(AG.key===key)return;AG.key=key;BADE.L=null;BADE.Z=null;AG.bzC=null;for(const k in AGW)delete AGW[k];AG.A={};AG.H={};AG.Dn={};AG.k=0;
  const sl=new Float32Array(NX*NY);for(const i of wetIndex().list){const c=i%NX,r=(i/NX)|0;let g=0;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const cc=c+dc,rr=r+dr;if(cc<0||rr<0||cc>=NX||rr>=NY)continue;const j=rr*NX+cc;if(dep[j]>0)g=Math.max(g,Math.abs(dep[j]-dep[i])/CS)}sl[i]=g}AG.slope=sl}
@@ -1795,9 +1796,9 @@ function agStep(dt,fsm){agInit();const fxc=fx2c;fx2.dataset.voll=1;fxc.setTransf
  // Schwebstoffe: schweben mit der Strömung, setzen sich in ruhigen Zonen ab (bleiben liegen), werden bei starker Strömung wieder aufgewirbelt
  if(AG.on.sed){const A=agGruppe('sed');for(let k=0;k<A.n;k++){const [u,v]=velAt(A.x[k],A.y[k]),sp=Math.hypot(u,v);
   const gi=gIdx(A.x[k],A.y[k]),ub=AG.ub&&gi>=0?AG.ub[gi]:0,bz=AG.bzA&&gi>=0?AG.bzA[gi]:0;
-  if(A.s[k]){if((sp>1.1*vref&&R()<.04)||(ub>.08&&R()<.05*Math.min(1,(ub-.08)/.12))||(bz>.15&&R()<.12*bz))A.s[k]=0;else if(R()<.003){const p=agZufall(null);for(let t=0;t<8;t++){const q=agZufall(null),i=gIdx(q[0],q[1]);if(i>=0&&dep[i]<4){p[0]=q[0];p[1]=q[1];break}}A.x[k]=p[0];A.y[k]=p[1];A.s[k]=0}continue}
-  if(!mv(A,k,u,v)||R()<(sp<.25*vref&&ub<.05&&bz<.1?.015:.001))A.s[k]=1}
-  if(AG.k%3===0||!AGW.sedS){agWolke('sed',k=>A.s[k],AGT.sed.rgbD,'sedD');agWolke('sed',k=>!A.s[k],AGT.sed.rgb,'sedS')}agWolkeMalen(fxc,'sedD');fxc.globalAlpha=.85;agWolkeMalen(fxc,'sedS');fxc.globalAlpha=1}
+  if(A.s[k]){if((sp>Math.max(.04,1.1*vref)&&R()<.04)||(ub>.08&&R()<.05*Math.min(1,(ub-.08)/.12))||(bz>.15&&R()<.12*bz))A.s[k]=0;else if(R()<.003){const p=agZufall(null);for(let t=0;t<8;t++){const q=agZufall(null),i=gIdx(q[0],q[1]);if(i>=0&&dep[i]<4){p[0]=q[0];p[1]=q[1];break}}A.x[k]=p[0];A.y[k]=p[1];A.s[k]=0}continue}
+  if(!mv(A,k,u,v)||R()<(sp<Math.max(.01,.25*vref)&&ub<.05&&bz<.1?.015:.001))A.s[k]=1}
+  if(AG.k%3===0||!AGW.sedS){agWolke('sed',k=>A.s[k],AGT.sed.rgbD,'sedD');agWolke('sed',k=>!A.s[k],AGT.sed.rgb,'sedS')}let nS=0;for(let k=0;k<A.n;k++)if(!A.s[k])nS++;fxc.globalAlpha=.35;agWolkeMalen(fxc,'sedD');fxc.globalAlpha=.25+.6*Math.min(1,nS/A.n*3);agWolkeMalen(fxc,'sedS');fxc.globalAlpha=1}
  // Fischgruppen: schwimmen das Habitat-Gefälle hinauf und bleiben an guten Plätzen langsamer (Standplätze)
  // Fischgruppen: weiche Kurven, halten Abstand zueinander, schwimmen das Habitat-Gefälle hinauf und stehen an guten Plätzen
  const fisch=(g,len)=>{len=Math.max(6,Math.min(17,len*zs))*AG.fgr;const A=agGruppe(g),H=AG.H[g];if(!H)return;let nZ=A.n;try{const ea=ecoAt(agZeit()),m={fri:'gb',cor:'pk',rau:'bh',zan:'za'}[g];if(ea&&ea.A)nZ=Math.round(A.n*(.25+.75*ctCl(ea.A[m]+(ea.J[m]||0)*.5,0,1)))}catch(_){}if(!A.v){A.v=new Float32Array(A.n);A.ph=Float32Array.from({length:A.n},()=>R()*6.283)}
@@ -2210,11 +2211,12 @@ function langWind(){try{if((activeTab==='sim'||activeTab==='erg')&&sim){const t=
  if(wind&&wind.t)return Object.assign(windAt(wind,Math.min(wind.t[wind.t.length-1],Math.max(wind.t[0],Date.now()))),{t:Date.now()})}catch(_){}return null}
 function zeichneLang(){if(!$('lyLang')||!$('lyLang').checked)return;const w=langWind();if(!w)return;const LZ=leeZonen(w.d),F=shelter(Math.round(w.d/5)%72),P=langPar(w.u,w.d,(activeTab==='str'?flHeff():null)||langH(w.t));
  cx.save();const cz=Math.max(1.5,CS*view.s);
- // Lee-Zonen
- cx.fillStyle='rgba(255,150,40,.28)';for(let i=0;i<LZ.z.length;i++)if(LZ.z[i]>=0){const p=w2s(X0+(i%NX)*CS,Y0+((i/NX|0)+1)*CS);cx.fillRect(p[0],p[1],cz,cz)}
+ // Lee-Zonen (Kehrwasser) erst ab etwa 4 kn – darunter gibt es keine nennenswerten Wirbel
+ const leeAn=w.u>=2;if(leeAn){cx.fillStyle='rgba(255,150,40,.28)';for(let i=0;i<LZ.z.length;i++)if(LZ.z[i]>=0){const p=w2s(X0+(i%NX)*CS,Y0+((i/NX|0)+1)*CS);cx.fillRect(p[0],p[1],cz,cz)}
  cx.strokeStyle='rgba(200,90,10,.95)';cx.fillStyle=cx.strokeStyle;cx.lineWidth=2;
- for(const Q of LZ.Z){if(Q.n<5)continue;const p=w2s(Q.cx,Q.cy),r=Math.max(7,Math.min(36,Q.R*.6*view.s)),a0=.3,a1=a0+4.6,ccw=Q.s>0;cx.beginPath();cx.arc(p[0],p[1],r,ccw?-a0:a0,ccw?-a1:a1,ccw);cx.stroke();
+ for(const Q of LZ.Z){if(!leeAn)break;if(Q.n<5)continue;const p=w2s(Q.cx,Q.cy),r=Math.max(7,Math.min(36,Q.R*.6*view.s)),a0=.3,a1=a0+4.6,ccw=Q.s>0;cx.beginPath();cx.arc(p[0],p[1],r,ccw?-a0:a0,ccw?-a1:a1,ccw);cx.stroke();
   const ae=ccw?-a1:a1,hx=p[0]+r*Math.cos(ae),hy=p[1]+r*Math.sin(ae),tg=ae+(ccw?-Math.PI/2:Math.PI/2);cx.beginPath();cx.moveTo(hx+6*Math.cos(tg),hy+6*Math.sin(tg));cx.lineTo(hx+5*Math.cos(tg+2.3),hy+5*Math.sin(tg+2.3));cx.lineTo(hx+5*Math.cos(tg-2.3),hy+5*Math.sin(tg-2.3));cx.closePath();cx.fill()}
+ }
  // Luv-Ufer
  cx.fillStyle='rgba(210,40,60,.75)';const dr=Math.max(2,Math.min(5,cz*.6));for(let i=0;i<LZ.luv.length;i++)if(LZ.luv[i]){const p=w2s(X0+(i%NX+.5)*CS,Y0+((i/NX|0)+.5)*CS);cx.beginPath();cx.arc(p[0],p[1],dr,0,6.283);cx.fill()}
  // Langmuir-Schaumstreifen

@@ -211,10 +211,19 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
 #zrBox{position:absolute;left:10px;bottom:30px;z-index:3;pointer-events:none;color:#e9f3f7;background:rgba(6,12,20,.55);padding:8px 10px;border-radius:12px;max-width:62%;font-size:12px;line-height:1.35;backdrop-filter:blur(4px)}
 #zrBox b{display:block;font-size:20px;letter-spacing:.3px}#zrBox span{display:block}.zrGrad{display:block;height:6px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,hsl(255,90%,55%),hsl(190,90%,55%),hsl(120,90%,50%),hsl(55,95%,55%),hsl(5,90%,58%))}
 #zrBox small{display:flex;justify-content:space-between;font-size:10px;opacity:.8}#zrBox small span{display:inline}
+.tabs:not(.alle) button.sek:not(.on){display:none}.tabs button.mehr{color:var(--mut);font-weight:600}
+.sec{background:var(--card,var(--pan));border:1px solid var(--lin);border-radius:var(--r,14px);margin:10px 0;box-shadow:var(--sh);overflow:hidden}
+.sec>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:650;font-size:15.5px;color:var(--ink);display:flex;flex-direction:column;gap:1px;min-height:48px;justify-content:center;position:relative;padding-right:40px}
+.sec>summary::-webkit-details-marker{display:none}.sec>summary small{font-weight:450;font-size:12.5px;color:var(--mut)}
+.sec>summary::after{content:'';position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.sec[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}.sec[open]>summary{border-bottom:1px solid var(--lin)}.secb{padding:4px 14px 12px}.secb h2{font-size:14px;margin:12px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+#layBody .lyg{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:8px 0 2px;font-weight:700}#layBody .lyg:first-child{margin-top:0}
+#layBody label.lysb{display:flex;align-items:center;gap:6px}#layBody label.lysb i{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+#thmBtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;min-width:40px;height:40px;font-size:17px;cursor:pointer;margin-left:6px;flex:0 0 auto}
 </style>
 </head>
 <body>
-<header><h1>Driftkoje</h1><select id="seeWahl" aria-label="See wählen"></select><small class="hsub">Treibgut, Strömung, Plankton &amp; Fische</small><span class="sp"></span><small id="hstat"></small></header>
+<header><h1>Driftkoje</h1><select id="seeWahl" aria-label="See wählen"></select><small class="hsub">Treibgut, Strömung, Plankton &amp; Fische</small><span class="sp"></span><small id="hstat"></small><button id="thmBtn" type="button" aria-label="Farbschema wechseln" title="Farbschema: wie das Gerät">◐</button></header>
 <div id="app">
  <div id="mapw">
   <canvas id="map"></canvas><canvas id="fx"></canvas><canvas id="fx2"></canvas><div id="zrBox" hidden><b id="zrDat"></b><span id="zrTxt"></span><i class="zrGrad"></i><small><span>0°</span><span>10°</span><span>20°</span><span>28 °C</span></small></div>
@@ -223,17 +232,30 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
   <div id="layui" class="mapui">
    <button id="layTog" class="layt" aria-expanded="true" aria-controls="layBody">Ebenen ▾</button>
    <div id="layBody">
+    <div class="lyg">Karte</div>
     <label><input type="checkbox" id="lySat"> Luftbild</label>
     <label><input type="checkbox" id="lyDepth" checked> Wassertiefe</label>
     <label><input type="checkbox" id="lyLines" checked> Tiefenlinien</label>
+    <div class="lyg">Leben im See</div>
     <label><input type="checkbox" id="lyFish"> Fische</label>
     <label><input type="checkbox" id="lyPl"> Plankton</label>
     <label><input type="checkbox" id="lyGrund"> Bodenhärte</label>
     <label><input type="checkbox" id="lyPfl"> Pflanzen &amp; Stege</label>
+    <div class="lyg">Eigene Daten</div>
     <label><input type="checkbox" id="lyFang" checked> Fangbuch</label>
     <label><input type="checkbox" id="lyShade"> Windschatten</label>
     <label><input type="checkbox" id="lyObs" checked> Beobachtungen</label>
     <label><input type="checkbox" id="lyNetz" checked> Messstellen</label>
+    <div class="lyg">Strömungsbild</div>
+    <label><input type="checkbox" data-lyb="bild"> Strömungsbild</label>
+    <label class="lysb"><input type="checkbox" data-lyb="phy"><i style="background:#a6ff4d"></i>Phytoplankton</label>
+    <label class="lysb"><input type="checkbox" data-lyb="zoo"><i style="background:#ff5fd8"></i>Zooplankton</label>
+    <label class="lysb"><input type="checkbox" data-lyb="sed"><i style="background:#d8b48a"></i>Schwebstoffe</label>
+    <label class="lysb"><input type="checkbox" data-lyb="rau"><i style="background:#ff4b5c"></i>Barsch/Hecht</label>
+    <label class="lysb"><input type="checkbox" data-lyb="zan"><i style="background:#b388ff"></i>Zander/Aal</label>
+    <label class="lysb"><input type="checkbox" data-lyb="fri"><i style="background:#ffd23f"></i>Friedfische</label>
+    <label class="lysb" id="lybCor"><input type="checkbox" data-lyb="cor"><i style="background:#eef3ff"></i>Coregonen</label>
+    <label><input type="checkbox" data-lyb="bade"> Badegäste</label>
     <div class="dleg"><i></i><span>0 → 45 m</span></div>
     <button id="satVeg" class="btn" type="button" style="margin-top:6px;font-size:12px;padding:5px 8px">🌿 Pflanzen aus Luftbild</button>
     <div id="satMsg" class="hint" role="status" style="font-size:11px;max-width:170px"></div>
@@ -250,7 +272,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
  <div id="grip" role="separator" aria-label="Kartenhöhe ziehen" aria-orientation="horizontal"><button id="gripKl" aria-label="Karte kleiner">▲ klein</button><i></i><button id="gripGr" aria-label="Karte größer">▼ groß</button></div>
  <aside id="side">
   <nav class="tabs" role="tablist" aria-label="Bereiche">
-   <button class="on" data-p="kurz">🎣 Angeln</button><button data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="aus">Aussicht</button><button data-p="pla">Plankton</button><button data-p="lzt">Langzeit</button><button data-p="abg">Abgleich</button><button data-p="erg">Ergebnis</button><button data-p="str">Strömung</button><button data-p="sch">Schichtung</button><button data-p="ct">See-CT</button><button data-p="mes">Messnetz</button><button data-p="beo">Beobachtung</button><button data-p="met">Methode</button>
+   <button class="on" data-p="kurz">🎣 Angeln</button><button data-p="sim">Drift</button><button data-p="fis">Fische</button><button data-p="aus">Aussicht</button><button data-p="pla">Plankton</button><button data-p="lzt" class="sek">Langzeit</button><button data-p="abg" class="sek">Abgleich</button><button data-p="erg" class="sek">Ergebnis</button><button data-p="str">Strömung</button><button data-p="ct">See-CT</button><button data-p="sch" class="sek">Schichtung</button><button data-p="mes" class="sek">Messnetz</button><button data-p="beo" class="sek">Beobachtung</button><button data-p="met" class="sek">Methode</button><button type="button" class="mehr" id="tabMehr" aria-expanded="false">⋯ Mehr</button>
   </nav>
   <section class="pg" id="p-sim">
    <h2>Was treibt?</h2>
@@ -328,41 +350,50 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
   <section class="pg" id="p-str">
    <h2>Wie zirkuliert das Wasser?</h2>
    <p class="hint">Der Wind schiebt das Oberflächenwasser, in den flachen Uferzonen läuft der Strom mit dem Wind, über dem tiefen Becken zurück. Ufer, Halbinseln und Windschatten lenken ihn zu Wirbeln. Tippe auf den See für eine Farbwolke.</p>
-   <label for="flDir">Wind aus <output id="flDirO"></output></label>
-   <div class="row" style="grid-template-columns:1fr 80px;align-items:center"><input type="range" id="flDir" min="0" max="355" step="5"><input type="number" id="flDirN" min="0" max="359" step="5" aria-label="Windrichtung in Grad"></div>
-   <label for="flKn">Windstärke <b id="flKnN"></b></label>
-   <input type="range" id="flKn" min="1" max="40" step="1">
-   <button class="btn" id="flJetzt" style="width:100%;margin-top:6px">Aktuellen Wind übernehmen</button>
-   <h2>Ebene</h2>
-   <div class="seg" id="flEb"><button data-v="saeule">Wassersäule (Strömung)</button><button data-v="oben">Oberfläche (+ Winddrift)</button></div>
-   <h2>Farbe der Teilchen</h2>
-   <div class="seg" id="flFa"><button data-v="herkunft">Herkunft</button><button data-v="tempo">Tempo</button><button data-v="temp">Temperatur / Auftrieb</button></div>
-   <div class="leg" id="flLeg"></div>
-   <h2>Strömungsbild &amp; Jahres-Zeitraffer</h2>
-   <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flBild"> Strömungsbild: dunkle Karte, leuchtende Strömungslinien (Farbe = Wassertemperatur, Helligkeit = Tempo)</label>
-   <div id="agRow" class="agrow" role="group" aria-label="Zusätzliche Ebenen im Strömungsbild">
-    <label class="agc"><input type="checkbox" data-ag="phy"><i style="background:#a6ff4d"></i>Phytoplankton</label>
-    <label class="agc"><input type="checkbox" data-ag="zoo"><i style="background:#ff5fd8"></i>Zooplankton</label>
-    <label class="agc"><input type="checkbox" data-ag="sed"><i style="background:#d8b48a"></i>Schwebstoffe</label>
-    <label class="agc"><input type="checkbox" data-ag="rau"><i style="background:#ff4b5c"></i>Barsch/Hecht</label>
-    <label class="agc"><input type="checkbox" data-ag="zan"><i style="background:#b388ff"></i>Zander/Aal</label>
-    <label class="agc"><input type="checkbox" data-ag="fri"><i style="background:#ffd23f"></i>Friedfische</label>
-    <label class="agc" id="agCorL"><input type="checkbox" data-ag="cor"><i style="background:#eef3ff"></i>Coregonen</label>
-   </div>
-   <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:2px 0"><label for="agStk" style="font-size:13.5px;color:var(--ink)">Stärke der Wolken</label><input type="range" id="agStk" min="25" max="250" value="100"></div>
-   <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:2px 0 6px"><label for="agFgr" style="font-size:13.5px;color:var(--ink)">Größe der Fische</label><input type="range" id="agFgr" min="50" max="200" value="100"></div>
-   <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:6px 0 2px"><label for="badeMod" style="font-size:13.5px;color:var(--ink)">🏊 Badegäste</label><select id="badeMod"><option value="0">aus</option><option value="1">nach Wetter und Uhrzeit</option><option value="2">immer an (zum Planen)</option></select></div>
-   <div id="badeAbs" style="display:none"><details><summary style="font-size:13.5px;cursor:pointer;min-height:32px">Uferabschnitte: wie viel Badebetrieb?</summary><div id="badeListe" class="bdl"></div></details>
-   <p class="hint" style="margin-top:4px">Badegäste wirbeln im Flachen Schlamm auf (hellblaue Zone) und verscheuchen die Fische dort. Nach Wetter und Uhrzeit: erst ab etwa 16 °C, nur tagsüber, am Wochenende mehr.</p></div>
-   <p class="hint" id="agInfo" style="display:none"></p>
-   <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
-   <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-   <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 36)</small></p>
-   <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flQu"> Wasser aus Zuflüssen und Grundwasser verfolgen</label>
-   <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flSchicht" checked> Sprungschicht berücksichtigen (Strömung nur in der Deckschicht)</label>
-   <div class="row" style="margin-top:12px"><button class="btn" id="flPlay" style="background:var(--alge);color:#fff;border-color:var(--alge);font-weight:600">▶ Start</button><button class="btn" id="flNeu">Gleichmäßig neu verteilen</button></div>
+   <div class="row stick" style="margin-top:4px"><button class="btn" id="flPlay" style="background:var(--alge);color:#fff;border-color:var(--alge);font-weight:600">▶ Start</button><button class="btn" id="flNeu">Gleichmäßig neu verteilen</button></div>
    <p class="hint" id="flZeit"></p>
    <p class="big" id="flInfo"></p>
+   <details class="sec" open><summary>🌬️ Wind<small>Richtung und Stärke</small></summary><div class="secb">
+     <label for="flDir">Wind aus <output id="flDirO"></output></label>
+     <div class="row" style="grid-template-columns:1fr 80px;align-items:center"><input type="range" id="flDir" min="0" max="355" step="5"><input type="number" id="flDirN" min="0" max="359" step="5" aria-label="Windrichtung in Grad"></div>
+     <label for="flKn">Windstärke <b id="flKnN"></b></label>
+     <input type="range" id="flKn" min="1" max="40" step="1">
+     <button class="btn" id="flJetzt" style="width:100%;margin-top:6px">Aktuellen Wind übernehmen</button>
+   </div></details>
+   <details class="sec"><summary>🎨 Darstellung<small>Ebene, Farben, Zuflüsse, Sprungschicht</small></summary><div class="secb">
+     <h2>Ebene</h2>
+     <div class="seg" id="flEb"><button data-v="saeule">Wassersäule (Strömung)</button><button data-v="oben">Oberfläche (+ Winddrift)</button></div>
+     <h2>Farbe der Teilchen</h2>
+     <div class="seg" id="flFa"><button data-v="herkunft">Herkunft</button><button data-v="tempo">Tempo</button><button data-v="temp">Temperatur / Auftrieb</button></div>
+     <div class="leg" id="flLeg"></div>
+     <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flQu"> Wasser aus Zuflüssen und Grundwasser verfolgen</label>
+     <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flSchicht" checked> Sprungschicht berücksichtigen (Strömung nur in der Deckschicht)</label>
+   </div></details>
+   <details class="sec" open><summary>✨ Strömungsbild &amp; Ebenen<small>Plankton, Schwebstoffe, Fischgruppen</small></summary><div class="secb">
+     <label style="color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="flBild"> Strömungsbild: dunkle Karte, leuchtende Strömungslinien (Farbe = Wassertemperatur, Helligkeit = Tempo)</label>
+     <div id="agRow" class="agrow" role="group" aria-label="Zusätzliche Ebenen im Strömungsbild">
+      <label class="agc"><input type="checkbox" data-ag="phy"><i style="background:#a6ff4d"></i>Phytoplankton</label>
+      <label class="agc"><input type="checkbox" data-ag="zoo"><i style="background:#ff5fd8"></i>Zooplankton</label>
+      <label class="agc"><input type="checkbox" data-ag="sed"><i style="background:#d8b48a"></i>Schwebstoffe</label>
+      <label class="agc"><input type="checkbox" data-ag="rau"><i style="background:#ff4b5c"></i>Barsch/Hecht</label>
+      <label class="agc"><input type="checkbox" data-ag="zan"><i style="background:#b388ff"></i>Zander/Aal</label>
+      <label class="agc"><input type="checkbox" data-ag="fri"><i style="background:#ffd23f"></i>Friedfische</label>
+      <label class="agc" id="agCorL"><input type="checkbox" data-ag="cor"><i style="background:#eef3ff"></i>Coregonen</label>
+     </div>
+     <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:2px 0"><label for="agStk" style="font-size:13.5px;color:var(--ink)">Stärke der Wolken</label><input type="range" id="agStk" min="25" max="250" value="100"></div>
+     <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:2px 0 6px"><label for="agFgr" style="font-size:13.5px;color:var(--ink)">Größe der Fische</label><input type="range" id="agFgr" min="50" max="200" value="100"></div>
+     <p class="hint" id="agInfo" style="display:none"></p>
+   </div></details>
+   <details class="sec"><summary>🏊 Badegäste<small>Badebetrieb je Uferabschnitt</small></summary><div class="secb">
+     <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:6px 0 2px"><label for="badeMod" style="font-size:13.5px;color:var(--ink)">🏊 Badegäste</label><select id="badeMod"><option value="0">aus</option><option value="1">nach Wetter und Uhrzeit</option><option value="2">immer an (zum Planen)</option></select></div>
+     <div id="badeAbs" style="display:none"><details><summary style="font-size:13.5px;cursor:pointer;min-height:32px">Uferabschnitte: wie viel Badebetrieb?</summary><div id="badeListe" class="bdl"></div></details>
+     <p class="hint" style="margin-top:4px">Badegäste wirbeln im Flachen Schlamm auf (hellblaue Zone) und verscheuchen die Fische dort. Nach Wetter und Uhrzeit: erst ab etwa 16 °C, nur tagsüber, am Wochenende mehr.</p></div>
+   </div></details>
+   <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
+     <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
+     <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 39)</small></p>
+   </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
     <div><label for="flZr">Zeitraffer pro Bild</label><select id="flZr"><option value="1">1 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div></div>
@@ -409,8 +440,9 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
   </section>
   <section class="pg" id="p-ct">
    <h2>See-CT: Schnitt durch den Wasserkörper</h2>
-   <div id="ctWrap" style="position:relative;margin:6px 0 4px;border-radius:12px;overflow:hidden;background:#06121c;touch-action:none">
-    <canvas id="ctCv" style="display:block;width:100%;height:300px"></canvas>
+   <div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:8px;margin:4px 0"><label for="ctMass" style="font-size:13.5px;color:var(--ink)">Maßstab</label><select id="ctMass"><option value="1">1:1 – echte Hangwinkel</option><option value="2">2-fach überhöht</option><option value="5">5-fach überhöht</option><option value="10">10-fach überhöht</option><option value="25">25-fach überhöht</option><option value="fit">ganzer Schnitt auf einen Blick</option></select></div>
+   <div id="ctWrap" style="position:relative;margin:6px 0 4px;border-radius:12px;overflow:hidden;background:#06121c">
+    <canvas id="ctCv" style="display:block;width:100%;height:300px;touch-action:pan-y"></canvas><canvas id="ctMini" style="display:block;width:100%;height:34px;touch-action:none;cursor:pointer" aria-label="Übersicht des ganzen Schnitts"></canvas>
     <div id="ctInfo" hidden style="position:absolute;top:8px;right:8px;max-width:58%;background:rgba(5,14,22,.82);color:#e8f2f6;font-size:11.5px;line-height:1.35;padding:6px 8px;border-radius:9px;pointer-events:none"></div>
    </div>
    <div class="row" style="grid-template-columns:44px 1fr 64px;align-items:center;gap:8px">
@@ -427,6 +459,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
    <div class="agrow" id="ctLay">
     <label class="agc"><input type="checkbox" data-cl="temp" checked><i style="background:linear-gradient(90deg,#4a5cff,#ff5a3c)"></i>Temperatur</label>
     <label class="agc"><input type="checkbox" data-cl="o2"><i style="background:#ff3b6b"></i>Sauerstoff</label>
+    <label class="agc"><input type="checkbox" data-cl="str" checked><i style="background:#fff"></i>Strömung</label>
     <label class="agc"><input type="checkbox" data-cl="pl" checked><i style="background:#a6ff4d"></i>Plankton &amp; Schwebstoffe</label>
     <label class="agc"><input type="checkbox" data-cl="fi" checked><i style="background:#ffd23f"></i>Fische</label>
    </div>
@@ -436,6 +469,7 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
     <label class="agc"><input type="checkbox" data-cf="bh" checked><i style="background:#ff4b5c"></i>Barsch/Hecht</label>
     <label class="agc"><input type="checkbox" data-cf="gb" checked><i style="background:#ffd23f"></i>Schleie/Brassen</label>
    </div>
+   <p class="hint">Strömung: weiße Pfeile oben (Wind + Strömung), hellblau in der Tiefe der Rückstrom, ⊙/⊗ Strömung aus dem Bild heraus bzw. hinein, Auf-/Abtrieb an den Ufern. Plankton- und Schwebstoffwolken sind dort dichter, wo Strömung und Wind sie anreichern (aus dem Planktonmodell bzw. den Wolken im Strömungsbild); braune Bänder am Grund = hier setzt sich Schlamm ab.</p>
    <p class="hint" id="ctHint">Tippe ins Schnittbild: das Fadenkreuz zeigt Tiefe, Temperatur, Sauerstoff, Licht, Plankton, Störung und Fisch-Scores. Mit dem Uhrzeit-Regler (oder ▶) siehst du den Tagesgang: Sonne, Plankton-Wanderung, Badebetrieb und die Standplätze der Fische. Die Uhrzeit gilt auch für die Karte im Strömungsbild.</p>
    <p class="hint" style="opacity:.75">Grundlage: Temperatur- und Sauerstoffprofil aus dem Jahresmodell (Reiter Schichtung), dazu Tagesgang, Wind, Sichttiefe und Badebetrieb. Das Fischverhalten ist ein Regelmodell nach typischem Verhalten der Arten – keine Fangvorhersage.</p>
   </section>
@@ -870,6 +904,10 @@ for(const e of EIGENE)if(e&&e.id&&!SEEN[e.id])SEEN[e.id]={name:e.name,am:'am Gew
  kraut:(d)=>(d<0.4?.3:d<=4?1:d<10?.4*(10-d)/6:0)*.7,segName:s=>segGen(s),lmWichtig:null,ohne:['maraene','kmaraene'],arten:GEN_ARTEN};
 SEEN.kulkwitz.extra=[WELS];SEEN.elster.extra=[{...WELS,ev:3,hint:'Laut Angler-App in der Weißen Elster gefangen. Nachts im Wehrkolk und in tiefen Außenkurven.'}];
 SEEN.lindenau.extra=[{...SEEN.eilenburg.extra[0],ev:2,hint:'Laut Angler-App im Hafen gefangen (125 cm gemeldet). Frisst Wasserpflanzen, zieht im Sommer durch warme, flache Ecken.'},WELS];
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#tabMehr');if(!m)return;const t=m.parentElement,a=t.classList.toggle('alle');m.textContent=a?'‹ Weniger':'⋯ Mehr';m.setAttribute('aria-expanded',a)});
+(()=>{const t=localStorage.getItem('drk_thm');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t})();
+setTimeout(()=>{const b=document.getElementById('thmBtn'),t=localStorage.getItem('drk_thm');if(b&&t){b.textContent=t==='dark'?'🌙':t==='light'?'☀️':'◐'}},0);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#thmBtn');if(!b)return;const r=document.documentElement,cur=r.dataset.theme||'auto',nx=cur==='auto'?'dark':cur==='dark'?'light':'auto';if(nx==='auto')delete r.dataset.theme;else r.dataset.theme=nx;localStorage.setItem('drk_thm',nx);b.textContent=nx==='dark'?'🌙':nx==='light'?'☀️':'◐';b.title='Farbschema: '+(nx==='dark'?'dunkel':nx==='light'?'hell':'wie das Gerät');try{draw()}catch(_){}});
 const SEE_ID=(()=>{try{const v=JSON.parse(localStorage.getItem('drk_see'));return SEEN[v]?v:'cospudener'}catch(e){return'cospudener'}})(),SEE=SEEN[SEE_ID];
 const LSK=k=>'drk_'+(SEE_ID==='cospudener'||/^(see|mh|ly|intro)/.test(k)?'':SEE_ID+'_')+k;
 const LS={get(k,d){try{const v=localStorage.getItem(LSK(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LSK(k),JSON.stringify(v))}catch(e){}}};
@@ -1144,7 +1182,7 @@ function drawNow(){
   const t=l.n.replace(' (Leipziger Seesportclub)','');cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=3.5;cx.strokeText(t,p[0],p[1]);cx.fillStyle='#10232b';cx.fillText(t,p[0],p[1])}
  // Maßstab
  const m=[50,100,200,500,1000,2000].find(v=>v*view.s>70)||2000,L=m*view.s;cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(VW-L-26,VH-30,L+16,20);cx.fillStyle='#10232b';cx.fillRect(VW-L-18,VH-16,L,3);cx.font='11px system-ui';cx.textAlign='center';cx.fillText(m>=1000?m/1000+' km':m+' m',VW-18-L/2,VH-19);
- zeichneLot();zeichneGps();zeichneMess();if(activeTab==='ct')zeichneCTLinie();
+ zeichneLot();zeichneGps();zeichneMess();if(activeTab==='ct')zeichneCTLinie();zeichneKProfil();
  // Windanzeige
  if(W){$('warr').setAttribute('transform',`rotate(${W.d})`);$('wv').textContent=`${Math.round(kn(W.u))} kn · ${bft(W.u)} Bft`;$('wd').textContent=`aus ${rname(W.d)} (${Math.round(W.d)}°)`}
 }
@@ -1208,7 +1246,7 @@ function drawChart(){
 }
 // ---------- Bedienung ----------
 let activeTab='kurz';
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='ct')ctOeffnen();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
+document.querySelectorAll('.tabs button:not(.mehr)').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='ct')ctOeffnen();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
 function save(){LS.set('st',ST)}
 function zeigeMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
 $('matSeg').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
@@ -1513,7 +1551,7 @@ async function zrStart2(){
 function zrStop(){ZR.an=false;flow=null;if(ZR.alt){FL.dir=ZR.alt.dir;FL.kn=ZR.alt.kn}if(ZR.auto){FL.bild=false;$('flBild').checked=false}
  $('zrPlay').textContent='▶ Letztes Jahr im Zeitraffer';$('zrInfo').textContent='Zeitraffer beendet. Die Strömung zeigt wieder den eingestellten Wind.';try{flSync();flWind()}catch(e){}draw()}
 $('flBild').checked=!!FL.bild;
-$('flBild').onchange=()=>{FL.bild=$('flBild').checked;if(!ZR.an){LS.set('fl',FL);if(FL.bild&&!tempFeld)bauTempFeld()}fxClear();draw()};
+$('flBild').onchange=()=>{FL.bild=$('flBild').checked;try{lybSync()}catch(e){}if(!ZR.an){LS.set('fl',FL);if(FL.bild&&!tempFeld)bauTempFeld()}fxClear();draw()};
 $('zrPlay').onclick=zrStart;$('zrTempo').onchange=()=>{ZR.tempo=+$('zrTempo').value;ZR.f=0};
 function fischGlyph(c,x,y,th,L,col,wg){c.save();c.translate(x,y);c.rotate(th);c.beginPath();c.ellipse(L*.08,0,L*.42,L*.17,0,0,6.283);
  const tx0=-L*.3,co=Math.cos(wg||0),sn=Math.sin(wg||0),tp=(a,b)=>[tx0+a*co-b*sn,a*sn+b*co],t1=tp(-L*.28,-L*.17),t2=tp(-L*.2,0),t3=tp(-L*.28,L*.17);c.moveTo(tx0,0);c.lineTo(t1[0],t1[1]);c.lineTo(t2[0],t2[1]);c.lineTo(t3[0],t3[1]);c.closePath();
@@ -1632,7 +1670,8 @@ function agStep(dt,fsm){agInit();const fxc=fx2c;fx2.dataset.voll=1;fxc.setTransf
   const P=AG.bzP||[],nP=Math.round(P.length/3*AG.ba),tt=performance.now()/900,rs=Math.max(1.4,Math.min(3,view.s*CS*.12));fxc.fillStyle='#ffffff';fxc.strokeStyle='rgba(20,60,90,.8)';fxc.lineWidth=1;fxc.beginPath();
   for(let q=0;q<nP;q++){const ph=P[q*3+2],p=w2s(P[q*3]+Math.sin(tt+ph)*3,P[q*3+1]+Math.cos(tt*.8+ph)*3);fxc.moveTo(p[0]+rs,p[1]);fxc.arc(p[0],p[1],rs,0,6.283)}fxc.fill();fxc.stroke()}
  if(AG.on.fri)fisch('fri',9);if(AG.on.cor&&agCorOk())fisch('cor',9);if(AG.on.zan)fisch('zan',13);if(AG.on.rau)fisch('rau',12)}
-function agUI(){try{badeUI()}catch(e){}const ok=agCorOk();$('agCorL').classList.toggle('dis',!ok);$('agCorL').title=ok?'Coregonen (Maränen)':'In diesem Gewässer keine Coregonen';
+function lybSync(){document.querySelectorAll('#layBody [data-lyb]').forEach(c=>{const g=c.dataset.lyb;c.checked=g==='bild'?!!FL.bild:g==='bade'?!!BADE.mod:!!AG.on[g];if(g==='cor'){c.disabled=!agCorOk();$('lybCor').style.opacity=c.disabled?.45:1}})}
+function agUI(){try{badeUI();lybSync()}catch(e){}const ok=agCorOk();$('agCorL').classList.toggle('dis',!ok);$('agCorL').title=ok?'Coregonen (Maränen)':'In diesem Gewässer keine Coregonen';
  document.querySelectorAll('#agRow input').forEach(c=>{c.checked=!!AG.on[c.dataset.ag]&&(c.dataset.ag!=='cor'||ok);c.disabled=c.dataset.ag==='cor'&&!ok});
  const t=[];if(AG.on.phy)t.push('Grüne Wolke: Algen treiben mit der Strömung der Deckschicht und sammeln sich in Wirbeln und Strömungsfronten. Nur bei warmem Wasser und Flaute schwimmen Blaualgen auf und treiben dann mit dem Wind ans Leeufer');if(AG.on.zoo)t.push('Pinke Wolke: Zooplankton folgt den Algen, tagsüber tiefer (treibt weniger), nachts oben');
  if(AG.on.sed)t.push('Helle Sandwolke: Schwebstoffe in der Strömung; braune Flecken: dort hat sich Schlamm in ruhigen Zonen abgesetzt (Futterplätze für Friedfische)');if(AG.on.fri)t.push('Gelb: Friedfische – Flachwasser und Kraut, im Winter tiefer');
@@ -1644,16 +1683,21 @@ $('agStk').value=Math.round(AG.stk*100);$('agFgr').value=Math.round(AG.fgr*100);
 $('agStk').oninput=()=>{AG.stk=$('agStk').value/100;LS.set('agS',{stk:AG.stk,fgr:AG.fgr});for(const k in AGW)AGW[k].mx=AGW[k].mx};
 $('agFgr').oninput=()=>{AG.fgr=$('agFgr').value/100;LS.set('agS',{stk:AG.stk,fgr:AG.fgr})};
 $('badeMod').onchange=()=>{BADE.mod=+$('badeMod').value;LS.set('badeMod',BADE.mod);BADE.Z=null;AG.bzC=null;AG.k=0;badeUI();if(BADE.mod&&!FL.bild){FL.bild=true;$('flBild').checked=true;if(!tempFeld)bauTempFeld()}if(BADE.mod&&!flRun)flStart();fxClear();draw()};
+document.querySelectorAll('#layBody [data-lyb]').forEach(c=>c.onchange=()=>{const g=c.dataset.lyb,an=c.checked;
+ if(an&&activeTab!=='str'){const tb=document.querySelector('.tabs button[data-p=str]');tb&&tb.click()}
+ if(g==='bild'){$('flBild').checked=an;$('flBild').onchange();if(an&&!flRun)flStart()}
+ else if(g==='bade'){$('badeMod').value=an?(BADE.mod||1):0;$('badeMod').onchange()}
+ else{const pc=document.querySelector('#agRow input[data-ag='+g+']');if(pc){pc.checked=an;pc.onchange()}}lybSync()});
 setTimeout(()=>{try{agUI()}catch(e){}},0);
 // ---------- See-CT: Vertikalschnitt durch den Wasserkörper mit 24-h-Tagesgang (alle Gewässer) ----------
-const CT={ziehen:false,A:LS.get('ctA_'+SEE_ID,null),B:LS.get('ctB_'+SEE_ID,null),achse:LS.get('ctV2',0)?LS.get('ctAchse','we'):(LS.set('ctV2',1),LS.set('ctAchse','we'),'we'),pos:LS.get('ctPos',50),
- lay:Object.assign({temp:true,o2:false,pl:true,fi:true},LS.get('ctLay',{})),fi:Object.assign({pk:true,za:true,bh:true,gb:true},LS.get('ctFi',{})),play:0,G:null,cross:null,li:null};
+const CT={mass:LS.get('ctMass','1'),off:0,ziehen:false,A:LS.get('ctA_'+SEE_ID,null),B:LS.get('ctB_'+SEE_ID,null),achse:LS.get('ctV2',0)?LS.get('ctAchse','we'):(LS.set('ctV2',1),LS.set('ctAchse','we'),'we'),pos:LS.get('ctPos',50),
+ lay:Object.assign({temp:true,o2:false,str:true,pl:true,fi:true},LS.get('ctLay',{})),fi:Object.assign({pk:true,za:true,bh:true,gb:true},LS.get('ctFi',{})),play:0,G:null,cross:null,li:null};
 const CTF={pk:{col:'#eef3ff',n:'Planktonfresser'},za:{col:'#b388ff',n:'Zander/Aal'},bh:{col:'#ff4b5c',n:'Barsch/Hecht'},gb:{col:'#ffd23f',n:'Schleie/Brassen'}};
 const ctCl=(v,a,b)=>Math.max(a,Math.min(b,v));
 function ctDepAt(x,y){if(!isWater(x,y))return 0;const fx=(x-X0)/CS-.5,fy=(y-Y0)/CS-.5,c=Math.floor(fx),r=Math.floor(fy),tx=fx-c,ty=fy-r;let s=0,w=0;
- for(const [dc,dr,ww] of [[0,0,(1-tx)*(1-ty)],[1,0,tx*(1-ty)],[0,1,(1-tx)*ty],[1,1,tx*ty]]){const cc=c+dc,rr=r+dr;if(cc<0||rr<0||cc>=NX||rr>=NY)continue;const d=dep[rr*NX+cc];if(d>0){s+=d*ww;w+=ww}}return w>0?Math.max(.2,s/w):.3}
+ for(const [dc,dr,ww] of [[0,0,(1-tx)*(1-ty)],[1,0,tx*(1-ty)],[0,1,(1-tx)*ty],[1,1,tx*ty]]){const cc=c+dc,rr=r+dr;if(cc<0||rr<0||cc>=NX||rr>=NY){w+=ww;continue}const d=dep[rr*NX+cc];s+=(d>0?d:0)*ww;w+=ww}return w>0?Math.max(.15,s/w):.15}
 function ctBox(){const key=SEE_ID+'|'+NX;if(CT.wb&&CT.wb.key===key)return CT.wb;let x0=1e12,y0=1e12,x1=-1e12,y1=-1e12;for(const i of wetIndex().list){const x=X0+(i%NX)*CS,y=Y0+((i/NX)|0)*CS;if(x<x0)x0=x;if(y<y0)y0=y;if(x+CS>x1)x1=x+CS;if(y+CS>y1)y1=y+CS}return CT.wb={key,x0,y0,x1,y1}}
-function ctLinie(){if(CT.achse==='frei'&&CT.A&&CT.B)return[CT.A,CT.B];const bx=ctBox(),x0=MK.x0,y0=MK.y0,x1=MK.x0+MK.nx*MK.cs,y1=MK.y0+MK.ny*MK.cs,f=.01+.98*CT.pos/100;let A,B;
+function ctLinie(){if(CT.override)return CT.override;if(CT.achse==='frei'&&CT.A&&CT.B)return[CT.A,CT.B];const bx=ctBox(),x0=MK.x0,y0=MK.y0,x1=MK.x0+MK.nx*MK.cs,y1=MK.y0+MK.ny*MK.cs,f=.01+.98*CT.pos/100;let A,B;
  if(CT.achse==='we'){const y=bx.y1-(bx.y1-bx.y0)*f;A=[x0,y];B=[x1,y]}else{const x=bx.x0+(bx.x1-bx.x0)*f;A=[x,y1];B=[x,y0]}
  const N=500;let a=-1,b=-1;for(let k=0;k<=N;k++){const t=k/N;if(isWater(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t)){if(a<0)a=k;b=k}}if(a<0)return[A,B];
  const m=Math.max(2,Math.round(N*.025)),ta=Math.max(0,a-m)/N,tb=Math.min(N,b+m)/N;return[[A[0]+(B[0]-A[0])*ta,A[1]+(B[1]-A[1])*ta],[A[0]+(B[0]-A[0])*tb,A[1]+(B[1]-A[1])*tb]]}
@@ -1667,10 +1711,11 @@ function ctProfil(t){
  const nz=Math.max(4,Math.ceil((hypso().zmax||10)/.5)+1);return{T:new Float32Array(nz).fill(Tw),C:new Float32Array(nz).fill(ctO2sat(Tw)*.95),rec:null,ok:false}}
 function ctWind(){if(ZR.an&&ZR.L){const b=ZR.L[ZR.b];return{W:b[3],d:b[2]}}if(typeof wind!=='undefined'&&wind&&wind.t&&wind.t.length>1){try{const T=wind.t,t=agZeit();let i=0;while(i<T.length-2&&T[i+1]<t)i++;const f=ctCl((t-T[i])/(T[i+1]-T[i]),0,1),e=k=>[-wind.u[k]*Math.sin(wind.d[k]*DEG),-wind.u[k]*Math.cos(wind.d[k]*DEG)],a=e(i),b=e(i+1),ve=a[0]+(b[0]-a[0])*f,vn=a[1]+(b[1]-a[1])*f,u=Math.hypot(ve,vn);if(isFinite(u))return{W:u,d:u<.05?wind.d[i]:(Math.atan2(-ve,-vn)/DEG+360)%360}}catch(e){}}return{W:FL.kn/1.943844,d:FL.dir}}
 function ctRechne(){
- const [A,B]=ctLinie(),L=Math.max(1,Math.hypot(B[0]-A[0],B[1]-A[1])),NC=220,NZ=110,ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L,ds=L/(NC-1);
+ const [A,B]=ctLinie(),L=Math.max(1,Math.hypot(B[0]-A[0],B[1]-A[1])),NC=Math.round(ctCl(L/2.5,220,1600)),NZ=140,ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L,ds=L/(NC-1);
  const t=agZeit(),h=tzStunde(t),sh=sonnenHoehe(t),I0=Math.max(0,Math.sin(Math.max(0,sh)*DEG))/Math.sin(60*DEG),nacht=ctCl((4-sh)/12,0,1),dfac=ctCl(sh/15,0,1),dusk=Math.exp(-Math.pow((sh-2)/8,2));
  if(!CT.li||CT.li.length!==NX*NY){CT.li=new Int32Array(NX*NY).fill(-1);wetIndex().list.forEach((i,k)=>CT.li[i]=k)}
  const cols=[];let bmax=0;for(let k=0;k<NC;k++){const x=A[0]+ux*ds*k,y=A[1]+uy*ds*k,b=ctDepAt(x,y),gi=gIdx(x,y);cols.push({x,y,b,gi});if(b>bmax)bmax=b}
+ const hW=Math.max(1,Math.round(5/ds)),wi=new Float32Array(NC),cux=new Float32Array(NC).fill(ux),cuy=new Float32Array(NC).fill(uy);for(let k=0;k<NC;k++){const a=cols[Math.max(0,k-hW)].b,b2=cols[Math.min(NC-1,k+hW)].b,dd=(Math.min(NC-1,k+hW)-Math.max(0,k-hW))*ds;wi[k]=cols[k].b>0?Math.atan(Math.abs(b2-a)/Math.max(.1,dd))/DEG:0}
  const zmax=Math.max(2.5,bmax*1.08),dzz=zmax/NZ,P=ctProfil(t),Tp=P.T,Cp=P.C,nzp=Tp.length,zP=(nzp-1)*.5;
  const sch=P.rec&&P.rec.T?plSchicht(P.rec):{th:null},th=sch.th&&sch.th<bmax?sch.th:null;
  const {W,d:wdir}=ctWind(),wa=(wdir+180)*DEG,ex=Math.sin(wa),ey=Math.cos(wa);
@@ -1678,16 +1723,25 @@ function ctRechne(){
  for(const i of wetIndex().list){const p=(X0+(i%NX+.5)*CS-cx0)*ex+(Y0+(((i/NX)|0)+.5)*CS-cy0)*ey;if(p<pmin)pmin=p;if(p>pmax)pmax=p}const Lw=Math.max(50,(pmax-pmin)/2);
  const amp=th?Math.min(.35*th,.025*W*W):0,secchi=SC.secchi||3,kd=1.7/secchi,zeu=Math.min(zmax,2.6*secchi),trf={oligo:.6,meso:1,eu:1.6}[SC.troph]||1;
  const BZ=badeZ(),ba=BADE.mod?badeAkt():0,Fe=W>2?plFetch(wdir):null;
- const hf=(key,gi)=>{const Wd=AGW[key];return Wd&&Wd.E&&Wd.mw&&gi>=0?ctCl(Wd.E[gi]/Wd.mw,.35,2.5):1};
+ // Strömung (tiefengemittelt aus dem Strömungsmodell) + windgetriebene Oberflächendrift
+ const flowAlt=flow;let FF=null;try{FF=ZR.an&&flow&&flow.key==='zr'?flow:flowField(wdir,Math.max(.5,W*1.943844))}catch(e){FF=null}if(FF)flow=FF;
+ const vref=Math.max(.002,FF&&FF.p95||.02),sdr=.015*W;
+ // Anreicherung von Plankton und Schwebstoffen: Planktonmodell (Strömung, Wind, Ufer) – oder die Wolken aus dem Strömungsbild
+ let PR=null,PM={};try{if(lake1&&lake1.rec&&lake1.rec.length){let bi=0,bd=1e18;lake1.rec.forEach((r,i)=>{const d=Math.abs(r.t-t);if(d<bd){bd=d;bi=i}});PR=plRechne(lake1.rec[bi])}}catch(e){PR=null}
+ if(PR){const C2=fiPrep();if(!CT.ki||CT.ki.length!==NX*NY||CT.kiKey!==SEE_ID){CT.ki=new Int32Array(NX*NY).fill(-1);C2.list.forEach((i,k)=>CT.ki[i]=k);CT.kiKey=SEE_ID}
+  for(const key of ['phy','zoo','sed']){const a=PR[key];if(!a)continue;let sm=0;for(let k=0;k<a.length;k++)sm+=a[k];PM[key]=sm/Math.max(1,a.length)}}
+ const hf=(key,gi)=>{const Wd=AGW[key==='sed'?'sedS':key];if(Wd&&Wd.E&&Wd.mw&&gi>=0)return ctCl(Wd.E[gi]/Wd.mw,.3,3);if(PR&&PR[key]&&PM[key]&&gi>=0){const k=CT.ki[gi];if(k>=0)return ctCl(PR[key][k]/PM[key],.3,3)}return 1};
  const Asurf=1.4*ctCl((Tp[0]-8)/12,0,1),dTd=z=>Asurf*Math.max(0,Math.sin(Math.PI*(h-9)/12))*Math.exp(-z/1.3)-((h<7||h>21)?.3*Asurf*Math.exp(-z/1.5):0);
- const n=NC*NZ,G={NC,NZ,zmax,dzz,L,cols,th,amp,W,wdir,h,sh,I0,ba,ux,uy,ex,ey,lake:P.ok,T:new Float32Array(n),O:new Float32Array(n),Li:new Float32Array(n),Ph:new Float32Array(n),Zo:new Float32Array(n),Se:new Float32Array(n),
-  F:{pk:new Float32Array(n),za:new Float32Array(n),bh:new Float32Array(n),gb:new Float32Array(n)},zt:new Float32Array(NC),kr:new Float32Array(NC),ch:new Float32Array(NC),bd:new Float32Array(NC),sl:new Float32Array(NC),ub:new Float32Array(NC)};
+ const n=NC*NZ,G={NC,NZ,zmax,dzz,L,cols,wi,cux,cuy,th,amp,W,wdir,h,sh,I0,ba,ux,uy,ex,ey,lake:P.ok,T:new Float32Array(n),O:new Float32Array(n),Li:new Float32Array(n),Ph:new Float32Array(n),Zo:new Float32Array(n),Se:new Float32Array(n),
+  F:{pk:new Float32Array(n),za:new Float32Array(n),bh:new Float32Array(n),gb:new Float32Array(n)},Ua:new Float32Array(NC),Uc:new Float32Array(NC),Sd:new Float32Array(NC),Dp:new Float32Array(NC),Hs:new Float32Array(NC),vref:0,quelle:'',zt:new Float32Array(NC),kr:new Float32Array(NC),ch:new Float32Array(NC),bd:new Float32Array(NC),sl:new Float32Array(NC),ub:new Float32Array(NC)};
  const ip=(arr,ze)=>{const f=ctCl(ze/.5,0,nzp-1),i0=Math.floor(f),i1=Math.min(nzp-1,i0+1),a=f-i0;return arr[i0]*(1-a)+arr[i1]*a};
  for(let k=0;k<NC;k++){const c=cols[k],b=c.b;if(b<=0)continue;const b0=cols[Math.max(0,k-2)].b,b1=cols[Math.min(NC-1,k+2)].b;G.sl[k]=Math.abs(b1-b0)/(4*ds);
   const li=c.gi>=0?CT.li[c.gi]:-1;G.ub[k]=Fe&&li>=0&&b<8?plWelle(W,Fe[li],Math.max(.3,b)).ub:0;
   try{G.kr[k]=SEE.kraut?ctCl(SEE.kraut(b,1,c.x,c.y)||0,0,1):0}catch(e){G.kr[k]=0}G.ch[k]=secchi>=3.5&&b>=3&&b<14?(14-b)/11*.8:0;
   G.bd[k]=BZ&&c.gi>=0?BZ[c.gi]*ba:0;
   const sp=ctCl(((c.x-cx0)*ex+(c.y-cy0)*ey)/Lw,-1,1),zt=th?th+amp*sp:0;G.zt[k]=zt;
+  {let ua=0,uc=0;if(FF){const vv=velAt(c.x,c.y);ua=vv[0]*cux[k]+vv[1]*cuy[k];uc=-vv[0]*cuy[k]+vv[1]*cux[k]}G.Ua[k]=ua;G.Uc[k]=uc;G.Sd[k]=sdr*(ex*cux[k]+ey*cuy[k]);
+   const spd2=Math.hypot(ua,uc);G.Dp[k]=b>1.2?ctCl(1/(1+Math.pow(spd2/(.35*vref),2))*(G.ub[k]>.06?.3:1)*(G.bd[k]>.2?.4:1)*hf('sed',c.gi)/1.5,0,1):0;G.Hs[k]=hf('sed',c.gi)}
   const zeOf=z=>!th?z:z<=zt?z*th/zt:th+(z-zt)*(zP-th)/Math.max(.5,zP-zt);
   // Zooplankton-Tagestiefe: unter/in der Sprungschicht, aber nur wo genug Sauerstoff ist
   let zDay=th?Math.min(b-.4,zt+1.5):Math.min(b-.4,Math.max(Math.min(4,b*.7),.6*b));while(zDay>1&&ip(Cp,zeOf(zDay))<2)zDay-=.5;
@@ -1698,7 +1752,7 @@ function ctRechne(){
    const epi=th?(z<zt+1?1:Math.exp(-(z-zt-1)/1.5)):1,phD=Math.exp(-Math.pow((z-zp)/wp,2)),phN=Math.exp(-Math.pow((z-zp-1.5)/(wp*1.8),2));const ph=(phD*dfac+phN*(1-dfac))*epi*hp*trf;
    let O=ip(Cp,ze)+.8*I0*ph*(h>11&&h<19?1:.5)-.25*ph*(1-dfac);O=Math.max(0,O);
    const zo=Math.exp(-Math.pow((z-zc)/2.2,2))*hz*(O>1.5?1:.2);
-   const se=(.12+Math.min(1,G.ub[k]/.15)*.8+G.bd[k]*.9)*Math.exp(-(b-z)/Math.max(.6,Math.min(3,.25*b)))+.04;
+   const se=((.12+Math.min(1,G.ub[k]/.15)*.8+G.bd[k]*.9+Math.min(.6,Math.hypot(G.Ua[k],G.Uc[k])/vref*.25))*Math.exp(-(b-z)/Math.max(.6,Math.min(3,.25*b)))+.04)*(.6+.4*G.Hs[k]);
    G.T[q]=T;G.O[q]=O;G.Li[q]=li2;G.Ph[q]=ph;G.Zo[q]=zo;G.Se[q]=se;
    // Fische
    const oxy=ctCl((O-2)/3,0,1),nb=Math.exp(-(b-z)/1.6),dark=1/(1+Math.pow(li2/.04,1.5)),stoer=1-.85*G.bd[k]*(z<3?1:.4),wm=ctCl((T-6)/6,0,1);
@@ -1711,70 +1765,99 @@ function ctRechne(){
    G.F.gb[q]=nb*oxy*prG*stoer}}
  for(const g in G.F){const F=G.F[g];let m=0;for(let i=0;i<n;i++)if(F[i]>m)m=F[i];if(m>0)for(let i=0;i<n;i++)F[i]/=m}
  let m1=0,m2=0,m3=0;for(let i=0;i<n;i++){if(G.Ph[i]>m1)m1=G.Ph[i];if(G.Zo[i]>m2)m2=G.Zo[i];if(G.Se[i]>m3)m3=G.Se[i]}G.mPh=m1||1;G.mZo=m2||1;G.mSe=m3||1;
- CT.G=G;return G}
+ flow=flowAlt;G.vref=vref;G.quelle=AGW.phy||AGW.zoo?'Strömungsbild':PR?'Planktonmodell':'';CT.G=G;return G}
 function ctTempCol(T){const k=ctCl(T/28,0,1),hh=255-250*k;return `hsl(${hh},85%,45%)`}
-function ctMalen(){const G=CT.G,cv3=$('ctCv');if(!G||!cv3)return;const w=cv3.clientWidth||360,hgt=cv3.clientHeight||300;if(cv3.width!==Math.round(w*DPR)){cv3.width=Math.round(w*DPR);cv3.height=Math.round(hgt*DPR)}
- const c=cv3.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);const ml=34,mr=8,mt=30,mb=30,pw=w-ml-mr,ph=hgt-mt-mb,X=k=>ml+k/(G.NC-1)*pw,Y=z=>mt+z/G.zmax*ph;
+function ctAnsicht(G,pw,ph,o){o=o||{};const vpx=ph/G.zmax,fit=pw/G.L,m=o.mass||CT.mass;let hpx=m==='fit'?fit:vpx/(+m||1);hpx=Math.max(fit,Math.min(hpx,vpx*1.5));
+ const span=pw/hpx;if(!o.G)CT.off=ctCl(CT.off||0,0,Math.max(0,G.L-span));return{hpx,vpx,span,ueb:vpx/hpx}}
+function ctMalen(o){o=o||{};const G=o.G||CT.G,cv3=o.cv?$(o.cv):$('ctCv'),haupt=!o.G;if(!G||!cv3)return;const w=cv3.clientWidth||360,hgt=cv3.clientHeight||300;if(cv3.width!==Math.round(w*DPR)||cv3.height!==Math.round(hgt*DPR)){cv3.width=Math.round(w*DPR);cv3.height=Math.round(hgt*DPR)}
+ const c=cv3.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);const ml=34,mr=8,mt=30,mb=30,pw=w-ml-mr,ph=hgt-mt-mb,V=ctAnsicht(G,pw,ph,o),ds=G.L/(G.NC-1),OFF=haupt?CT.off:0;
+ const sOf=k=>k*ds,X=k=>ml+(sOf(k)-OFF)*V.hpx,Y=z=>mt+z/G.zmax*ph,k0=Math.max(0,Math.floor(OFF/ds)-1),k1=Math.min(G.NC-1,Math.ceil((OFF+V.span)/ds)+1);if(haupt)CT.ans={ml,mt,pw,ph,V,ds};
  // Himmel und Sonne
- const sh=G.sh,day=ctCl((sh+6)/16,0,1),tw=Math.exp(-Math.pow(sh/7,2));const sk=c.createLinearGradient(0,0,0,mt);
+ const sh=G.sh,day=ctCl((sh+6)/16,0,1),tw=Math.exp(-Math.pow(sh/7,2)),sk=c.createLinearGradient(0,0,0,mt);
  sk.addColorStop(0,`rgb(${Math.round(10+110*day+90*tw)},${Math.round(22+150*day+40*tw)},${Math.round(48+180*day)})`);sk.addColorStop(1,`rgb(${Math.round(20+180*day+80*tw)},${Math.round(40+180*day+30*tw)},${Math.round(70+170*day)})`);
- c.fillStyle=sk;c.fillRect(0,0,w,mt);const sx=ml+((G.h-6+24)%24)/12*pw*.5+pw*.0;const sxx=ml+pw*((G.h%24)/24),sy=mt-4-Math.max(-4,sh)/70*(mt-10);
+ c.fillStyle=sk;c.fillRect(0,0,w,mt);const sxx=ml+pw*((G.h%24)/24),sy=mt-4-Math.max(-4,sh)/70*(mt-10);
  if(sh>-3){c.fillStyle='#ffe27a';c.beginPath();c.arc(sxx,Math.min(mt-3,sy),6,0,6.283);c.fill()}else{c.fillStyle='#e6eef7';c.beginPath();c.arc(sxx,8,5,0,6.283);c.fill();c.fillStyle=sk;c.beginPath();c.arc(sxx+2.5,6.5,4.5,0,6.283);c.fill()}
  c.fillStyle=day>.5?'#0d2233':'#d9e7f0';c.font='600 11px system-ui,sans-serif';c.textAlign='left';c.fillText(`${String(Math.floor(G.h)).padStart(2,'0')}:${String(Math.round((G.h%1)*60)).padStart(2,'0')} Uhr`,6,13);
- c.textAlign='right';c.fillText(`Wind ${Math.round(G.W*1.943844)} kn aus ${rname(G.wdir)}`,w-6,13);
- // Wasserbild
- const off=document.createElement('canvas');off.width=G.NC;off.height=G.NZ;const oc=off.getContext('2d'),im=oc.createImageData(G.NC,G.NZ),d=im.data;
- for(let k=0;k<G.NC;k++){const b=G.cols[k].b;if(b<=0)continue;for(let j=0;j<G.NZ;j++){const z=(j+.5)*G.dzz;if(z>b+G.dzz)break;const q=k*G.NZ+Math.min(j,G.NZ-1);let r,g,bb;
-   if(CT.lay.temp){const kk=ctCl(G.T[q]/28,0,1),hh=(255-250*kk)/360;const f=(n)=>{const kx=(n+hh*12)%12;return .45-.85*.45*Math.max(-1,Math.min(kx-3,9-kx,1))};r=f(0)*255;g=f(8)*255;bb=f(4)*255;r*=.8;g*=.8;bb*=.8}
+ c.textAlign='right';if(haupt)c.fillText((V.ueb<1.15?'Maßstab 1:1 – echte Winkel':`${fmt1(V.ueb)}-fach überhöht`)+` · Wind ${Math.round(G.W*1.943844)} kn aus ${rname(G.wdir)}`,w-6,13);
+ // Wasserbild (nur sichtbarer Bereich)
+ const nk=k1-k0+1,off=document.createElement('canvas');off.width=nk;off.height=G.NZ;const oc=off.getContext('2d'),im=oc.createImageData(nk,G.NZ),d=im.data;
+ for(let k=k0;k<=k1;k++){const b=G.cols[k].b;if(b<=0)continue;for(let j=0;j<G.NZ;j++){const z=(j+.5)*G.dzz;if(z>b+G.dzz)break;const q=k*G.NZ+Math.min(j,G.NZ-1);let r,g,bb;
+   if(CT.lay.temp){const kk=ctCl(G.T[q]/28,0,1),hh=(255-250*kk)/360;const f=(n)=>{const kx=(n+hh*12)%12;return .45-.85*.45*Math.max(-1,Math.min(kx-3,9-kx,1))};r=f(0)*204;g=f(8)*204;bb=f(4)*204}
    else{r=10;g=40+20*Math.exp(-z/8);bb=70+40*Math.exp(-z/8)}
    const L2=G.Li[q];r+=60*L2;g+=70*L2;bb+=70*L2;
    if(CT.lay.o2){const o=G.O[q];if(o<4){const a=ctCl((4-o)/4,0,1)*.8;r=r*(1-a)+255*a;g=g*(1-a)+30*a;bb=bb*(1-a)+90*a}}
    if(CT.lay.pl){const a1=ctCl(G.Ph[q]/G.mPh,0,1)*.7,a2=ctCl(G.Zo[q]/G.mZo,0,1)*.75,a3=ctCl((G.Se[q]/G.mSe-.12)/.88,0,1)*.8;
     r=r*(1-a1)+150*a1;g=g*(1-a1)+255*a1;bb=bb*(1-a1)+70*a1;r=r*(1-a2)+255*a2;g=g*(1-a2)+95*a2;bb=bb*(1-a2)+216*a2;r=r*(1-a3)+200*a3;g=g*(1-a3)+150*a3;bb=bb*(1-a3)+95*a3}
-   const o=(j*G.NC+k)*4;d[o]=ctCl(r,0,255);d[o+1]=ctCl(g,0,255);d[o+2]=ctCl(bb,0,255);d[o+3]=255}}
- oc.putImageData(im,0,0);c.fillStyle='#06121c';c.fillRect(0,mt,w,ph+mb);c.imageSmoothingEnabled=true;c.drawImage(off,ml,mt,pw,ph);
- // Grund, Ufer, Bewuchs
- c.beginPath();c.moveTo(X(0),mt+ph);for(let k=0;k<G.NC;k++){const b=G.cols[k].b;c.lineTo(X(k),b>0?Y(b):mt-1)}c.lineTo(X(G.NC-1),mt+ph);c.closePath();
- const gg=c.createLinearGradient(0,mt,0,mt+ph);gg.addColorStop(0,'#6b5640');gg.addColorStop(1,'#2d2318');c.fillStyle=gg;c.fill();c.strokeStyle='#c9a77a';c.lineWidth=1.2;c.beginPath();
- for(let k=0;k<G.NC;k++){const b=G.cols[k].b;k?c.lineTo(X(k),b>0?Y(b):mt-1):c.moveTo(X(k),b>0?Y(b):mt-1)}c.stroke();
- for(let k=0;k<G.NC;k+=2){const b=G.cols[k].b;if(b<=0)continue;const kr=G.kr[k],ch=G.ch[k];if(kr>.15&&b<5){const hh=Math.min(b*.8,.6+1.6*kr)/G.zmax*ph;c.strokeStyle='rgba(90,200,80,.85)';c.lineWidth=1.3;c.beginPath();c.moveTo(X(k),Y(b));c.quadraticCurveTo(X(k)+2,Y(b)-hh*.6,X(k)+(k%4?1.5:-1.5),Y(b)-hh);c.stroke()}
-  else if(ch>.15){const hh=Math.max(2,.35/G.zmax*ph*(1+ch));c.strokeStyle='rgba(40,140,70,.8)';c.lineWidth=1;c.beginPath();c.moveTo(X(k),Y(b));c.lineTo(X(k)+1,Y(b)-hh);c.stroke()}}
+   const o=(j*nk+(k-k0))*4;d[o]=ctCl(r,0,255);d[o+1]=ctCl(g,0,255);d[o+2]=ctCl(bb,0,255);d[o+3]=255}}
+ oc.putImageData(im,0,0);c.fillStyle='#06121c';c.fillRect(0,mt,w,ph+mb);c.save();c.beginPath();c.rect(ml,mt,pw,ph+1);c.clip();c.imageSmoothingEnabled=true;c.drawImage(off,X(k0)-V.hpx*ds/2,mt,nk*ds*V.hpx,ph);
+ // Grund
+ c.beginPath();c.moveTo(X(k0),mt+ph);for(let k=k0;k<=k1;k++){const b=G.cols[k].b;c.lineTo(X(k),b>0?Y(b):mt-1)}c.lineTo(X(k1),mt+ph);c.closePath();
+ const gg=c.createLinearGradient(0,mt,0,mt+ph);gg.addColorStop(0,'#6b5640');gg.addColorStop(1,'#2d2318');c.fillStyle=gg;c.fill();c.strokeStyle='#e0bf8f';c.lineWidth=1.6;c.beginPath();
+ for(let k=k0;k<=k1;k++){const b=G.cols[k].b;k>k0?c.lineTo(X(k),b>0?Y(b):mt-1):c.moveTo(X(k),b>0?Y(b):mt-1)}c.stroke();
+ // Bewuchs
+ const stp=Math.max(1,Math.round(5/(ds*V.hpx)));for(let k=k0;k<=k1;k+=stp){const b=G.cols[k].b;if(b<=0)continue;const kr=G.kr[k],ch=G.ch[k];if(kr>.15&&b<5){const hh=Math.min(b*.8,.6+1.6*kr)*V.vpx;c.strokeStyle='rgba(90,200,80,.85)';c.lineWidth=1.3;c.beginPath();c.moveTo(X(k),Y(b));c.quadraticCurveTo(X(k)+2,Y(b)-hh*.6,X(k)+(k%2?1.5:-1.5),Y(b)-hh);c.stroke()}
+  else if(ch>.15){const hh=Math.max(2,.35*V.vpx*(1+ch));c.strokeStyle='rgba(40,140,70,.8)';c.lineWidth=1;c.beginPath();c.moveTo(X(k),Y(b));c.lineTo(X(k)+1,Y(b)-hh);c.stroke()}}
+ // Hangwinkel am Grund
+ c.font='700 11px system-ui,sans-serif';c.textAlign='center';let lastX=-1e9;const cand=[];for(let k=Math.max(k0,2);k<=Math.min(k1,G.NC-3);k++){const a=G.wi[k];if(a>=8&&G.cols[k].b>.5&&a>=G.wi[k-1]&&a>=G.wi[k+1])cand.push(k)}
+ cand.sort((a,b)=>G.wi[b]-G.wi[a]);const used=[];for(const k of cand){const x=X(k);if(used.some(u=>Math.abs(u-x)<64))continue;used.push(x);const y=Y(G.cols[k].b),t=Math.round(G.wi[k])+'°';
+  c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(t,x,y-6);c.fillStyle=G.wi[k]>=25?'#ff8a65':G.wi[k]>=15?'#ffd54f':'#e8f2f6';c.fillText(t,x,y-6);if(used.length>14)break}
  // Sprungschicht
- if(G.th){c.setLineDash([5,4]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.4;c.beginPath();let on=false;for(let k=0;k<G.NC;k++){const b=G.cols[k].b,zt=G.zt[k];if(b>zt&&zt>0){on?c.lineTo(X(k),Y(zt)):c.moveTo(X(k),Y(zt));on=true}else on=false}c.stroke();c.setLineDash([]);
-  let kl=-1;for(let k=Math.floor(G.NC*.15);k<G.NC;k++)if(G.cols[k].b>G.zt[k]+2){kl=k;break}if(kl>=0){c.font='600 10.5px system-ui,sans-serif';c.textAlign='left';c.fillStyle='rgba(255,255,255,.9)';c.fillText('Sprungschicht '+fmt1(G.zt[kl])+' m',X(kl)+3,Y(G.zt[kl])-4)}}
- // Strömungspfeile: Oberfläche mit dem Wind, Rückstrom in der Tiefe
- if(CT.lay.pl&&G.W>1){const pr=G.ex*G.ux+G.ey*G.uy,dir=Math.sign(pr)||1,len=Math.min(16,4+G.W*1.4)*Math.max(.35,Math.abs(pr));
-  const pf=(x,y,dx,col)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.6;c.beginPath();c.moveTo(x-dx/2,y);c.lineTo(x+dx/2,y);c.stroke();c.beginPath();c.moveTo(x+dx/2,y);c.lineTo(x+dx/2-Math.sign(dx)*4,y-3);c.lineTo(x+dx/2-Math.sign(dx)*4,y+3);c.closePath();c.fill()};
-  for(let k=10;k<G.NC-5;k+=22){const b=G.cols[k].b;if(b<1.2)continue;pf(X(k),Y(Math.min(.6,b*.3)),dir*len,'rgba(255,255,255,.85)');const zr=G.th&&b>G.zt[k]+1.5?G.zt[k]+1:b>3?b*.75:0;if(zr)pf(X(k),Y(zr),-dir*len*.7,'rgba(150,210,255,.8)')}}
+ if(G.th){c.setLineDash([5,4]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.4;c.beginPath();let on=false;for(let k=k0;k<=k1;k++){const b=G.cols[k].b,zt=G.zt[k];if(b>zt&&zt>0){on?c.lineTo(X(k),Y(zt)):c.moveTo(X(k),Y(zt));on=true}else on=false}c.stroke();c.setLineDash([]);
+  let kl=-1;for(let k=k0+Math.floor((k1-k0)*.1);k<=k1;k++)if(G.cols[k].b>G.zt[k]+2){kl=k;break}if(kl>=0){c.font='600 10.5px system-ui,sans-serif';c.textAlign='left';c.fillStyle='rgba(255,255,255,.9)';c.fillText('Sprungschicht '+fmt1(G.zt[kl])+' m',X(kl)+3,Y(G.zt[kl])-4)}}
+ // Schlammauflage: dort setzt sich Schwebstoff ab (ruhige Strömung, keine Wellen)
+ if(CT.lay.pl){c.lineCap='round';for(let k=k0;k<k1;k++){const dp=G.Dp[k];if(dp<.35||G.cols[k].b<=0)continue;c.strokeStyle=`rgba(170,120,65,${(.35+.6*dp).toFixed(2)})`;c.lineWidth=2+4*dp;c.beginPath();c.moveTo(X(k),Y(G.cols[k].b)-1.5);c.lineTo(X(k+1),Y(G.cols[k+1].b>0?G.cols[k+1].b:G.cols[k].b)-1.5);c.stroke()}c.lineCap='butt'}
+ // Strömung: oben mit Wind+Strömung, in der Tiefe der Rückstrom; Kreise = Strömung quer zum Schnitt
+ if(CT.lay.str){let mx=1e-4;for(let k=k0;k<=k1;k++){const v=Math.abs(G.Ua[k])+Math.abs(G.Sd[k]);if(v>mx)mx=v}
+  const pf=(x,y,u,col)=>{const len=6+18*ctCl(Math.abs(u)/mx,0,1),dx=Math.sign(u)*len;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.7;c.beginPath();c.moveTo(x-dx/2,y);c.lineTo(x+dx/2,y);c.stroke();c.beginPath();c.moveTo(x+dx/2,y);c.lineTo(x+dx/2-Math.sign(dx)*4.5,y-3.2);c.lineTo(x+dx/2-Math.sign(dx)*4.5,y+3.2);c.closePath();c.fill()};
+  const step=Math.max(1,Math.round(80/(ds*V.hpx)));for(let k=k0+Math.round(step/2);k<=k1;k+=step){const b=G.cols[k].b;if(b<1)continue;const hA=G.th&&b>G.zt[k]+1?G.zt[k]:b,us=G.Ua[k]+G.Sd[k],ud=G.Ua[k]-.6*G.Sd[k];
+   if(Math.abs(us)>mx*.05)pf(X(k),Y(Math.min(.7,b*.25)),us,'rgba(255,255,255,.9)');if(hA>1.5&&Math.abs(ud)>mx*.05)pf(X(k),Y(Math.min(b-.3,hA*.8)),ud,'rgba(150,210,255,.85)');
+   const uc=G.Uc[k];if(Math.abs(uc)>mx*.15){const x=X(k),y=Y(Math.min(b*.5,hA*.5+.5)),r=4+4*ctCl(Math.abs(uc)/mx,0,1);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.3;c.beginPath();c.arc(x,y,r,0,6.283);c.stroke();
+    if(uc>0){c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(x,y,1.8,0,6.283);c.fill()}else{c.beginPath();c.moveTo(x-r*.6,y-r*.6);c.lineTo(x+r*.6,y+r*.6);c.moveTo(x+r*.6,y-r*.6);c.lineTo(x-r*.6,y+r*.6);c.stroke()}}}
+  // Auf- und Abtrieb an den Ufern
+  let a0=-1,a1=-1;for(let k=0;k<G.NC;k++)if(G.cols[k].b>1){if(a0<0)a0=k;a1=k}const vp=(k,auf)=>{const x=X(k),b=G.cols[k].b,y0=Y(Math.min(.6,b*.2)),y1=Y(Math.min(b*.8,5));if(x<ml||x>ml+pw)return;c.strokeStyle=auf?'#7fd8ff':'#ffd27f';c.fillStyle=c.strokeStyle;c.lineWidth=2;c.beginPath();c.moveTo(x,auf?y1:y0);c.lineTo(x,auf?y0:y1);c.stroke();const yt=auf?y0:y1,sg=auf?1:-1;c.beginPath();c.moveTo(x,yt);c.lineTo(x-4,yt+sg*6);c.lineTo(x+4,yt+sg*6);c.closePath();c.fill();c.font='600 10px system-ui,sans-serif';c.textAlign='center';c.fillText(auf?'Auftrieb':'Abtrieb',x,auf?y1+12:y1+12)};
+  if(a0>=0&&a1>a0+10){const kA=Math.min(a1,a0+Math.round(25/ds)),kB=Math.max(a0,a1-Math.round(25/ds)),uA=G.Ua[kA]+G.Sd[kA],uB=G.Ua[kB]+G.Sd[kB];if(Math.abs(uA)>mx*.15)vp(kA,uA>0);if(Math.abs(uB)>mx*.15)vp(kB,uB<0)}}
  // Badegäste
- if(G.ba>.03){c.fillStyle='#fff';c.strokeStyle='rgba(10,40,60,.8)';c.lineWidth=1;for(let k=0;k<G.NC;k++){const v=G.bd[k];if(v>.15&&((k*7)%11)/11<v){const x=X(k),y=Y(0)+2;c.beginPath();c.arc(x,y,2.3,0,6.283);c.fill();c.stroke()}}}
+ if(G.ba>.03){c.fillStyle='#fff';c.strokeStyle='rgba(10,40,60,.8)';c.lineWidth=1;const st2=Math.max(1,Math.round(7/(ds*V.hpx)));for(let k=k0;k<=k1;k+=st2){const v=G.bd[k];if(v>.15&&((k*7)%11)/11<v){c.beginPath();c.arc(X(k),Y(0)+2,2.3,0,6.283);c.fill();c.stroke()}}}
  // Fische
- if(CT.lay.fi){for(const g of ['gb','za','bh','pk']){if(!CT.fi[g])continue;const F=G.F[g],cand=[];for(let k=1;k<G.NC-1;k++)for(let j=0;j<G.NZ;j++){const q=k*G.NZ+j,v=F[q];if(v>.55)cand.push([v,k,j])}
-   cand.sort((a,b)=>b[0]-a[0]);const pick=[];for(const cc of cand){const x=X(cc[1]),y=Y((cc[2]+.5)*G.dzz);if(pick.every(p=>Math.hypot(p[0]-x,p[1]-y)>18)){pick.push([x,y,cc[0]]);if(pick.length>=7)break}}
+ if(CT.lay.fi){for(const g of ['gb','za','bh','pk']){if(!CT.fi[g])continue;const F=G.F[g],cd=[];for(let k=Math.max(1,k0);k<=Math.min(G.NC-2,k1);k++)for(let j=0;j<G.NZ;j++){const v=F[k*G.NZ+j];if(v>.55)cd.push([v,k,j])}
+   cd.sort((a,b)=>b[0]-a[0]);const pick=[];for(const cc of cd){const x=X(cc[1]),y=Y((cc[2]+.5)*G.dzz);if(pick.every(p=>Math.hypot(p[0]-x,p[1]-y)>20)){pick.push([x,y,cc[0]]);if(pick.length>=(haupt?9:4))break}}
    for(const p of pick){const L=(8+7*p[2])*(g==='za'||g==='bh'?1.2:1);fischGlyph(c,p[0],p[1],(Math.round(p[0]/7)%2?0:Math.PI),L,CTF[g].col,0)}}}
+ // Fadenkreuz
+ const ci=haupt?$('ctInfo'):{hidden:true};if(o.mark!=null){const x=X(o.mark),b=G.cols[o.mark].b;c.strokeStyle='#ffe27a';c.lineWidth=1.6;c.setLineDash([4,3]);c.beginPath();c.moveTo(x,mt);c.lineTo(x,Y(b));c.stroke();c.setLineDash([]);if(o.markZ!=null){c.strokeStyle='#ffe27a';c.lineWidth=2;c.beginPath();c.arc(x,Y(Math.min(b,o.markZ)),7,0,6.283);c.stroke()}}
+ if(haupt&&CT.cross&&CT.cross.k>=k0&&CT.cross.k<=k1){const {k,j}=CT.cross,b=G.cols[k].b,z=(j+.5)*G.dzz,x=X(k),y=Y(z);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(x,mt);c.lineTo(x,mt+ph);c.moveTo(ml,y);c.lineTo(ml+pw,y);c.stroke();c.setLineDash([])}
+ c.restore();
  // Achsen
- c.fillStyle='rgba(220,232,240,.85)';c.font='10.5px system-ui,sans-serif';c.textAlign='right';const st=G.zmax>30?10:G.zmax>12?5:G.zmax>5?2:1;
+ c.fillStyle='rgba(6,18,28,.75)';c.fillRect(0,mt,ml-1,ph);c.fillStyle='rgba(220,232,240,.9)';c.font='10.5px system-ui,sans-serif';c.textAlign='right';const st=G.zmax>30?10:G.zmax>12?5:G.zmax>5?2:1;
  for(let z=0;z<=G.zmax;z+=st){c.fillText(z+' m',ml-4,Y(z)+3.5);c.strokeStyle='rgba(255,255,255,.08)';c.beginPath();c.moveTo(ml,Y(z));c.lineTo(ml+pw,Y(z));c.stroke()}
- c.textAlign='center';const dst=G.L>3000?1000:G.L>1200?500:G.L>500?200:100;for(let s=0;s<=G.L;s+=dst){const x=ml+s/G.L*pw;c.fillText(s>=1000?fmt1(s/1000)+' km':s+' m',x,hgt-mb+13)}
+ c.textAlign='center';const nice=[10,20,25,50,100,200,250,500,1000];let dst=nice.find(v=>v*V.hpx>=70)||1000;for(let s=Math.ceil(OFF/dst)*dst;s<=OFF+V.span;s+=dst){const x=ml+(s-OFF)*V.hpx;c.fillText(s>=1000?fmt1(s/1000)+' km':s+' m',x,hgt-mb+13)}
  // Ufer- und Kantenmarken
  const nameAt=(x,y)=>{let bn='',bd=1e9;for(const s of segs){const dd=Math.hypot(s.mx-x,s.my-y);if(dd<bd){bd=dd;bn=s.n}}return bd<400?bn:''};
- let k0=-1,k1=-1;for(let k=0;k<G.NC;k++)if(G.cols[k].b>0){if(k0<0)k0=k;k1=k}c.font='600 10.5px system-ui,sans-serif';c.fillStyle='#ffe9b0';
- if(k0>=0){const n0=nameAt(G.cols[k0].x,G.cols[k0].y),n1=nameAt(G.cols[k1].x,G.cols[k1].y);const eng=X(k1)-X(k0)<170;c.textAlign='left';c.fillText('A'+(eng?'':' '+(n0||'Ufer')),Math.max(2,X(k0)-2),hgt-4);c.textAlign='right';c.fillText((eng?'':(n1||'Ufer')+' ')+'B',Math.min(w-2,X(k1)+2),hgt-4)}
- c.fillStyle='rgba(255,200,120,.9)';let lastK=-99;for(let k=2;k<G.NC-2;k++){if(G.sl[k]>.14&&G.cols[k].b>2&&k-lastK>12){lastK=k;c.beginPath();c.moveTo(X(k),hgt-mb+2);c.lineTo(X(k)-3.5,hgt-mb+7);c.lineTo(X(k)+3.5,hgt-mb+7);c.closePath();c.fill()}}
- // Fadenkreuz
- const ci=$('ctInfo');if(CT.cross){const {k,j}=CT.cross,b=G.cols[k].b,z=(j+.5)*G.dzz,x=X(k),y=Y(z);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(x,mt);c.lineTo(x,mt+ph);c.moveTo(ml,y);c.lineTo(ml+pw,y);c.stroke();c.setLineDash([]);
-  if(b<=0||z>b){ci.hidden=false;ci.innerHTML=`<b>${Math.round(k/(G.NC-1)*G.L)} m</b> · ${b<=0?'Land':'Grund bei '+fmt1(b)+' m'}`}
+ let a0=-1,a1=-1;for(let k=0;k<G.NC;k++)if(G.cols[k].b>0){if(a0<0)a0=k;a1=k}c.font='600 10.5px system-ui,sans-serif';c.fillStyle='#ffe9b0';
+ if(a0>=0){const xa=X(a0),xb=X(a1);c.textAlign='left';if(xa>=ml-2&&xa<ml+pw)c.fillText('A '+(nameAt(G.cols[a0].x,G.cols[a0].y)||'Ufer'),Math.max(2,xa-2),hgt-4);c.textAlign='right';if(xb>ml&&xb<=ml+pw+2)c.fillText((nameAt(G.cols[a1].x,G.cols[a1].y)||'Ufer')+' B',Math.min(w-2,xb+2),hgt-4)}
+ if(V.span<G.L*.98){c.textAlign='right';c.font='600 10px system-ui,sans-serif';c.fillStyle='rgba(220,232,240,.8)';c.fillText('◀ wischen ▶',ml+pw-4,mt+ph-6)}
+ // Info
+ if(haupt&&CT.cross){const {k,j}=CT.cross,b=G.cols[k].b,z=(j+.5)*G.dzz,sm=Math.round(sOf(k));
+  if(b<=0||z>b){ci.hidden=false;ci.innerHTML=`<b>${sm} m</b> · ${b<=0?'Land':'Grund bei '+fmt1(b)+' m'} · Hang ${Math.round(G.wi[k])}°`}
   else{const q=k*G.NZ+j,pct=v=>Math.round(v*100)+' %',fs=['pk','za','bh','gb'].map(g=>`<span style="color:${CTF[g].col}">■</span> ${CTF[g].n} ${pct(G.F[g][q])}`).join('<br>');
-   ci.hidden=false;ci.innerHTML=`<b>${Math.round(k/(G.NC-1)*G.L)} m · Tiefe ${fmt1(z)} m</b> (Grund ${fmt1(b)} m)<br>Temperatur ${fmt1(G.T[q])} °C · O₂ ${fmt1(G.O[q])} mg/l${G.O[q]<3?' ⚠':''}<br>Licht ${pct(G.Li[q])} · Phyto ${pct(G.Ph[q]/G.mPh)} · Zoo ${pct(G.Zo[q]/G.mZo)} · Schweb ${pct(G.Se[q]/G.mSe)}<br>Störung ${pct(G.bd[k])}${G.ub[k]>.08?' · Wellen wühlen Grund auf':''}<br>${fs}`}}
- else ci.hidden=true}
-function ctNeu(){try{ctRechne();ctMalen();ctKopf()}catch(e){console.error(e)}}
+   ci.hidden=false;ci.innerHTML=`<b>${sm} m · Tiefe ${fmt1(z)} m</b> (Grund ${fmt1(b)} m, Hang ${Math.round(G.wi[k])}°)<br>Temperatur ${fmt1(G.T[q])} °C · O₂ ${fmt1(G.O[q])} mg/l${G.O[q]<3?' ⚠':''}<br>Licht ${pct(G.Li[q])} · Phyto ${pct(G.Ph[q]/G.mPh)} · Zoo ${pct(G.Zo[q]/G.mZo)} · Schweb ${pct(G.Se[q]/G.mSe)}<br>Strömung ${ctStrTxt(G,k,z)}<br>Störung ${pct(G.bd[k])}${G.ub[k]>.08?' · Wellen wühlen Grund auf':''}${G.Dp[k]>.5?' · Schlamm setzt sich ab':''}<br>${fs}`}}
+ else ci.hidden=true;
+ if(o.mark!=null){const x=X(o.mark);c.fillStyle='#fff';c.beginPath();c.arc(x,mt-1,9,0,6.283);c.fill();c.lineWidth=2.5;c.strokeStyle='#c8321e';c.stroke();c.fillStyle='#c8321e';c.font='bold 11px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(String(o.nr||''),x,mt-.5);c.textBaseline='alphabetic'}
+ if(haupt)ctMini()}
+function ctStrTxt(G,k,z){const b=G.cols[k].b,hA=G.th&&b>G.zt[k]+1?G.zt[k]:b,u=z<hA?G.Ua[k]+G.Sd[k]*(1-1.6*z/Math.max(.5,hA)):G.Ua[k]*.3,uc=G.Uc[k]*(z<hA?1:.3),cm=v=>fmt1(Math.abs(v)*100);
+ return `${cm(Math.hypot(u,uc))} cm/s · entlang ${u>=0?'→':'←'} ${cm(u)}, quer ${uc>=0?'⊙':'⊗'} ${cm(uc)}`}
+function ctMini(){const G=CT.G,m=$('ctMini');if(!G||!m||!CT.ans)return;const w=m.clientWidth||360,h=m.clientHeight||34;if(m.width!==Math.round(w*DPR)){m.width=Math.round(w*DPR);m.height=Math.round(h*DPR)}
+ const c=m.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#0b1a26';c.fillRect(0,0,w,h);const X=k=>4+k/(G.NC-1)*(w-8),Y=b=>3+b/G.zmax*(h-6);
+ c.beginPath();c.moveTo(X(0),h);for(let k=0;k<G.NC;k++)c.lineTo(X(k),G.cols[k].b>0?Y(G.cols[k].b):2);c.lineTo(X(G.NC-1),h);c.closePath();c.fillStyle='#4a3b2b';c.fill();
+ c.fillStyle='rgba(60,130,190,.25)';c.fillRect(4,2,w-8,h-4);const a=4+CT.off/G.L*(w-8),bw=Math.max(6,CT.ans.V.span/G.L*(w-8));c.strokeStyle='#ffe27a';c.lineWidth=2;c.strokeRect(a,1.5,Math.min(bw,w-4-a),h-3)}
+
+function ctNeu(){try{const alt=CT.G&&CT.G.L;ctRechne();if(alt&&Math.abs(alt-CT.G.L)>1){CT.off=0;if(CT.cross&&CT.cross.k>=CT.G.NC)CT.cross=null}ctMalen();ctKopf()}catch(e){console.error(e)}}
 function ctPosText(){const fr=CT.achse==='we',bx=ctBox(),Ls=fr?bx.y1-bx.y0:bx.x1-bx.x0;$('ctPosA').textContent=CT.achse==='frei'?'':fr?'Nordspitze':'Westufer';$('ctPosB').textContent=CT.achse==='frei'?'':fr?'Südspitze':'Ostufer';
  $('ctPosM').textContent=CT.achse==='frei'?'eigene Linie':`${fmt1((.01+.98*CT.pos/100)*Ls/1000)} km ${fr?'südlich der Nordspitze':'östlich des Westufers'}`}
 function ctKopf(){const G=CT.G;if(!G)return;try{ctPosText()}catch(e){}const t=agZeit(),hh=TZ.h==null?tzStunde(t):TZ.h;$('ctHLab').textContent=`${String(Math.floor(hh)).padStart(2,'0')}:${String(Math.round((hh%1)*60)).padStart(2,'0')}`;
- $('ctDat').textContent=new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+(TZ.h==null?' · jetzt':'')+` · Sichttiefe ${fmt1(SC.secchi||3)} m`+(G.lake?'':' · ohne Jahresmodell: Temperatur geschätzt')+(BADE.mod?` · Badebetrieb ${Math.round(G.ba*100)} %`:'')}
+ $('ctDat').textContent=new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+(TZ.h==null?' · jetzt':'')+` · Sichttiefe ${fmt1(SC.secchi||3)} m`+(G.lake?'':' · ohne Jahresmodell: Temperatur geschätzt')+(BADE.mod?` · Badebetrieb ${Math.round(G.ba*100)} %`:'')+(G.quelle?` · Anreicherung aus ${G.quelle}`:'')}
 function zeichneCTLinie(){const [A,B]=ctLinie(),p=w2s(A[0],A[1]),q=w2s(B[0],B[1]);cx.save();cx.lineCap='round';cx.strokeStyle='rgba(0,0,0,.6)';cx.lineWidth=6;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke();
- cx.strokeStyle='#ffe27a';cx.lineWidth=3;cx.stroke();cx.font='700 13px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';for(const [pt,l] of [[p,'A'],[q,'B']]){cx.fillStyle='#ffe27a';cx.beginPath();cx.arc(pt[0],pt[1],9,0,6.283);cx.fill();cx.fillStyle='#10232b';cx.fillText(l,pt[0],pt[1]+.5)}
- if(CT.cross&&CT.G){const G=CT.G,f=CT.cross.k/(G.NC-1),m=w2s(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f);cx.fillStyle='#fff';cx.strokeStyle='#10232b';cx.lineWidth=2;cx.beginPath();cx.arc(m[0],m[1],6,0,6.283);cx.fill();cx.stroke()}
+ cx.strokeStyle='#ffe27a';cx.lineWidth=3;cx.stroke();if(CT.G&&CT.ans&&CT.ans.V.span<CT.G.L*.98){const f0=CT.off/CT.G.L,f1=Math.min(1,(CT.off+CT.ans.V.span)/CT.G.L),a=w2s(A[0]+(B[0]-A[0])*f0,A[1]+(B[1]-A[1])*f0),b=w2s(A[0]+(B[0]-A[0])*f1,A[1]+(B[1]-A[1])*f1);cx.strokeStyle='#ff7043';cx.lineWidth=7;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}cx.font='700 13px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';for(const [pt,l] of [[p,'A'],[q,'B']]){cx.fillStyle='#ffe27a';cx.beginPath();cx.arc(pt[0],pt[1],9,0,6.283);cx.fill();cx.fillStyle='#10232b';cx.fillText(l,pt[0],pt[1]+.5)}
+ if(CT.cross&&CT.G){const G=CT.G,m=w2s(G.cols[CT.cross.k].x,G.cols[CT.cross.k].y);cx.fillStyle='#fff';cx.strokeStyle='#10232b';cx.lineWidth=2;cx.beginPath();cx.arc(m[0],m[1],6,0,6.283);cx.fill();cx.stroke()}
  if(CT.ziehen&&CT.A&&!CT.B){const a=w2s(CT.A[0],CT.A[1]);cx.fillStyle='#ffe27a';cx.beginPath();cx.arc(a[0],a[1],8,0,6.283);cx.fill()}cx.restore()}
 function ctTap(x,y){if(!CT.A||CT.B){CT.A=[x,y];CT.B=null;toast('Jetzt das Ende der Schnittlinie antippen');draw();return}
  CT.B=[x,y];CT.ziehen=false;CT.achse='frei';$('ctAchse').value='frei';$('ctZiehen').classList.remove('on');LS.set('ctA_'+SEE_ID,CT.A);LS.set('ctB_'+SEE_ID,CT.B);LS.set('ctAchse','frei');CT.cross=null;ctNeu();draw();toast('Schnitt gesetzt')}
@@ -1794,9 +1877,17 @@ $('ctPos').oninput=()=>{CT.pos=+$('ctPos').value;LS.set('ctPos',CT.pos);if(CT.ac
 $('ctZiehen').onclick=()=>{CT.ziehen=!CT.ziehen;$('ctZiehen').classList.toggle('on',CT.ziehen);if(CT.ziehen){CT.A=null;CT.B=null;toast('Anfang der Schnittlinie auf der Karte antippen')}draw()};
 document.querySelectorAll('#ctLay input').forEach(i=>i.onchange=()=>{CT.lay[i.dataset.cl]=i.checked;LS.set('ctLay',CT.lay);$('ctFi').style.display=CT.lay.fi?'flex':'none';ctMalen()});
 document.querySelectorAll('#ctFi input').forEach(i=>i.onchange=()=>{CT.fi[i.dataset.cf]=i.checked;LS.set('ctFi',CT.fi);ctMalen()});
-{const cvc=$('ctCv'),pos=e=>{const G=CT.G;if(!G)return;const r=cvc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,ml=34,mt=30,pw=r.width-42,ph=r.height-60;
-  const k=Math.round(ctCl((x-ml)/pw,0,1)*(G.NC-1)),j=Math.floor(ctCl((y-mt)/ph,0,.999)*G.NZ);CT.cross={k,j};ctMalen();draw()};
- cvc.addEventListener('pointerdown',e=>{cvc.setPointerCapture(e.pointerId);pos(e)});cvc.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')pos(e)});}
+{const cvc=$('ctCv');let drag=null;
+ const setz=e=>{const G=CT.G,A=CT.ans;if(!G||!A)return;const r=cvc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,sm=CT.off+(x-A.ml)/A.V.hpx;
+  const k=Math.round(ctCl(sm/A.ds,0,G.NC-1)),j=Math.floor(ctCl((y-A.mt)/A.ph,0,.999)*G.NZ);CT.cross={k,j};ctMalen();draw()};
+ cvc.addEventListener('pointerdown',e=>{cancelAnimationFrame(CT.flg);drag={x:e.clientX,y:e.clientY,o:CT.off,mv:false,id:e.pointerId,lx:e.clientX,lt:performance.now(),v:0}});
+ cvc.addEventListener('pointermove',e=>{if(!drag){if(e.pointerType==='mouse'&&e.buttons===0)return;return}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.mv&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){drag.mv=true;try{cvc.setPointerCapture(drag.id)}catch(_){}}
+  if(drag.mv&&CT.ans){const now=performance.now(),dt=Math.max(1,now-drag.lt);drag.v=.7*drag.v+.3*(e.clientX-drag.lx)/dt;drag.lx=e.clientX;drag.lt=now;CT.off=drag.o-dx/CT.ans.V.hpx;ctMalen();draw();e.preventDefault()}});
+ const ende=e=>{if(drag&&!drag.mv&&e.type==='pointerup')setz(e);if(drag&&drag.mv&&Math.abs(drag.v)>.15&&CT.ans){let v=drag.v;const run=()=>{v*=.93;CT.off-=v*16/CT.ans.V.hpx;ctMalen();if(Math.abs(v)>.03)CT.flg=requestAnimationFrame(run);else draw()};CT.flg=requestAnimationFrame(run)}drag=null};cvc.addEventListener('pointerup',ende);cvc.addEventListener('pointercancel',ende);
+ const mi=$('ctMini'),mset=e=>{const G=CT.G,A=CT.ans;if(!G||!A)return;const r=mi.getBoundingClientRect(),f=ctCl((e.clientX-r.left-4)/(r.width-8),0,1);CT.off=f*G.L-A.V.span/2;ctMalen();draw()};
+ let md=false;mi.addEventListener('pointerdown',e=>{md=true;mi.setPointerCapture(e.pointerId);mset(e)});mi.addEventListener('pointermove',e=>{if(md)mset(e)});mi.addEventListener('pointerup',()=>md=false);mi.addEventListener('pointercancel',()=>md=false);
+ $('ctMass').value=CT.mass;$('ctMass').onchange=()=>{const A=CT.ans,mid=A?CT.off+A.V.span/2:0;CT.mass=$('ctMass').value;LS.set('ctMass',CT.mass);ctMalen();if(CT.ans)CT.off=mid-CT.ans.V.span/2;ctMalen();draw()};}
 addEventListener('resize',()=>{if(activeTab==='ct')ctMalen()});
 
 $('zrPos').oninput=()=>{if(!ZR.L)return;ZR.b=+$('zrPos').value;ZR.f=0;if(ZR.an){zrFrame();zrAnzeige()}};
@@ -3710,6 +3801,21 @@ function rankHtml(W,i0,wT){
  return`<div class="kCard kRank"><div class="kLab">Heute am besten · deine Gewässer</div>${R.map((r,n)=>`<div class="kSpot"><span class="kNr">${med[n]}</span><div><b>${esc(r.name)}</b><small>${esc(r.arten.join(', '))}</small></div><span class="kArt ${farbe(r.v)}"><b>${fmt1(r.v)}</b></span>${r.id===SEE_ID?'<small class="kHier">hier</small>':`<button class="btn kGo" data-rsee="${r.id}" type="button" aria-label="Zu ${esc(r.name)} wechseln">➜</button>`}</div>`).join('')}<div id="uebWrap"><canvas id="uebKarte" aria-label="Übersichtskarte aller Gewässer, antippen zum Wechseln"></canvas></div><p class="hint">Farbe = Index heute, antippen zum Wechseln. Gleiches Wetter für alle, Unterschiede aus Fischarten, Schonzeiten, Wassertemperatur (flache Gewässer folgen der Luft schneller) und Windschutz. Ein Richtwert, keine Garantie.</p></div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rsee]');if(!b)return;try{localStorage.setItem('drk_see',JSON.stringify(b.dataset.rsee))}catch(_){}location.reload()});
+// Schnitt vom Flachen ins Tiefe durch eine Top-Stelle (für den Schnellcheck auf der Startseite)
+let KP=null;
+function kProfil(n){const pts=AR&&AR.pts||[],q=pts[n];if(!q||!$('kPrCv'))return;const gx=(ctDepAt(q.x+CS,q.y)-ctDepAt(q.x-CS,q.y)),gy=(ctDepAt(q.x,q.y+CS)-ctDepAt(q.x,q.y-CS));let L=Math.hypot(gx,gy),ux=1,uy=0;if(L>.05){ux=gx/L;uy=gy/L}
+ const lauf=(sg,mx)=>{let d=0;while(d<mx&&isWater(q.x+ux*sg*(d+5),q.y+uy*sg*(d+5)))d+=5;return d+15};const a=lauf(-1,300),b=lauf(1,450),A=[q.x-ux*a,q.y-uy*a],B=[q.x+ux*b,q.y+uy*b];
+ const alt=CT.G,altCross=CT.cross;CT.override=[A,B];let G=null;try{G=ctRechne()}catch(e){console.error(e)}CT.override=null;CT.G=alt;CT.cross=altCross;if(!G)return;
+ let k=0,bd=1e18;G.cols.forEach((c,i)=>{const d=Math.hypot(c.x-q.x,c.y-q.y);if(d<bd){bd=d;k=i}});KP={A,B,G,k,n};
+ const zf=AR.Kn&&AR.Kn.Z?AR.Kn.Z[q.k]:null;ctMalen({G,cv:'kPrCv',mass:'fit',mark:k,markZ:zf,nr:n+1});
+ const ueb=(()=>{const cv=$('kPrCv'),ph=(cv.clientHeight||190)-60,pw=(cv.clientWidth||340)-42;return (ph/G.zmax)/(pw/G.L)})();
+ $('kPrTxt').textContent=`Schnitt vom Ufer ins Tiefe durch Stelle ${n+1} (${Math.round(G.L)} m, ${fmt1(ueb)}-fach überhöht). Grund ${fmt1(G.cols[k].b)} m, Hang dort ${Math.round(G.wi[k])}°${zf!=null?`, Fisch in etwa ${fmt1(zf)} m (gelber Ring)`:''}.`;
+ document.querySelectorAll('#kPrSel button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));draw()}
+function kProfilBinden(){if(!$('kPrSel'))return;document.querySelectorAll('#kPrSel button').forEach(b=>b.onclick=()=>kProfil(+b.dataset.n));
+ $('kPrCT').onclick=()=>{if(!KP)return;CT.achse='frei';CT.A=KP.A;CT.B=KP.B;LS.set('ctA_'+SEE_ID,CT.A);LS.set('ctB_'+SEE_ID,CT.B);LS.set('ctAchse','frei');CT.cross={k:0,j:0};const tb=document.querySelector('.tabs button[data-p=ct]');tb&&tb.click();
+  setTimeout(()=>{if(CT.G){let k=0,bd=1e18;const q=AR.pts[KP.n];CT.G.cols.forEach((c,i)=>{const d=Math.hypot(c.x-q.x,c.y-q.y);if(d<bd){bd=d;k=i}});CT.cross={k,j:Math.floor(Math.min(CT.G.cols[k].b*.8,CT.G.zmax)/CT.G.dzz)};if(CT.ans)CT.off=k*CT.ans.ds-CT.ans.V.span/2;ctMalen();draw()}try{$('ctWrap').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},120)};
+ requestAnimationFrame(()=>kProfil(0))}
+function zeichneKProfil(){if(!KP||activeTab!=='kurz')return;const p=w2s(KP.A[0],KP.A[1]),q=w2s(KP.B[0],KP.B[1]);cx.save();cx.setLineDash([6,4]);cx.lineCap='round';cx.strokeStyle='rgba(0,0,0,.55)';cx.lineWidth=5;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke();cx.strokeStyle='#ffe27a';cx.lineWidth=2.5;cx.stroke();cx.restore()}
 function kurzZeige(){
  if(!AR)return;const {W,i0,Kn,best,teile:t}=AR,f=fmt1,v=ausWert(i0,Kn),C=fiPrep();
  const zt=x=>new Date(x).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}),uhr=x=>new Date(x).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -3734,9 +3840,10 @@ function kurzZeige(){
    return`<div class="kSpot"><span class="kNr">${n+1}</span><div><b>${esc(plOrt(k))}</b><small>${f(C.d[k])} m tief · Fisch in ~${f(Kn.Z[k])} m${HARDG?' · Grund '+grundTxt(k):''}${ent!=null?` · ${ent<1000?Math.round(ent)+' m':f(ent/1000)+' km'} von dir`:''}</small></div><button class="btn kGo" data-go="${n}" type="button" aria-label="Zu Stelle ${n+1} führen">➜</button></div>`}).join('')}</div>`}
  h+=`<div class="kCard"><div class="kLab">Heute am ehesten</div><div class="kArten">${arten.map(a=>`<span class="kArt ${farbe(a.v)}">${esc(a.sp.n)} <b>${f(a.v)}</b>${schonAktiv(a.sp.id)?' <em>Schonzeit</em>':''}</span>`).join('')}</div>
   <p class="hint">Index aus Luftdruck, Wind, Licht und Lufttemperatur der nächsten 14 Stunden, dazu die Wassertemperatur, die jede Art mag. Die Karte oben zeigt, wo ${esc(name)} gerade am ehesten stehen.</p></div>`;
+ if(pts.length)h+=`<div class="kCard"><div class="kLab">Tiefenprofil an der Stelle</div><div class="seg" id="kPrSel" role="group" aria-label="Stelle wählen">${pts.map((q,n)=>`<button type="button" data-n="${n}"${n?'':' class="on"'}>${n+1}</button>`).join('')}</div><div style="border-radius:10px;overflow:hidden;background:#06121c;margin-top:8px"><canvas id="kPrCv" style="width:100%;height:190px;display:block"></canvas></div><p class="hint" id="kPrTxt" style="margin:6px 0"></p><button class="btn" id="kPrCT" type="button" style="width:100%">Im See-CT genauer ansehen</button></div>`;
  const schon=FZ.filter(sp=>schonAktiv(sp.id));if(schon.length)h+=`<div class="msg err" style="display:block">⚠ Schonzeit: ${schon.map(sp=>esc(sp.n)+' ('+esc(schonTxt(sp.id))+')').join(', ')}</div>`;
  h+=`<p class="cap">Stand ${uhr(W.at)} · Modellschätzung, keine Garantie. Gewässerordnung beachten.</p>`;
- $('kOut').innerHTML=h;
+ $('kOut').innerHTML=h;try{kProfilBinden()}catch(e){console.error(e)}
 }
 $('kOut').onclick=e=>{const b=e.target.closest('[data-go]');if(!b||!AR||!AR.pts)return;const q=AR.pts[+b.dataset.go];GPS.ziel=q;if(!GPS.on)gpsStart();view.cx=q.x;view.cy=q.y;if(view.s<0.8)view.s=0.8;GPS.follow=false;gpsKnopf();draw();karteZeigen&&karteZeigen()};
 // ---------- Beißfenster-Hinweis ----------

@@ -208,6 +208,10 @@ table{background:var(--card);border-radius:12px;overflow:hidden}
 .agrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.agc{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(127,140,150,.14);font-size:13.5px;color:var(--ink);cursor:pointer;min-height:34px}
 .bdl{display:grid;gap:4px;margin:6px 0;max-height:260px;overflow:auto}.bdr{display:grid;grid-template-columns:1fr 104px;align-items:center;gap:8px;font-size:13.5px;color:var(--ink)}.bdr select{min-height:34px}
 .agc input{margin:0}.agc i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35)}.agc.dis{opacity:.45}
+#szBar{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(6,14,22,.82);border-radius:14px;padding:6px 8px 8px;color:#e9f3f7;backdrop-filter:blur(5px)}
+#szSpark{display:block;width:100%;height:26px;border-radius:6px;cursor:pointer;background:rgba(255,255,255,.04)}.szRow{display:grid;grid-template-columns:34px 1fr auto auto 30px;gap:6px;align-items:center;margin-top:4px}
+.szRow button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;height:32px;font-size:15px;cursor:pointer}.szRow b{font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}.szRow select{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:8px;height:30px;font-size:12px}
+body.szOn #zrBox,body.szOn #ecoBox{bottom:84px}#zsz.on{background:#1f6fb2!important;color:#fff}
 #ecoBox{position:absolute;left:10px;bottom:30px;z-index:3;pointer-events:none;color:#e9f3f7;background:rgba(6,12,20,.62);padding:7px 10px;border-radius:12px;max-width:66%;font-size:12px;line-height:1.35;backdrop-filter:blur(4px)}#ecoBox b{display:block;font-size:16px}#ecoBox span{display:block}
 #zrBox{position:absolute;left:10px;bottom:30px;z-index:3;pointer-events:none;color:#e9f3f7;background:rgba(6,12,20,.55);padding:8px 10px;border-radius:12px;max-width:62%;font-size:12px;line-height:1.35;backdrop-filter:blur(4px)}
 #zrBox b{display:block;font-size:20px;letter-spacing:.3px}#zrBox span{display:block}.zrGrad{display:block;height:6px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,hsl(255,90%,55%),hsl(190,90%,55%),hsl(120,90%,50%),hsl(55,95%,55%),hsl(5,90%,58%))}
@@ -232,9 +236,9 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
 <header><h1>Driftkoje</h1><select id="seeWahl" aria-label="See wählen"></select><small class="hsub">Treibgut, Strömung, Plankton &amp; Fische</small><span class="sp"></span><small id="hstat"></small><button id="thmBtn" type="button" aria-label="Farbschema wechseln" title="Farbschema: wie das Gerät">◐</button></header>
 <div id="app">
  <div id="mapw">
-  <canvas id="map"></canvas><canvas id="fx"></canvas><canvas id="fx2"></canvas><div id="ecoBox" hidden></div><div id="zrBox" hidden><b id="zrDat"></b><span id="zrTxt"></span><i class="zrGrad"></i><small><span>0°</span><span>10°</span><span>20°</span><span>28 °C</span></small></div>
+  <canvas id="map"></canvas><canvas id="fx"></canvas><canvas id="fx2"></canvas><div id="szBar" hidden><canvas id="szSpark" aria-label="Jahresverlauf: Temperatur, Algen, Zooplankton"></canvas><div class="szRow"><button id="szPlay" aria-label="Seejahr abspielen">▶</button><input type="range" id="szT" step="3600000" aria-label="Datum im Seejahr"><b id="szLab"></b><select id="szTempo" aria-label="Tempo"><option value="6">6 h</option><option value="24">1 Tag</option><option value="72">3 Tage</option></select><button id="szAus" aria-label="Seejahr beenden">×</button></div></div><div id="ecoBox" hidden></div><div id="zrBox" hidden><b id="zrDat"></b><span id="zrTxt"></span><i class="zrGrad"></i><small><span>0°</span><span>10°</span><span>20°</span><span>28 °C</span></small></div>
   <div id="windui" class="mapui"><svg viewBox="-22 -22 44 44"><circle r="20" fill="#eef3f3" stroke="#9fb4ba"/><text y="-12" text-anchor="middle" font-size="8" fill="#5b6f76">N</text><g id="warr"><path d="M0,-15 L5,4 L0,1 L-5,4Z" fill="#0d4f6e" transform="rotate(180)"/></g></svg><div><b id="wv">–</b><br><span id="wd">kein Wind geladen</span></div></div>
-  <div id="zoomui" class="mapui"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zres" aria-label="Ganzer See" style="font-size:15px">⌂</button><button id="zgps" aria-label="Mein Standort (GPS)" title="Mein Standort">📍</button><button id="zmess" aria-label="Entfernung messen" title="Entfernung messen (Wurfweite)" aria-pressed="false">📏</button></div>
+  <div id="zoomui" class="mapui"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zres" aria-label="Ganzer See" style="font-size:15px">⌂</button><button id="zgps" aria-label="Mein Standort (GPS)" title="Mein Standort">📍</button><button id="zsz" aria-label="Seejahr: ein Zeitregler für alle Ansichten" title="Seejahr – alle Ansichten übers Jahr">📅</button><button id="zmess" aria-label="Entfernung messen" title="Entfernung messen (Wurfweite)" aria-pressed="false">📏</button></div>
   <div id="layui" class="mapui">
    <button id="layTog" class="layt" aria-expanded="true" aria-controls="layBody">Ebenen ▾</button>
    <div id="layBody">
@@ -399,7 +403,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 43)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 44)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -1184,7 +1188,7 @@ function drawNow(){
  zeichneFische();
  zeichneEco();
  const vStr=activeTab==='str',S=sim&&(activeTab==='sim'||activeTab==='erg')?sim.snaps[curSnap]:null;if(!(activeTab==='pla'&&ptRun))fxClear();
- const W=vStr?{u:FL.kn/1.943844,d:FL.dir}:ausTabAn()&&AR?{u:AR.W.u[AR.i0],d:AR.W.d[AR.i0]}:activeTab==='pla'&&PLR?PLR.W:S?windAt(sim.w,S.t):wind?windAt(wind,wind.t[Math.min(wind.t.length-1,1)]):null;
+ const W=SZ.an&&SZ.t!=null&&!vStr?(()=>{const w=szWind(SZ.t);return{u:w.W,d:w.d}})():vStr?{u:FL.kn/1.943844,d:FL.dir}:ausTabAn()&&AR?{u:AR.W.u[AR.i0],d:AR.W.d[AR.i0]}:activeTab==='pla'&&PLR?PLR.W:S?windAt(sim.w,S.t):wind?windAt(wind,wind.t[Math.min(wind.t.length-1,1)]):null;
  if($('lyShade').checked){const b=Math.round(((W?W.d:ST.hDir)%360)/5)%72,img=shadeBild(b);cx.save();lakePath();cx.clip();cx.imageSmoothingEnabled=true;const o2=w2s(X0,Y0+NY*CS);cx.drawImage(img,o2[0],o2[1],NX*CS*view.s,NY*CS*view.s);cx.restore()}
  // Ufer-Sammelstellen
  if(S){let mx=1;for(const v of sim.snaps[sim.snaps.length-1].seg)mx=Math.max(mx,v);
@@ -1281,7 +1285,7 @@ function drawChart(){
 }
 // ---------- Bedienung ----------
 let activeTab='kurz';
-document.querySelectorAll('.tabs button:not(.mehr)').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='ct')ctOeffnen();if(activeTab==='eco')ecoOeffnen();if(activeTab==='art')artOeffnen();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
+document.querySelectorAll('.tabs button:not(.mehr)').forEach(b=>b.onclick=()=>{activeTab=b.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+activeTab));b.setAttribute('aria-selected','true');document.querySelectorAll('.tabs button').forEach(x=>{if(x!==b)x.setAttribute('aria-selected','false')});b.parentElement.scrollTo({left:Math.max(0,b.offsetLeft-40),behavior:'smooth'});if(activeTab==='fis')fiSync();if(activeTab==='lzt'){lzSync();lzLaden()}if(activeTab==='abg'){zeigeFang();zeigeStru();kalSync();wkSync()}if(activeTab==='aus'){ausSync();if(AR)setTimeout(ausDiagramm,50)}if(activeTab==='kurz')kurzOeffnen();if(activeTab==='pla'){plSync();if(PL.on&&PLR){plProfil();if(ptRun&&!ptRaf)ptRaf=requestAnimationFrame(ptTick)}}if(activeTab==='sim')drawChart();if(activeTab==='str'){flSync();flInfo();if(SZ.an)szStroemung();if(flRun&&!flRaf)flRaf=requestAnimationFrame(flTick)}if(activeTab==='sch'&&lake1)scZeige();if(activeTab==='ct')ctOeffnen();if(SZ.an)setTimeout(()=>szSync('tab'),60);if(activeTab==='eco')ecoOeffnen();if(activeTab==='art')artOeffnen();if(activeTab==='mes'){zeigeNetz();if(verlaufSt)zeigeVerlauf()}draw()});
 function save(){LS.set('st',ST)}
 function zeigeMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display=t?'block':'none'}
 $('matSeg').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
@@ -1558,12 +1562,12 @@ function zrBasis(){const q=FLUSS?qPct():0;if(ZR.R&&ZR.qk===q)return;ZR.D={};ZR.q
  ZR.R=[Float32Array.from(list,i=>f0.u[i]),Float32Array.from(list,i=>f0.v[i])];ZR.u=new Float32Array(NX*NY);ZR.v=new Float32Array(NX*NY);const rs=Array.from(list,(_,q)=>Math.hypot(ZR.R[0][q],ZR.R[1][q])).sort((a,b)=>a-b);ZR.vR=(rs[Math.floor(rs.length*.9)]||0)*1.2}
 function zrD(dir){const k=Math.round(dir/10)%36;if(ZR.D[k])return ZR.D[k];const {list}=wetIndex(),f=flowField(k*10,10,null),R=ZR.R,du=new Float32Array(list.length),dv=new Float32Array(list.length);
  for(let q=0;q<list.length;q++){du[q]=f.u[list[q]]-R[0][q];dv[q]=f.v[list[q]]-R[1][q]}return ZR.D[k]={du,dv,F:f.F,p95:f.p95}}
-function zrFrame(){const L=ZR.L;if(++ZR.f>=ZR.tempo){ZR.f=0;if(++ZR.b>=L.length-1)ZR.b=0}
- const a=ZR.f/ZR.tempo,b0=L[ZR.b],b1=L[ZR.b+1],D0=zrD(b0[2]),D1=zrD(b1[2]),Wr=10/1.943844,eis=zrEis(ZR.b),s0=eis?0:(Math.min(b0[3],20)/Wr)**2*(1-a),s1=eis?0:(Math.min(b1[3],20)/Wr)**2*a,{list}=wetIndex(),u=ZR.u,v=ZR.v,R=ZR.R;
+function zrFrame(){const L=ZR.L;let aS=null;if(SZ.an&&SZ.t!=null){ZR.b=zrIdx(SZ.t);aS=ctCl((SZ.t-L[ZR.b][0])/Math.max(1,L[ZR.b+1][0]-L[ZR.b][0]),0,1);ZR.f=0}else if(++ZR.f>=ZR.tempo){ZR.f=0;if(++ZR.b>=L.length-1)ZR.b=0}
+ const a=aS!=null?aS:ZR.f/ZR.tempo,b0=L[ZR.b],b1=L[ZR.b+1],D0=zrD(b0[2]),D1=zrD(b1[2]),Wr=10/1.943844,eis=zrEis(ZR.b),s0=eis?0:(Math.min(b0[3],20)/Wr)**2*(1-a),s1=eis?0:(Math.min(b1[3],20)/Wr)**2*a,{list}=wetIndex(),u=ZR.u,v=ZR.v,R=ZR.R;
  for(let q=0;q<list.length;q++){const i=list[q];u[i]=R[0][q]+s0*D0.du[q]+s1*D1.du[q];v[i]=R[1][q]+s0*D0.dv[q]+s1*D1.dv[q]}
  ZR.vF=Math.max(ZR.vR,ZR.vN*Math.max(.12,s0+s1));const W=b0[3]*(1-a)+b1[3]*a;ZR.Tf=b0[4]*(1-a)+b1[4]*a;ZR.Tt=b0[5]*(1-a)+b1[5]*a;ZR.Tr=b0[6]*(1-a)+b1[6]*a;
  flow={key:'zr',u,v,W,F:a<.5?D0.F:D1.F,p95:ZR.vN,p50:ZR.vN/3,mx:ZR.vN*3};FL.dir=a<.5?b0[2]:b1[2];FL.kn=W*1.943844;
- if(ZR.f===0)zrAnzeige()}
+ if(ZR.f===0&&ZR.lb!==ZR.b){ZR.lb=ZR.b;zrAnzeige()}}
 // Eisdecke (grob): Flachwasser unter ~0,8 °C und mehrere Tage Frost – dann schiebt der Wind kein Wasser mehr
 function zrEis(b){const L=ZR.L;if(!L||(FLUSS&&ZR.nSee<ZR.nFl))return false;if(L[b][4]>.8)return false;let f=0;for(let k=Math.max(0,b-12);k<=b;k++)if(L[k][1]<0)f++;return f>=8}
 function zrAnzeige(){const b=ZR.L[ZR.b];$('zrPos').value=ZR.b;$('zrDat').textContent=new Date(b[0]).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
@@ -1602,7 +1606,7 @@ const AGS=LS.get('agS',{stk:1,fgr:1});
 const AG={stk:AGS.stk||1,fgr:AGS.fgr||1,on:Object.assign({phy:false,zoo:false,sed:false,rau:false,zan:false,fri:false,cor:false},LS.get('ag',{})),A:{},H:{},Dn:{},k:0,key:'',slope:null,R:rng(77)};
 function agCorOk(){return !FLUSS&&!(SEE.ohne||[]).includes('maraene')}
 function agAktiv(){if(BADE.mod)return true;for(const g in AG.on)if(AG.on[g]&&(g!=='cor'||agCorOk()))return true;return false}
-const TZ={h:null};function agZeit(){const b=ZR.an&&ZR.L?ZR.L[ZR.b][0]:Date.now();if(TZ.h==null)return b;const d=new Date(b);d.setHours(Math.floor(TZ.h)%24,Math.round((TZ.h%1)*60),0,0);return d.getTime()}
+const TZ={h:null};function agZeit(){const b=SZ.an&&SZ.t!=null?SZ.t:ZR.an&&ZR.L?ZR.L[ZR.b][0]:Date.now();if(SZ.an&&SZ.t!=null&&TZ.h==null)return b;if(TZ.h==null)return b;const d=new Date(b);d.setHours(Math.floor(TZ.h)%24,Math.round((TZ.h%1)*60),0,0);return d.getTime()}
 function tzStunde(t){const d=new Date(t);return d.getHours()+d.getMinutes()/60}
 function badeKurve(h){return h<8||h>=22?0:h<12?(h-8)/4:h<=18?1:(22-h)/4} // ruhig 22–8 Uhr, Spitze 12–18 Uhr
 function agTemp(i){if(ZR.an&&ZR.wt){const w=ZR.wt[i];return w>1.5?ZR.Tr:ZR.Tf*(1-w)+ZR.Tt*w}return tempFeld&&tempFeld[i]?tempFeld[i]:12}
@@ -1680,7 +1684,7 @@ function agStep(dt,fsm){agInit();const fxc=fx2c;fx2.dataset.voll=1;fxc.setTransf
   if(AG.k%3===0||!AGW.sedS){agWolke('sed',k=>A.s[k],AGT.sed.rgbD,'sedD');agWolke('sed',k=>!A.s[k],AGT.sed.rgb,'sedS')}agWolkeMalen(fxc,'sedD');fxc.globalAlpha=.85;agWolkeMalen(fxc,'sedS');fxc.globalAlpha=1}
  // Fischgruppen: schwimmen das Habitat-Gefälle hinauf und bleiben an guten Plätzen langsamer (Standplätze)
  // Fischgruppen: weiche Kurven, halten Abstand zueinander, schwimmen das Habitat-Gefälle hinauf und stehen an guten Plätzen
- const fisch=(g,len)=>{len=Math.max(6,Math.min(17,len*zs))*AG.fgr;const A=agGruppe(g),H=AG.H[g];if(!H)return;if(!A.v){A.v=new Float32Array(A.n);A.ph=Float32Array.from({length:A.n},()=>R()*6.283)}
+ const fisch=(g,len)=>{len=Math.max(6,Math.min(17,len*zs))*AG.fgr;const A=agGruppe(g),H=AG.H[g];if(!H)return;let nZ=A.n;try{const ea=ecoAt(agZeit()),m={fri:'gb',cor:'pk',rau:'bh',zan:'za'}[g];if(ea&&ea.A)nZ=Math.round(A.n*(.25+.75*ctCl(ea.A[m]+(ea.J[m]||0)*.5,0,1)))}catch(_){}if(!A.v){A.v=new Float32Array(A.n);A.ph=Float32Array.from({length:A.n},()=>R()*6.283)}
   const rr=CS*1.5,hash=new Map(),kc=(x,y)=>Math.floor(x/rr)*100003+Math.floor(y/rr);for(let k=0;k<A.n;k++){const q=kc(A.x[k],A.y[k]);let b=hash.get(q);if(!b)hash.set(q,b=[]);b.push(k)}
   const col=AGT[g].col;
   for(let k=0;k<A.n;k++){const h=(dx,dy)=>{const i=gIdx(A.x[k]+dx,A.y[k]+dy);return i<0||dep[i]<=0?-1:H[i]};const h0=h(0,0),gx=h(CS*1.5,0)-h(-CS*1.5,0),gy=h(0,CS*1.5)-h(0,-CS*1.5);
@@ -1694,7 +1698,7 @@ function agStep(dt,fsm){agInit();const fxc=fx2c;fx2.dataset.voll=1;fxc.setTransf
    A.ph[k]+=.18+.9*A.v[k]/cap}
   // Zeichnen: kleiner Fisch mit schlagender Schwanzflosse und dunklem Rand
   fxc.lineJoin='round';
-  for(let k=0;k<A.n;k++){const p=w2s(A.x[k],A.y[k]);if(p[0]<-20||p[1]<-20||p[0]>VW+20||p[1]>VH+20)continue;const th=Math.atan2(-Math.cos(A.a[k]),Math.sin(A.a[k])),wg=Math.sin(A.ph[k])*.5,L=len;
+  for(let k=0;k<nZ;k++){const p=w2s(A.x[k],A.y[k]);if(p[0]<-20||p[1]<-20||p[0]>VW+20||p[1]>VH+20)continue;const th=Math.atan2(-Math.cos(A.a[k]),Math.sin(A.a[k])),wg=Math.sin(A.ph[k])*.5,L=len;
    fxc.save();fxc.translate(p[0],p[1]);fxc.rotate(th);
    fxc.beginPath();fxc.ellipse(L*.08,0,L*.42,L*.17,0,0,6.283);
    const tx0=-L*.3,c=Math.cos(wg),sn=Math.sin(wg),tp=(x,y)=>[tx0+x*c-y*sn,x*sn+y*c];const t1=tp(-L*.28,-L*.17),t2=tp(-L*.2,0),t3=tp(-L*.28,L*.17);
@@ -1744,7 +1748,7 @@ function ctProfil(t){
   for(let i=0;i<n;i++){T[i]=R[lo].T[i]*(1-a)+R[hi].T[i]*a;const c0=R[lo].C?R[lo].C[i]:ctO2sat(R[lo].T[i])*.95,c1=R[hi].C?R[hi].C[i]:ctO2sat(R[hi].T[i])*.95;C[i]=c0*(1-a)+c1*a}return{T,C,rec:{T,C,t},ok:true}}
  let Tw=12;if(ZR.an)Tw=ZR.Tt;else if(tempFeld){let s=0,n=0;for(const i of wetIndex().list)if(tempFeld[i]){s+=tempFeld[i];n++}if(n)Tw=s/n}
  const nz=Math.max(4,Math.ceil((hypso().zmax||10)/.5)+1);return{T:new Float32Array(nz).fill(Tw),C:new Float32Array(nz).fill(ctO2sat(Tw)*.95),rec:null,ok:false}}
-function ctWind(){if(ZR.an&&ZR.L){const b=ZR.L[ZR.b];return{W:b[3],d:b[2]}}if(typeof wind!=='undefined'&&wind&&wind.t&&wind.t.length>1){try{const T=wind.t,t=agZeit();let i=0;while(i<T.length-2&&T[i+1]<t)i++;const f=ctCl((t-T[i])/(T[i+1]-T[i]),0,1),e=k=>[-wind.u[k]*Math.sin(wind.d[k]*DEG),-wind.u[k]*Math.cos(wind.d[k]*DEG)],a=e(i),b=e(i+1),ve=a[0]+(b[0]-a[0])*f,vn=a[1]+(b[1]-a[1])*f,u=Math.hypot(ve,vn);if(isFinite(u))return{W:u,d:u<.05?wind.d[i]:(Math.atan2(-ve,-vn)/DEG+360)%360}}catch(e){}}return{W:FL.kn/1.943844,d:FL.dir}}
+function ctWind(){if(SZ.an&&SZ.t!=null)return szWind(SZ.t);if(ZR.an&&ZR.L){const b=ZR.L[ZR.b];return{W:b[3],d:b[2]}}if(typeof wind!=='undefined'&&wind&&wind.t&&wind.t.length>1){try{const T=wind.t,t=agZeit();let i=0;while(i<T.length-2&&T[i+1]<t)i++;const f=ctCl((t-T[i])/(T[i+1]-T[i]),0,1),e=k=>[-wind.u[k]*Math.sin(wind.d[k]*DEG),-wind.u[k]*Math.cos(wind.d[k]*DEG)],a=e(i),b=e(i+1),ve=a[0]+(b[0]-a[0])*f,vn=a[1]+(b[1]-a[1])*f,u=Math.hypot(ve,vn);if(isFinite(u))return{W:u,d:u<.05?wind.d[i]:(Math.atan2(-ve,-vn)/DEG+360)%360}}catch(e){}}return{W:FL.kn/1.943844,d:FL.dir}}
 function ctRechne(){
  const [A,B]=ctLinie(),L=Math.max(1,Math.hypot(B[0]-A[0],B[1]-A[1])),NC=Math.round(ctCl(L/2.5,220,1600)),NZ=140,ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L,ds=L/(NC-1);
  const t=agZeit(),h=tzStunde(t),sh=sonnenHoehe(t),I0=Math.max(0,Math.sin(Math.max(0,sh)*DEG))/Math.sin(60*DEG),nacht=ctCl((4-sh)/12,0,1),dfac=ctCl(sh/15,0,1),dusk=Math.exp(-Math.pow((sh-2)/8,2));
@@ -1895,7 +1899,7 @@ function ctNeu(){try{const alt=CT.G&&CT.G.L;ctRechne();if(alt&&Math.abs(alt-CT.G
 function ctPosText(){const fr=CT.achse==='we',bx=ctBox(),Ls=fr?bx.y1-bx.y0:bx.x1-bx.x0;$('ctPosA').textContent=CT.achse==='frei'?'':fr?'Nordspitze':'Westufer';$('ctPosB').textContent=CT.achse==='frei'?'':fr?'Südspitze':'Ostufer';
  $('ctPosM').textContent=CT.achse==='frei'?'eigene Linie':`${fmt1((.01+.98*CT.pos/100)*Ls/1000)} km ${fr?'südlich der Nordspitze':'östlich des Westufers'}`}
 function ctKopf(){const G=CT.G;if(!G)return;try{ctPosText()}catch(e){}const t=agZeit(),hh=TZ.h==null?tzStunde(t):TZ.h;$('ctHLab').textContent=`${String(Math.floor(hh)).padStart(2,'0')}:${String(Math.round((hh%1)*60)).padStart(2,'0')}`;
- $('ctDat').textContent=new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+(TZ.h==null?' · jetzt':'')+` · Sichttiefe ${fmt1(SC.secchi||3)} m`+(G.lake?'':' · ohne Jahresmodell: Temperatur geschätzt')+(BADE.mod?` · Badebetrieb ${Math.round(G.ba*100)} %`:'')+(G.quelle?` · Anreicherung aus ${G.quelle}`:'')}
+ $('ctDat').textContent=new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+(SZ.an?' · Seejahr':TZ.h==null?' · jetzt':'')+` · Sichttiefe ${fmt1(SC.secchi||3)} m`+(G.lake?'':' · ohne Jahresmodell: Temperatur geschätzt')+(BADE.mod?` · Badebetrieb ${Math.round(G.ba*100)} %`:'')+(G.quelle?` · Anreicherung aus ${G.quelle}`:'')}
 function zeichneCTLinie(){const [A,B]=ctLinie(),p=w2s(A[0],A[1]),q=w2s(B[0],B[1]);cx.save();cx.lineCap='round';cx.strokeStyle='rgba(0,0,0,.6)';cx.lineWidth=6;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke();
  cx.strokeStyle='#ffe27a';cx.lineWidth=3;cx.stroke();if(CT.G&&CT.ans&&CT.ans.V.span<CT.G.L*.98){const f0=CT.off/CT.G.L,f1=Math.min(1,(CT.off+CT.ans.V.span)/CT.G.L),a=w2s(A[0]+(B[0]-A[0])*f0,A[1]+(B[1]-A[1])*f0),b=w2s(A[0]+(B[0]-A[0])*f1,A[1]+(B[1]-A[1])*f1);cx.strokeStyle='#ff7043';cx.lineWidth=7;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}cx.font='700 13px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';for(const [pt,l] of [[p,'A'],[q,'B']]){cx.fillStyle='#ffe27a';cx.beginPath();cx.arc(pt[0],pt[1],9,0,6.283);cx.fill();cx.fillStyle='#10232b';cx.fillText(l,pt[0],pt[1]+.5)}
  if(CT.cross&&CT.G){const G=CT.G,m=w2s(G.cols[CT.cross.k].x,G.cols[CT.cross.k].y);cx.fillStyle='#fff';cx.strokeStyle='#10232b';cx.lineWidth=2;cx.beginPath();cx.arc(m[0],m[1],6,0,6.283);cx.fill();cx.stroke()}
@@ -1908,7 +1912,7 @@ function ctBestePos(){if(CT.achse==='frei'||ctWasserAnteil()>.2)return;const alt
 function ctOeffnen(){ctBestePos();$('ctAchse').value=CT.achse;$('ctPos').value=CT.pos;if(TZ.h==null)$('ctH').value=Math.round(tzStunde(agZeit())*4)/4;
  document.querySelectorAll('#ctLay input').forEach(i=>i.checked=!!CT.lay[i.dataset.cl]);document.querySelectorAll('#ctFi input').forEach(i=>i.checked=!!CT.fi[i.dataset.cf]);$('ctFi').style.display=CT.lay.fi?'flex':'none';
  requestAnimationFrame(ctNeu)}
-function ctZeitSetzen(h){TZ.h=((h%24)+24)%24;$('ctH').value=TZ.h;AG.k=0;ctNeu();if(activeTab!=='ct')return;draw()}
+function ctZeitSetzen(h){if(SZ.an){const d=new Date(SZ.t);d.setHours(0,0,0,0);$('ctH').value=h;szSetze(d.getTime()+((h%24)+24)%24*36e5,'ct');ctNeu();return}TZ.h=((h%24)+24)%24;$('ctH').value=TZ.h;AG.k=0;ctNeu();if(activeTab!=='ct')return;draw()}
 $('ctH').oninput=()=>ctZeitSetzen(+$('ctH').value);
 $('ctJetzt').onclick=()=>{TZ.h=null;AG.k=0;$('ctH').value=Math.round(tzStunde(agZeit())*4)/4;ctNeu();draw()};
 $('ctPlay').onclick=()=>{if(CT.play){clearInterval(CT.play);CT.play=0;$('ctPlay').textContent='▶';return}$('ctPlay').textContent='❚❚';if(TZ.h==null)TZ.h=+$('ctH').value;
@@ -2025,9 +2029,9 @@ function ecoZeige(){const R=ecoRechne(),box=$('ecoStatus');if(!R){box.innerHTML=
  ecoChart('ecoCv1',R,ser,h);const fs=[];for(const g in ECOG)if(R.hatG[g]){fs.push({a:R.A[g],mx:1,col:ECOG[g].col,lw:2});fs.push({a:R.J[g],mx:.6,col:ECOG[g].col,lw:1})}ecoChart('ecoCv2',R,fs,h,{ev:true});ecoTag(R,h);
  $('ecoEv').innerHTML=R.ev.length?R.ev.map(e=>`<span class="kArt" style="border-left:4px solid ${ECOG[e.g].col}">${esc(e.n)} ${new Date(R.t0+e.h*36e5).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}${e.surv!=null?` · Brut ${e.surv>.35?'gut':e.surv>.15?'mittel':'schwach'}`:''}</span>`).join(''):'<span class="hint">Noch keine Laichzeit in diesem Jahr erreicht.</span>'}
 function ecoOeffnen(){document.querySelectorAll('#ecoZ input').forEach(i=>i.checked=!!ECO.zeig[i.dataset.ez]);requestAnimationFrame(()=>{ecoZeige();ECOK.tag=-1;draw()})}
-$('ecoT').oninput=()=>{ECO.i=+$('ecoT').value;ecoZeige();draw()};
+$('ecoT').oninput=()=>{ECO.i=+$('ecoT').value;if(SZ.an&&ECO.R){szSetze(ECO.R.t0+ECO.i*36e5,'eco');ecoZeige()}else{ecoZeige();draw()}};
 $('ecoJetzt').onclick=()=>{ECO.i=ecoIdx(Date.now());ecoZeige();draw()};
-$('ecoPlay').onclick=()=>{if(ECO.play){clearInterval(ECO.play);ECO.play=0;$('ecoPlay').textContent='▶';return}$('ecoPlay').textContent='❚❚';ECO.play=setInterval(()=>{if(activeTab!=='eco'||!ECO.R){clearInterval(ECO.play);ECO.play=0;$('ecoPlay').textContent='▶';return}ECO.i=(ECO.i+24)%ECO.R.n;ecoZeige();draw()},160)};
+$('ecoPlay').onclick=()=>{if(SZ.an){szPlay();$('ecoPlay').textContent=SZ.play?'❚❚':'▶';return}if(ECO.play){clearInterval(ECO.play);ECO.play=0;$('ecoPlay').textContent='▶';return}$('ecoPlay').textContent='❚❚';ECO.play=setInterval(()=>{if(activeTab!=='eco'||!ECO.R){clearInterval(ECO.play);ECO.play=0;$('ecoPlay').textContent='▶';return}ECO.i=(ECO.i+24)%ECO.R.n;ecoZeige();draw()},160)};
 document.querySelectorAll('#ecoZ input').forEach(i=>i.onchange=()=>{ECO.zeig[i.dataset.ez]=i.checked;LS.set('ecoZ',ECO.zeig);ecoZeige()});
 $('ecoCv1').addEventListener('pointerdown',e=>{if(!ECO.R)return;const r=e.currentTarget.getBoundingClientRect();ECO.i=Math.round(ctCl((e.clientX-r.left-8)/(r.width-16),0,1)*(ECO.R.n-1));ecoZeige();draw()});
 
@@ -2228,7 +2232,7 @@ function ecoKarte(){const R=ECO.R;if(!R||ECO.i==null)return null;const h=ECO.i,t
  const cv=document.createElement('canvas');cv.width=NX;cv.height=NY;const c=cv.getContext('2d'),im=c.createImageData(NX,NY),D=im.data;
  const sauer=R.strat[h]&&R.Oh[h]<3,zm=R.zmix[h];
  const akt=R.ev.filter(e=>h>=e.h&&h<e.h+24*21);let kr=SEE.kraut||(()=>0);
- for(const i of list){const rr=(i/NX)|0,cc=i%NX,o=((NY-1-rr)*NX+cc)*4,d=dep[i];const f=F?ctCl(F[i],.3,2.5):ctCl(1.2-.25*Math.min(2,d/10),.5,1.3);
+ for(const i of list){const rr=(i/NX)|0,cc=i%NX,o=((NY-1-rr)*NX+cc)*4,d=dep[i];const f=F?ctCl(F[i],.3,2.5):ecoWindF(i,t);
   let a=ctCl((.12+.6*ex.ph)*f,0,.85),r=col[0],g=col[1],b=col[2];
   if(sauer&&d>zm+2&&(rr+cc)%3===0){r=230;g=60;b=110;a=.75}
   for(const e of akt){const L=LAICHORT[e.id];if(!L)continue;let k=0;try{k=kr(d,1,X0+(cc+.5)*CS,Y0+(rr+.5)*CS)||0}catch(_){}if(d>=L[0]&&d<=L[1]&&(L[2]!=='kraut'||k>.3)&&(rr+cc*2)%4===0){const gc=ECOG[e.g].col;r=parseInt(gc.slice(1,3),16);g=parseInt(gc.slice(3,5),16);b=parseInt(gc.slice(5,7),16);a=.95}}
@@ -2241,11 +2245,45 @@ function ecoKarte(){const R=ECO.R;if(!R||ECO.i==null)return null;const h=ECO.i,t
    for(let run=0;run<4&&pick.length<N;run++,md*=.6)for(const i of cand){const x=X0+(i%NX+.5)*CS,y=Y0+(((i/NX)|0)+.5)*CS;if(pick.every(q=>Math.hypot(q[0]-x,q[1]-y)>md)){pick.push([x,y]);if(pick.length>=N)break}}for(const q of pick)fi.push({x:q[0],y:q[1],g,a:(q[0]*7+q[1]*3)%6.28})}}catch(e){console.error(e)}
  const d=new Date(t),ph=ecoPhase(R,h);ECOK.txt=`<b>${d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})} · ${String(d.getHours()).padStart(2,'0')}:00</b><span>Algen ${fmt1(p/50)} µg/l Chl · ${sh.kie>.5?'Kieselalgen':sh.bla>.4?'Blaualgen':sh.gru>.5?'Grünalgen':'gemischt'} · Wasser ${fmt1(R.T[h])} °C</span>${ph.slice(0,2).map(x=>`<span>• ${esc(x)}</span>`).join('')}<span style="opacity:.8">${sauer?'<i style="color:#ff6b9a">▨</i> sauerstoffarme Tiefe · ':''}${akt.length?'<i>▦</i> Laichplätze · ':''}Fische nach Bestand</span>`;
  Object.assign(ECOK,{tag,img:cv,fi});return ECOK}
+function ecoWindF(i,t){const w=szWind(t),a=(w.d+180)*DEG,ex=Math.sin(a),ey=Math.cos(a);if(!ECOK.ctr||ECOK.ctrK!==SEE_ID){let sx=0,sy=0,n=0,mn=1e9,mx=-1e9;for(const j of wetIndex().list){sx+=j%NX;sy+=(j/NX)|0;n++}ECOK.ctr=[sx/n,sy/n,Math.sqrt(n)/2];ECOK.ctrK=SEE_ID}
+ const [cx0,cy0,r0]=ECOK.ctr,s=((i%NX-cx0)*ex+(((i/NX)|0)-cy0)*ey)/Math.max(1,r0);return ctCl(1+.55*ctCl(s,-1.2,1.2)*Math.min(1,w.W/6)-.1*Math.min(2,dep[i]/10),.4,1.8)}
 function zeichneEco(){const box=$('ecoBox');if(activeTab!=='eco'){if(box)box.hidden=true;return}const K=ecoKarte();if(!K){if(box)box.hidden=true;return}
  const a=w2s(X0,Y0+NY*CS);cx.save();cx.imageSmoothingEnabled=true;cx.drawImage(K.img,a[0],a[1],NX*CS*view.s,NY*CS*view.s);cx.restore();
  const L=Math.max(7,Math.min(15,view.s*CS*.8));for(const f of K.fi){const p=w2s(f.x,f.y);fischGlyph(cx,p[0],p[1],f.a,L*(f.g==='za'||f.g==='bh'?1.2:1),ECOG[f.g].col,0)}
  if(box){box.innerHTML=K.txt;box.hidden=false}}
 
+// ---------- Seejahr: ein gemeinsamer Zeitregler für alle Karten, Diagramme und Ansichten ----------
+const SZ={an:false,t:null,play:0,tempo:LS.get('szTempo',24),tick:0};
+function szBereich(){const R=ECO.R||(()=>{try{return ecoRechne()}catch(_){return null}})();if(R)return[R.t0,R.t0+(R.n-1)*36e5];if(lake1&&lake1.rec)return[lake1.rec[0].t,lake1.rec[lake1.rec.length-1].t];const n=Date.now();return[n-365*864e5,n]}
+function zrIdx(t){const L=ZR.L;if(!L)return 0;let lo=0,hi=L.length-2;if(t<=L[0][0])return 0;if(t>=L[hi][0])return hi;while(hi-lo>1){const m=(lo+hi)>>1;if(L[m][0]<=t)lo=m;else hi=m}return lo}
+function szWind(t){if(ZR.L&&t>=ZR.L[0][0]&&t<=ZR.L[ZR.L.length-1][0]+6*36e5){const b=ZR.L[zrIdx(t)];return{W:b[3],d:b[2]}}
+ if(typeof wind!=='undefined'&&wind&&wind.t&&wind.t.length>1){const T=wind.t;let i=0;while(i<T.length-2&&T[i+1]<t)i++;return{W:wind.u[i],d:wind.d[i]}}return{W:FL.kn/1.943844,d:FL.dir}}
+function szLab(){const d=new Date(SZ.t);return d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+' · '+String(d.getHours()).padStart(2,'0')+':00'}
+function szSpark(){const cv=$('szSpark'),R=ECO.R;if(!cv||!R)return;const w=cv.clientWidth||300,h=cv.clientHeight||26;if(cv.width!==Math.round(w*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR)}
+ const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);const X=i=>i/(R.n-1)*w;
+ c.fillStyle='rgba(80,140,220,.22)';let s0=-1;for(let i=0;i<=R.n;i++){const st=i<R.n&&R.strat[i];if(st&&s0<0)s0=i;if(!st&&s0>=0){c.fillRect(X(s0),0,X(i)-X(s0),h);s0=-1}}
+ const lin=(f,col)=>{c.strokeStyle=col;c.lineWidth=1.5;c.beginPath();for(let i=0;i<R.n;i+=12){const y=h-2-ctCl(f(i),0,1)*(h-4);i?c.lineTo(X(i),y):c.moveTo(X(i),y)}c.stroke()};
+ lin(i=>R.T[i]/26,'rgba(255,140,90,.9)');lin(i=>(R.P.kie[i]+R.P.gru[i]+R.P.bla[i])/R.mP,'#7ee05a');lin(i=>R.Z[i]/R.mZ,'#ff5fd8');
+ const ix=ecoIdx(SZ.t);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(X(ix),0);c.lineTo(X(ix),h);c.stroke()}
+function szSync(q){if(!SZ.an||SZ.t==null)return;const [a,b]=szBereich();$('szT').min=a;$('szT').max=b;if(q!=='bar')$('szT').value=SZ.t;$('szLab').textContent=szLab();szSpark();
+ if(ECO.R){ECO.i=ecoIdx(SZ.t);if(activeTab==='eco'&&q!=='eco')ecoZeige()}
+ if(ZR.an&&ZR.L){ZR.b=zrIdx(SZ.t);ZR.f=0;try{zrAnzeige()}catch(_){}}
+ if(activeTab==='ct'&&(!SZ.play||SZ.tick%2===0))ctNeu();
+ if(activeTab==='sch'&&lake1&&lake1.rec){let bi=0,bd=1e18;lake1.rec.forEach((r,i)=>{const d=Math.abs(r.t-SZ.t);if(d<bd){bd=d;bi=i}});curDay=bi;try{$('scSl').value=curDay;scZeige()}catch(_){}}
+ AG.k=0;draw()}
+function szSetze(t,q){const [a,b]=szBereich();SZ.t=ctCl(t,a,b);szSync(q)}
+async function szAn(){SZ.an=true;if(SZ.t==null)SZ.t=Date.now();$('szBar').hidden=false;$('zsz').classList.add('on');document.body.classList.add('szOn');
+ if(!ECO.R){try{ecoRechne()}catch(_){}}
+ if(!ZR.B){try{toast('Lade das Wetter des Jahres für die Strömung …');ZR.B=await zrDaten();ZR.L=zrWasser(ZR.B)}catch(e){toast('Wetterarchiv nicht erreichbar – Strömung nutzt den eingestellten Wind')}}
+ szSetze(SZ.t);if(activeTab==='str')szStroemung()}
+function szAus(){SZ.an=false;if(SZ.play){clearInterval(SZ.play);SZ.play=0}$('szBar').hidden=true;$('zsz').classList.remove('on');document.body.classList.remove('szOn');if(ZR.an&&ZR.auto2){zrStop();ZR.auto2=false}AG.k=0;draw();if(activeTab==='ct')ctNeu();if(activeTab==='eco')ecoZeige()}
+async function szStroemung(){if(!SZ.an||ZR.an)return;if(!ZR.B)return;ZR.auto2=true;try{await zrStart2()}catch(e){console.error(e)}szSync()}
+function szPlay(){if(SZ.play){clearInterval(SZ.play);SZ.play=0;$('szPlay').textContent='▶';szSync();return}$('szPlay').textContent='❚❚';
+ SZ.play=setInterval(()=>{const [a,b]=szBereich();let t=SZ.t+SZ.tempo*36e5;if(t>b)t=a;SZ.tick++;szSetze(t)},activeTab==='str'?260:180)}
+
+$('zsz').onclick=()=>SZ.an?szAus():szAn();$('szAus').onclick=szAus;$('szPlay').onclick=szPlay;$('szTempo').value=SZ.tempo;$('szTempo').onchange=()=>{SZ.tempo=+$('szTempo').value;LS.set('szTempo',SZ.tempo);if(SZ.play){szPlay();szPlay()}};
+$('szT').oninput=()=>{SZ.t=+$('szT').value;szSync('bar')};
+$('szSpark').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect(),[a,b]=szBereich();szSetze(a+ctCl((e.clientX-r.left)/r.width,0,1)*(b-a))});
 $('zrPos').oninput=()=>{if(!ZR.L)return;ZR.b=+$('zrPos').value;ZR.f=0;if(ZR.an){zrFrame();zrAnzeige()}};
 function flInfo(){
  const f=flowField(FL.dir,FL.kn),T=bauTempFeld(),wb=T.wb;

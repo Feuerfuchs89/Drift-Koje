@@ -419,7 +419,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 54)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 55)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -1737,6 +1737,9 @@ function agDichte(g){const A=AG.A[g],D=new Float32Array(NX*NY);if(!A)return AG.D
  let mx=0;for(let i=0;i<D.length;i++)if(D[i]>mx)mx=D[i];if(mx>0)for(let i=0;i<D.length;i++)D[i]/=mx;return AG.Dn[g]=D}
 function agHabitat(o){o=o||{};if(!AG.slope)agInit();const tt=o.t||agZeit(),aT=o.temp||agTemp,{list}=wetIndex(),Z=o.Z!==undefined?o.Z:AG.Dn.zoo,P=o.P!==undefined?o.P:AG.Dn.phy,Fr=o.Fr!==undefined?o.Fr:AG.Dn.fri,sl=AG.slope,kr=SEE.kraut||(()=>0);
  const Hc=new Float32Array(NX*NY),Hf=new Float32Array(NX*NY),Hr=new Float32Array(NX*NY),Hz=new Float32Array(NX*NY),cl=(v,a,b)=>Math.max(a,Math.min(b,v));let mc=0,mf=0,mr=0,mz=0;
+ // Wind, Wellen und Durchmischung: aufgewühlte Flachufer meiden, Kehrwasser im Lee nutzen, bei Sturm/Vollzirkulation ins Pelagial (Freiwasser) streuen
+ const Wk=o.W!==undefined?o.W:(flow&&flow.W||0),wdk=o.dir!==undefined?o.dir:FL.dir,wr=cl((Wk-3)/5,0,1),LZk=Wk>2.5?leeZonen(wdk):null;let voll=0;try{const L=lake1&&lake1.rec;if(L&&L.length){let b=L[0],bd=1e18;for(const r of L){const d=Math.abs(r.t-tt);if(d<bd){bd=d;b=r}}voll=b.th==null?1:0}}catch(_){}
+ const UN=new Float32Array(NX*NY),mix=cl(.65*wr+.35*voll,0,1),nzT=tt/36e5,nois=(x,y)=>.5+.5*Math.sin(x/170+nzT*.7+Math.sin(y/230+nzT*.3))*Math.cos(y/190-nzT*.5+Math.cos(x/260));if(!o.t)AG.mix=mix;
  const sh=sonnenHoehe(tt),nacht=sh<-6,daem=sh>=-6&&sh<8,grell=sh>30,ubM=o.ub!==undefined?o.ub:AG.ub,BZ=badeZ(),ba=o.ba!==undefined?o.ba:badeAkt(),fu=flow&&flow.u,fv=flow&&flow.v,vr=Math.max(.002,flow&&flow.p95||.02),spd=j=>fu&&j>=0?Math.hypot(fu[j],fv[j]):0;if(!o.t)AG.ba=ba;
  for(const i of list){const d=dep[i],T=aT(i),c=i%NX,r=(i/NX)|0,x=X0+(c+.5)*CS,y=Y0+(r+.5)*CS;let k=0;try{k=cl(kr(d,1,x,y)||0,0,1)}catch(e){}
   const z=Z?Z[i]:.5,ph=P?P[i]:.5,fr=Fr?Fr[i]:.3;
@@ -1750,11 +1753,17 @@ function agHabitat(o){o=o||{};if(!AG.slope)agInit();const tt=o.t||agZeit(),aT=o.
   Hr[i]=(.3+.7*kante)*zbh*(.35+.65*fr)*(.6+.4*k); // Sichtjäger: Dämmerung an Krautkanten, mittags tiefer (außer bei Trübung)
   const zz=nacht||daem?(d<1.5?.2:d<=5?1.2:d<9?.6:.3):(d<6?.15:d<=15?1:.5);Hz[i]=(.25+.75*kante*(nacht||daem?.6:1))*zz*(.5+.5*fr); // Zander/Aal: tags tief im Schatten steiler Kanten, nachts auf flachen Kanten/Plateaus
   if(FLUSS){let sr=0;for(const j of [i-1,i+1,i-NX,i+NX])if(j>=0&&j<NX*NY&&dep[j]>0)sr=Math.max(sr,Math.abs(spd(j)-sp));Hr[i]*=(1+1.5*cl(sr/(.5*vr),0,1))/(1+Math.pow(sp/vr,2))} // Strömungskanten, aber nicht im Hauptstrom
+  {const un=ubM?cl((ubM[i]-.04)/.12,0,1):0,lee=LZk&&LZk.z[i]>=0?1:0,expo=LZk?cl(LZk.f0[i]/900,0,1)*wr*(lee?0:1):0,pel=cl((d-10)/12,0,1)*(1-kante),nf=1-.35*mix+.7*mix*nois(x,y);
+   UN[i]=un;Hr[i]*=(1-.6*expo*kante)*(1+.6*lee*wr)*(1+.6*mix*pel)*nf; // angeströmte Kante verlassen, Kehrwasser im Lee oder offenes Freiwasser
+   Hz[i]*=(1-.5*expo*kante)*(1+.5*lee*wr)*(1+.35*mix*pel)*nf;
+   Hf[i]*=(1+.3*lee*wr)*(.7+.3*nf);Hc[i]*=.7+.3*nf}
   const bd=BZ?BZ[i]*ba:0;if(bd>0){const q=1-.85*bd;Hc[i]*=q;Hf[i]*=q;Hr[i]*=q;Hz[i]*=q} // Badebetrieb verscheucht
   if(Hc[i]>mc)mc=Hc[i];if(Hf[i]>mf)mf=Hf[i];if(Hr[i]>mr)mr=Hr[i];if(Hz[i]>mz)mz=Hz[i]}
- for(const i of list){Hc[i]/=mc||1;Hf[i]/=mf||1;Hr[i]/=mr||1;Hz[i]/=mz||1}const HH={cor:Hc,fri:Hf,rau:Hr,zan:Hz};if(!o.t)AG.H=HH;return HH}
+ mc=mf=mr=mz=0;for(const i of list){if(Hc[i]>mc)mc=Hc[i];if(Hf[i]>mf)mf=Hf[i];if(Hr[i]>mr)mr=Hr[i];if(Hz[i]>mz)mz=Hz[i]}
+ const gm=1-.35*mix;for(const i of list){const u=UN[i];Hc[i]=Math.pow(Hc[i]/(mc||1),gm);Hf[i]=Math.pow(Hf[i]/(mf||1),gm)*(1-.55*u);Hr[i]=Math.pow(Hr[i]/(mr||1),gm)*(1-.85*u);Hz[i]=Math.pow(Hz[i]/(mz||1),gm)*(1-.85*u)} // aufgewühlte Flachufer (Wellen am Grund, Trübung) meiden // bei Wind/Vollzirkulation flacher verteilt
+ const HH={cor:Hc,fri:Hf,rau:Hr,zan:Hz};if(!o.t)AG.H=HH;return HH}
 // Wellen: Orbitalgeschwindigkeit am Grund (Bretschneider) aus Wind und Anlauflänge – wirbelt im Flachen Schlamm auf
-function agWellen(){if(!AG.on.sed){AG.ub=null;return}const W=flow&&flow.W||0;if(W<2){AG.ub=null;return}const {list}=wetIndex(),Fe=plFetch(FL.dir),ub=new Float32Array(NX*NY);
+function agWellen(){if(!AG.on.sed&&!AG.on.rau&&!AG.on.zan&&!AG.on.fri&&!AG.on.cor){AG.ub=null;return}const W=flow&&flow.W||0;if(W<2){AG.ub=null;return}const {list}=wetIndex(),Fe=plFetch(FL.dir),ub=new Float32Array(NX*NY);
  for(let k=0;k<list.length;k++){const i=list[k],d=dep[i];if(d>8)continue;ub[i]=plWelle(W,Fe[k],Math.max(.3,d)).ub}AG.ub=ub}
 // Badegäste: Uferabschnitte mit Stufe 0–3, Zone bis 60 m vom Ufer und bis etwa 2,5 m Tiefe
 const BADE={mod:LS.get('badeMod',0),L:null,Z:null,key:''};
@@ -1806,9 +1815,9 @@ function agStep(dt,fsm){agInit();const fxc=fx2c;fx2.dataset.voll=1;fxc.setTransf
   const col=AGT[g].col;
   for(let k=0;k<A.n;k++){const h=(dx,dy)=>{const i=gIdx(A.x[k]+dx,A.y[k]+dy);return i<0||dep[i]<=0?-1:H[i]};const h0=h(0,0),gx=h(CS*1.5,0)-h(-CS*1.5,0),gy=h(0,CS*1.5)-h(0,-CS*1.5);
    let sx=0,sy=0;const cx0=Math.floor(A.x[k]/rr),cy0=Math.floor(A.y[k]/rr);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const B=hash.get((cx0+a)*100003+cy0+b);if(!B)continue;for(const j of B){if(j===k)continue;const dx=A.x[k]-A.x[j],dy=A.y[k]-A.y[j],d=Math.hypot(dx,dy);if(d<rr&&d>1e-3){const w=(1-d/rr);sx+=dx/d*w;sy+=dy/d*w}}}
-   let tx=Math.sin(A.a[k]),ty=Math.cos(A.a[k]);const gl=Math.hypot(gx,gy);if(gl>1e-4){tx+=1.3*gx/gl;ty+=1.3*gy/gl}tx+=1.6*sx+(R()-.5)*.7;ty+=1.6*sy+(R()-.5)*.7;
+   let tx=Math.sin(A.a[k]),ty=Math.cos(A.a[k]);const gl=Math.hypot(gx,gy),mx2=AG.mix||0;if(gl>1e-4){tx+=1.3*(1-.5*mx2)*gx/gl;ty+=1.3*(1-.5*mx2)*gy/gl}tx+=1.6*sx+(R()-.5)*.7;ty+=1.6*sy+(R()-.5)*.7;
    let da=Math.atan2(tx,ty)-A.a[k];da=Math.atan2(Math.sin(da),Math.cos(da));A.a[k]+=Math.max(-.28,Math.min(.28,da));
-   const ts=cap*(h0>.75?.14:h0>.5?.36:.7)+(sx||sy?cap*.15:0);A.v[k]+=(ts-A.v[k])*.12;
+   const ts=cap*(h0>.75?.14+.3*(AG.mix||0):h0>.5?.36+.2*(AG.mix||0):.7)+(sx||sy?cap*.15:0);A.v[k]+=(ts-A.v[k])*.12;
    const nx=A.x[k]+Math.sin(A.a[k])*A.v[k],ny=A.y[k]+Math.cos(A.a[k])*A.v[k];
    if(isWater(nx,ny)){A.x[k]=nx;A.y[k]=ny}else{A.a[k]+=Math.PI*(.5+R()*.5);A.v[k]*=.5}
    if(h0>=0&&h0<.04&&R()<.01)agNeu(A,k,H);
@@ -4053,9 +4062,9 @@ function ausGilden(){const ids=ausArten().map(s=>s.id),g=new Set();for(const id 
 function ausVerhalten(t,rec,C,P){
  const n=NX*NY,cl=(v,a,b)=>Math.max(a,Math.min(b,v));let Zg=null,Pg=null;
  try{const R=plRechne(rec);if(R&&R.zoo&&R.phy){Zg=new Float32Array(n);Pg=new Float32Array(n);let mz=0,mp=0;for(let k=0;k<C.m;k++){const i=C.list[k];Zg[i]=R.zoo[k]||0;Pg[i]=R.phy[k]||0;if(Zg[i]>mz)mz=Zg[i];if(Pg[i]>mp)mp=Pg[i]}for(let i=0;i<n;i++){Zg[i]/=mz||1;Pg[i]/=mp||1}}}catch(e){}
- let ub=null;if(AW&&AW.t&&AW.t.length){let j=0,bd=1e18;AW.t.forEach((x,q)=>{const d=Math.abs(x-t);if(d<bd){bd=d;j=q}});const W=AW.u[j];if(W>2){const L=wetIndex().list,Fe=plFetch(AW.d[j]);ub=new Float32Array(n);for(let k=0;k<L.length;k++){const i=L[k];if(dep[i]<8)ub[i]=plWelle(W,Fe[k],Math.max(.3,dep[i])).ub}}}
+ let ub=null,aW=0,aD=0;if(AW&&AW.t&&AW.t.length){let j=0,bd=1e18;AW.t.forEach((x,q)=>{const d=Math.abs(x-t);if(d<bd){bd=d;j=q}});const W=AW.u[j];aW=W;aD=AW.d[j];if(W>2){const L=wetIndex().list,Fe=plFetch(AW.d[j]);ub=new Float32Array(n);for(let k=0;k<L.length;k++){const i=L[k];if(dep[i]<8)ub[i]=plWelle(W,Fe[k],Math.max(.3,dep[i])).ub}}}
  const nz=rec.T.length,temp=i=>rec.T[Math.min(nz-1,Math.floor(Math.min(dep[i]>0?dep[i]:1,3)/.5))];
- const H=agHabitat({t,Z:Zg,P:Pg,Fr:null,ub,ba:BADE.mod?badeAkt(t):0,temp}),G=ausGilden();let mx=0;
+ const H=agHabitat({t,Z:Zg,P:Pg,Fr:null,ub,ba:BADE.mod?badeAkt(t):0,temp,W:aW,dir:aD}),G=ausGilden();let mx=0;
  for(let k=0;k<C.m;k++){const i=C.list[k];let h=0;for(const g of G)h=Math.max(h,H[g]?H[g][i]:0);P[k]=Math.sqrt(P[k]*Math.max(.02,h));if(P[k]>mx)mx=P[k]}
  if(mx>0)for(let k=0;k<C.m;k++)P[k]/=mx}
 async function ausRechne(){

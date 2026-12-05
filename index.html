@@ -419,7 +419,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <details class="sec"><summary>📅 Jahres-Zeitraffer<small>die letzten 12 Monate abspielen</small></summary><div class="secb">
      <div class="row" style="grid-template-columns:1fr 110px;align-items:center"><button class="btn" id="zrPlay" style="font-weight:600">▶ Letztes Jahr im Zeitraffer</button><select id="zrTempo" aria-label="Tempo des Zeitraffers"><option value="14">langsam</option><option value="6" selected>normal</option><option value="2">schnell</option></select></div>
      <input type="range" id="zrPos" min="0" max="0" value="0" disabled aria-label="Datum im Zeitraffer">
-     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 55)</small></p>
+     <p class="hint" id="zrInfo">Spielt die Strömung der letzten 12 Monate mit dem echten Wind (alle 6 Stunden) ab. Die Wassertemperatur ist grob aus der Lufttemperatur geschätzt: flache Bereiche reagieren schnell, tiefe träge. <small style="opacity:.6">(Version 56)</small></p>
    </div></details>
    <details><summary>Feineinstellungen</summary>
     <div class="row"><div><label for="flN">Teilchen</label><input type="number" id="flN" min="1000" max="40000" step="1000"></div>
@@ -620,6 +620,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
     <div><label for="lzY1">Bis</label><input type="number" id="lzY1" min="1950" step="1"></div>
     <div><label for="lzStep">Genauigkeit</label><select id="lzStep"><option value="1">jeder Tag</option><option value="2">jeder 2. Tag</option><option value="3">jeder 3. Tag</option><option value="5">jeder 5. Tag</option></select></div>
    </div>
+   <div class="row"><button class="btn" id="lzEntst" type="button">Seit Entstehung des Sees</button></div>
    <button class="btn pri" id="lzRun">Jahre rechnen</button>
    <div id="lzBar" style="display:none;height:8px;border-radius:4px;background:light-dark(#e7eef0,#1d333b);margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--alge)"></i></div>
    <p class="hint" id="lzStat"></p>
@@ -642,6 +643,8 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <div class="stick"><button class="btn pri" id="lzShow">Auf der Karte zeigen</button></div>
    <div class="leg" id="lzLeg"></div>
    <div id="lzOut"></div>
+   <button class="btn" id="lzBest" type="button" style="margin-top:8px">🏆 Beste Plätze: Müll und Fische</button>
+   <div id="lzBestOut"></div>
    <details><summary>Wie das gerechnet wird</summary>
     <p class="hint">Je Jahr: stündliches Wetter vom 1. Januar bis 31. Dezember, daraus das Schichtungsmodell. Für jeden gewählten Tag mittags (Tag) und um Mitternacht (Nacht) rechnet die Driftkoje Plankton, Schwebstoffe und alle Fischarten wie in den anderen Reitern, mit dem Wind der vorangegangenen 24 Stunden. Die Werte werden auf ein 40-m-Raster gemittelt und je Monat sowie je Jahreszeit und Windrichtung aufsummiert.</p>
     <p class="hint"><b>Durchschnitt:</b> mittlere Eignung (Fische) bzw. mittlere Anreicherung (Plankton). <b>Verlässlichkeit:</b> an wie viel Prozent der Tage eine Stelle zu den besten 20 % der Seefläche gehört. Eine Stelle mit hoher Verlässlichkeit ist fast immer gut, nicht nur bei einer bestimmten Wetterlage.</p>
@@ -3593,10 +3596,10 @@ function plTapp(x,y){
 // Gespeichert nach Monat × Tageszeit und nach Jahreszeit × Windrichtung × Tageszeit.
 const LZP=['tag','nacht'],LZW=['N','O','S','W','schwach'],LZWN={N:'Nord',O:'Ost',S:'Süd',W:'West',schwach:'schwach (< 4 kn)'},LZS=['Winter','Frühling','Sommer','Herbst'],MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const LZV=Object.assign({lay:FZ.some(s=>s.id==='maraene')?'maraene':'hecht',gr:1,mo:-1,per:'tag',wind:'alle',typ:'mittel'},LS.get('lzv',{}));
-if(!['phy','zoo','sed','fis'].includes(LZV.lay)&&!FZ.some(s=>s.id===LZV.lay))LZV.lay='hecht';
+if(!['phy','zoo','sed','fis','muell'].includes(LZV.lay)&&!FZ.some(s=>s.id===LZV.lay))LZV.lay='hecht';
 const LZE=Object.assign({y0:new Date().getFullYear()-10,y1:new Date().getFullYear()-1,step:3},LS.get('lze',{}));
 let LZ=null,LZRUN=null,LZIMG=null,LZON=false,FIREC=null,LZQ=false;
-function lzLayers(){const L=[];for(const sp of FZ)sp.cl.forEach((c,ci)=>L.push({id:sp.id+':'+ci,sp,ci,fish:true}));for(const k of ['phy','zoo','sed','fis'])L.push({id:k,pl:k});return L}
+function lzLayers(){const L=[];for(const sp of FZ)sp.cl.forEach((c,ci)=>L.push({id:sp.id+':'+ci,sp,ci,fish:true}));for(const k of ['phy','zoo','sed','fis'])L.push({id:k,pl:k});L.push({id:'muell',mu:true});return L}
 function lzAgg(){
  if(lzAgg.c)return lzAgg.c;const C=fiPrep(),key=new Map(),of=new Int32Array(C.m),cx_=[],cy_=[];
  for(let k=0;k<C.m;k++){const i=C.list[k],a=((i/NX|0)>>1)*1000+((i%NX)>>1);let j=key.get(a);if(j==null){j=cx_.length;key.set(a,j);cx_.push(0);cy_.push(0)}of[k]=j}
@@ -3637,6 +3640,16 @@ async function lzUnpack(blob){
  lzZug(R,(nm,o2,A_,n)=>{const [M,T]=src[nm];for(let a=0;a<A_;a++){R['m'+nm][o2+a]=M[o2+a]>>8;R['h'+nm][o2+a]=n?Math.round(Math.min(1,T[o2+a]/n)*255):0}});const out=umsortieren(R);out.ids=ids;return out;
 }
 async function lzSichern(){try{await idbSet('lz',await lzPack(LZ))}catch(e){lzMsg('Speichern im Browser fehlgeschlagen: '+e.message,true)}}
+
+// Müll-Ansammlung je Windlage: 12 Richtungen × 4 Stärken, jeweils schwebendes Treibgut und aufschwimmendes Plastik 6 h treiben lassen.
+// Gezählt wird, wo die Teilchen in den letzten 2 Stunden liegen – treibend (Langmuir-Streifen, Lee-Wirbel) oder am Ufer angelandet (Luv-Ufer).
+const MUK=[1,3,5.5,8.5];let MUC=null;
+function muBin(W){const d=Math.round(((W.d%360)+360)%360/30)%12,u=W.u<2?0:W.u<4?1:W.u<7?2:3;return d*4+u}
+async function muKarten(stat){if(MUC&&MUC.key===SEE_ID+'|'+fiPrep().m)return MUC.M;const C=fiPrep(),M=[],t0=Date.parse('2026-01-01T00:00Z'),fs=flow;
+ try{for(let d=0;d<12;d++)for(let u=0;u<4;u++){const A=new Float32Array(C.m);for(const mat of ['schwebend','plastik']){const w=handWind(t0,t0+6*36e5,MUK[u]*1.943844,d*30),S=simuliere({mat,t0,t1:t0+6*36e5,N:1200,K:.15,defl:0,pkt:null,laufend:false,seed:100+d*4+u,snapEvery:20},w);
+   for(const Sn of S.snaps){if(Sn.t<t0+4*36e5)continue;for(let i=0;i<Sn.x.length;i++){if(Sn.st[i]<0)continue;const gi=gIdx(Sn.x[i],Sn.y[i]);const k=gi>=0?C.kOf[gi]:-1;if(k>=0)A[k]+=1}}}
+   const G=plGlatt(A,1);let mx=0;for(const v of G)if(v>mx)mx=v;for(let k=0;k<C.m;k++)G[k]=mx?G[k]/mx:0;M.push(G);if(stat)stat(d*4+u+1,48);if((d*4+u)%4===3)await new Promise(r=>setTimeout(r,0))}}finally{flow=fs}
+ MUC={key:SEE_ID+'|'+C.m,M};return M}
 // ----- Rechnen -----
 async function holeJahr(y){
  const v='temperature_2m,dew_point_2m,wind_speed_10m,wind_direction_10m,shortwave_radiation,cloud_cover',ll=`latitude=${CENTER[0].toFixed(4)}&longitude=${CENTER[1].toFixed(4)}`;
@@ -3653,7 +3666,8 @@ function lzTag(rec,p,L,ag,tmp,vals,top){
  const C=fiPrep(),A=ag.n,R=LZ,mo=new Date(rec.t).getUTCMonth(),W=plWind(rec),w=lzSektor(W),s=lzSaison(mo);
  const P=plRechne(rec);let fis=null;
  for(let l=0;l<L.length;l++){const ly=L[l];let src,get;
-  if(ly.fish){const Rk=fiKarteFuer(ly.sp,ly.ci),mx=Rk.mx||1;get=k=>Rk.P[C.list[k]]/mx}
+  if(ly.mu){const Mm=MUC&&MUC.M[muBin(W)];if(!Mm)continue;get=k=>Mm[k]}
+  else if(ly.fish){const Rk=fiKarteFuer(ly.sp,ly.ci),mx=Rk.mx||1;get=k=>Rk.P[C.list[k]]/mx}
   else if(ly.pl==='fis'){fis=fis||plFischGesamt();get=k=>fis[k]}else{const a=P[ly.pl];get=k=>a[k]}
   tmp.fill(0);for(let k=0;k<C.m;k++)tmp[ag.of[k]]+=get(k);for(let a=0;a<A;a++)vals[a]=tmp[a]/ag.cnt[a];
   // Schwelle für die besten 20 % der Fläche
@@ -3677,6 +3691,7 @@ async function lzRechnen(){
  try{
   for(const y of todo){
    if(LZRUN.stop)break;lzStatus(`${y}: lade Wetter …`);
+   if(!MUC){await muKarten((i,n)=>lzStatus(`Müll-Drift je Windlage: ${i} von ${n} …`,i/n))}
    const M=await holeJahr(y);lzStatus(`${y}: rechne Schichtung …`);await new Promise(r=>setTimeout(r,20));
    const src=quellen().map(q=>{const gw=q.s.typ==='gw';return{Q:q.Q/1000,z0:gw?(q.s.tz||0):0,Tf:(t,ta)=>gw?(q.Tm!=null?q.Tm:10):Math.max(0.5,ta),Cf:T=>q.O2!=null?q.O2:gw?2:Cs(T)}});
    const LY=simLake(M,{secchi:SC.secchi,troph:SC.troph,Ck:SC.Ck,Kz:3e-6,T0:4,src});LY.beispiel=false;
@@ -3701,7 +3716,7 @@ async function lzRechnen(){
 // ----- Auswerten -----
 function lzSicht(){ // liefert je 40-m-Zelle Mittelwert und Trefferquote (0–1) für die aktuelle Auswahl
  const R=LZ,A=R.NA,ids=R.ids,ls=[];
- if(['phy','zoo','sed','fis'].includes(LZV.lay))ls.push(ids.indexOf(LZV.lay));
+ if(['phy','zoo','sed','fis','muell'].includes(LZV.lay))ls.push(ids.indexOf(LZV.lay));
  else{const sp=FZ.find(s=>s.id===LZV.lay);(LZV.gr===-1?sp.cl.map((_,i)=>i):[LZV.gr]).forEach(ci=>ls.push(ids.indexOf(sp.id+':'+ci)))}
  const p=LZP.indexOf(LZV.per),mean=new Float32Array(A),hit=new Float32Array(A);let n=0;
  const mos=LZV.mo<0?[...Array(12).keys()]:[LZV.mo];
@@ -3722,11 +3737,11 @@ function lzBild(S){
   if(!sw)continue;const v=s/sw,po=((H-1-r)*W+c)*4;
   if(hitT){const t=Math.min(1,v/Math.max(.25,mx));if(t<.08)continue;const q=Math.round(t*255)*4;p[po]=FRAMP[q];p[po+1]=FRAMP[q+1];p[po+2]=FRAMP[q+2];p[po+3]=Math.max(FRAMP[q+3],60)}
   else if(pl){const l=Math.log2(Math.max(1e-3,v));if(l>=0){const t=Math.min(1,l/1.5);p[po]=col[0]*(1-.35*t);p[po+1]=col[1]*(1-.5*t);p[po+2]=col[2]*(1-.3*t);p[po+3]=Math.round(255*(.12+.72*t))}else{const t=Math.min(1,-l/1.5);p[po]=235;p[po+1]=242;p[po+2]=246;p[po+3]=Math.round(255*.55*t)}}
-  else{const q=Math.min(255,Math.round(v/(mx||1)*255))*4;p[po]=FRAMP[q];p[po+1]=FRAMP[q+1];p[po+2]=FRAMP[q+2];p[po+3]=FRAMP[q+3]}}
+  else{const vr=v/(mx||1),q=Math.min(255,Math.round((LZV.lay==='muell'?Math.pow(vr,.45):vr)*255))*4;p[po]=FRAMP[q];p[po+1]=FRAMP[q+1];p[po+2]=FRAMP[q+2];p[po+3]=FRAMP[q+3]}}
  g.putImageData(im,0,0);return mx;
 }
 function zeichneLangzeit(){if(!LZIMG||!LZON||activeTab!=='lzt')return;const a=w2s(MK.x0,MK.y0+MK.ny*MK.cs);cx.imageSmoothingEnabled=true;cx.drawImage(LZIMG,a[0],a[1],MK.nx*MK.cs*view.s,MK.ny*MK.cs*view.s)}
-function lzName(){const pl=PLLAY[LZV.lay];if(pl)return pl.n;const sp=FZ.find(s=>s.id===LZV.lay);return sp.n+', '+(LZV.gr===-1?'alle Größen':sp.cl[LZV.gr].n+' ('+sp.cl[LZV.gr].cm+')')}
+function lzName(){if(LZV.lay==='muell')return 'Müll-Hotspots (Tüten, Folien, Plastik)';const pl=PLLAY[LZV.lay];if(pl)return pl.n;const sp=FZ.find(s=>s.id===LZV.lay);return sp.n+', '+(LZV.gr===-1?'alle Größen':sp.cl[LZV.gr].n+' ('+sp.cl[LZV.gr].cm+')')}
 function lzWann(){const m=LZV.mo<0?'übers ganze Jahr':LZV.wind==='alle'?'im '+MON[LZV.mo]:'im '+LZS[lzSaison(LZV.mo)]+' (wegen Windfilter)';return `${m}, ${LZV.per==='tag'?'tagsüber':'nachts'}, ${LZV.wind==='alle'?'bei jedem Wind':'bei Wind aus '+LZWN[LZV.wind]}`}
 function lzOrte(S){const ag=lzAgg(),C=fiPrep(),sc=new Float32Array(C.m);for(let k=0;k<C.m;k++)sc[k]=S.hit[ag.of[k]]+1e-3*S.mean[ag.of[k]];const H=plHot(sc);return H}
 function lzBerechne(){
@@ -3761,7 +3776,7 @@ function lzSync(){
  $('lzY0').value=LZE.y0;$('lzY1').value=LZE.y1;$('lzStep').value=LZE.step;
  $('lzRun').textContent=LZRUN?'Anhalten':'Jahre rechnen';$('lzRun').classList.toggle('aus',!!LZRUN);
  $('lzStand').textContent=LZ&&LZ.years.length?`Gespeichert: ${LZ.years.length} ${LZ.years.length===1?'Jahr':'Jahre'} (${lzJahre(LZ.years)}), jeder ${LZ.step===1?'':LZ.step+'. '}Tag, Sichttiefe ${fmt1(LZ.secchi)} m.`:'Noch keine Jahre gerechnet.';
- const pl=Object.entries(PLLAY).map(([k,v])=>`<button class="chip${LZV.lay===k?' on':''}" data-s="${k}">${esc(v.n)}</button>`).join('');
+ const pl=Object.entries(PLLAY).map(([k,v])=>`<button class="chip${LZV.lay===k?' on':''}" data-s="${k}">${esc(v.n)}</button>`).join('')+`<button class="chip${LZV.lay==='muell'?' on':''}" data-s="muell">🗑 Müll-Hotspots</button>`;
  $('lzArt').innerHTML=pl+FZ.map(s=>`<button class="chip${s.id===LZV.lay?' on':''}" data-s="${s.id}">${esc(s.n)}</button>`).join('');
  const sp=FZ.find(s=>s.id===LZV.lay);$('lzGrW').style.display=sp?'block':'none';
  if(sp)$('lzGr').innerHTML=sp.cl.map((c,i)=>`<button class="${LZV.gr===i?'on':''}" data-g="${i}">${esc(c.n)}<small>${esc(c.cm)}</small></button>`).join('')+`<button class="${LZV.gr===-1?'on':''}" data-g="-1">alle<small>Größen</small></button>`;
@@ -3774,6 +3789,16 @@ function lzSync(){
 }
 function lzJahre(ys){const out=[];let a=ys[0],b=a;for(let i=1;i<=ys.length;i++){if(ys[i]===b+1){b=ys[i];continue}out.push(a===b?a:a+'–'+b);a=b=ys[i]}return out.join(', ')}
 function lzNeuSicht(){LS.set('lzv',LZV);lzSync();if(LZON)lzBerechne()}
+
+// Seit Entstehung: Jahre ab Ende der Flutung (Archiv ab 1950)
+$('lzEntst').onclick=()=>{const E=ENTST[SEE_ID],y=new Date().getFullYear()-1,y0=Math.max(1950,E?(E.bis||E.j):y-10);LZE.y0=Math.min(y,y0);LZE.y1=y;LS.set('lze',LZE);lzSync();lzMsg(`Zeitraum ${LZE.y0}–${LZE.y1} (${LZE.y1-LZE.y0+1} Jahre seit ${E?'Ende der Flutung':'Beginn der Daten'}). Bereits gerechnete Jahre werden übersprungen.${LZE.y1-LZE.y0>12?' Das dauert am PC eine Weile – am besten mit „jeder 3. Tag“ und zwischendurch anhalten.':''}`)};
+// Beste Plätze aus allen gerechneten Jahren: Müll und Fische nebeneinander, getrennt nach Jahreszeit
+$('lzBest').onclick=()=>{const el=$('lzBestOut');if(!LZ||!LZ.years.length){el.innerHTML='<p class="hint">Erst Jahre rechnen.</p>';return}if(!LZ.ids.includes('muell')||(LZ.fehlt||[]).includes('muell')){el.innerHTML='<p class="hint">Die gespeicherten Jahre enthalten noch keine Müll-Daten. Lösche sie und rechne neu, dann ist Müll dabei.</p>';}
+ const keep=JSON.stringify(LZV),zeile=(lay,mo,per)=>{Object.assign(LZV,{lay,mo,per,wind:'alle',gr:-1});const S=lzSicht();if(!S.n)return'–';const H=lzOrte(S);return H.orte.slice(0,3).map(o=>`${esc(o.n)} (${fmt1(o.d)} m)`).join('; ')||'–'};
+ const ZT=[['ganzes Jahr',-1],['Frühling (April)',3],['Sommer (Juli)',6],['Herbst (Oktober)',9],['Winter (Januar)',0]];let h='<div class="kCard"><div class="kLab">Beste Plätze aus '+LZ.years.length+' Jahren ('+LZ.years[0]+'–'+LZ.years[LZ.years.length-1]+')</div><table style="width:100%;font-size:13px;border-collapse:collapse">';
+ h+='<tr><th style="text-align:left">Wann</th><th style="text-align:left">🗑 Müll sammelt sich</th><th style="text-align:left">🐟 Fische (alle Arten), tagsüber</th></tr>';
+ try{for(const [n,mo] of ZT)h+=`<tr style="border-top:1px solid var(--line,#ddd)"><td style="vertical-align:top;padding:4px 6px 4px 0"><b>${n}</b></td><td style="vertical-align:top;padding:4px 6px">${LZ.ids.includes('muell')&&!(LZ.fehlt||[]).includes('muell')?zeile('muell',mo,'tag'):'–'}</td><td style="vertical-align:top;padding:4px 0">${zeile('fis',mo,'tag')}</td></tr>`}finally{Object.assign(LZV,JSON.parse(keep))}
+ h+='</table><p class="hint" style="margin-top:6px">„Beste Plätze“ heißt: Stellen, die an den meisten Tagen zu den besten 20 % der Seefläche gehören. Müll: wo Tüten, Folien und Plastik nach den echten Winden dieser Jahre am häufigsten liegen – in Langmuir-Streifen, Lee-Wirbeln (Kehrwasser) oder am Luv-Ufer (Wind-Anlandung). Mit den Chips oben („🗑 Müll-Hotspots“, Fischarten) siehst du die Karte dazu.</p></div>';el.innerHTML=h};
 $('lzArt').onclick=e=>{const b=e.target.closest('button');if(!b)return;LZV.lay=b.dataset.s;lzNeuSicht()};
 $('lzGr').onclick=e=>{const b=e.target.closest('button');if(!b)return;LZV.gr=+b.dataset.g;lzNeuSicht()};
 $('lzMo').onchange=()=>{LZV.mo=+$('lzMo').value;lzNeuSicht()};
